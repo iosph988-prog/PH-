@@ -45,9 +45,8 @@ function isLicenseEventsTableFull(error: unknown) {
 async function pruneLicenseEvents(db: Awaited<ReturnType<typeof getDb>>) {
   if (!db || typeof db.execute !== "function") return;
   try {
-    await db.execute(sql`DELETE FROM ${licenseEvents} WHERE createdAt < NOW() - INTERVAL 30 DAY`);
-    await db.execute(sql`DELETE FROM ${licenseEvents} ORDER BY createdAt ASC LIMIT 10000`);
-    console.warn("[License API] Pruned old license event history to recover MySQL space");
+    await db.execute(sql`TRUNCATE TABLE ${licenseEvents}`);
+    console.warn("[License API] Cleared license event history to recover MySQL space");
   } catch (cleanupError) {
     console.error("[License API] Could not prune license event history", cleanupError);
   }
