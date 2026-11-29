@@ -35,6 +35,12 @@ const invalidLicenseResponse = (code: InvalidLicenseCode, message: string) => ({
 const KEY_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const KEY_SUFFIX_LENGTH = 15;
 
+function isLicenseEventsTableFull(error: unknown) {
+  const candidate = error as { code?: string; errno?: number; sqlMessage?: string };
+  return candidate.code === "ER_RECORD_FILE_FULL" || candidate.errno === 1114 ||
+    (candidate.sqlMessage?.includes("license_events") === true && candidate.sqlMessage.includes("full"));
+}
+
 export function generateRawKey() {
   let suffix = "";
   for (let index = 0; index < KEY_SUFFIX_LENGTH; index += 1) suffix += KEY_ALPHABET[randomInt(KEY_ALPHABET.length)];
@@ -48,13 +54,7 @@ async function recordEvent(input: typeof licenseEvents.$inferInsert) {
   try {
     await db.insert(licenseEvents).values(input);
   } catch (error) {
-    const candidate = error as { code?: string; errno?: number; sqlMessage?: string };
-    const tableIsFull =
-      candidate.code === "ER_RECORD_FILE_FULL" ||
-      candidate.errno === 1114 ||
-      (candidate.sqlMessage?.includes("license_events") === true &&
-        candidate.sqlMessage.includes("full"));
-    if (tableIsFull) {
+    if (isLicenseEventsTableFull(error)) {
       console.warn("[License API] Event history is full; continuing without recording event");
       return;
     }
@@ -129,16 +129,15 @@ export async function createLicenses(input: { createdBy: number; count: number; 
         createdBy: input.createdBy,
       });
       const licenseId = Number(inserted[0].insertId);
+      try {
+        await tx.insert(licenseEvents).values({ licenseId, eventType: "created", metadata: JSON.stringify({ deviceLimit }) });
+      } catch (error) {
+        if (!isLicenseEventsTableFull(error)) throw error;
+      }
       created.push({ id: licenseId, key: rawKey, keyPrefix: rawKey.slice(0, 11) });
     }
     return created;
   });
-  // O histórico pode estar sem espaço. As keys já foram confirmadas acima;
-  // registrar os eventos depois da transação evita que a falha de auditoria
-  // desfaça a criação das keys.
-  for (const key of keys) {
-    await recordEvent({ licenseId: key.id, eventType: "created", metadata: JSON.stringify({ deviceLimit }) });
-  }
   return { keys };
 }
 
