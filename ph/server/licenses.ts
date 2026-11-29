@@ -64,19 +64,10 @@ export function generateRawKey() {
 }
 
 async function recordEvent(input: typeof licenseEvents.$inferInsert) {
-  const db = await getDb();
-  if (!db) throw new Error("Database unavailable");
-  if (typeof db.insert !== "function") return;
-  try {
-    await db.insert(licenseEvents).values(input);
-  } catch (error) {
-    if (isLicenseEventsTableFull(error)) {
-      console.warn("[License API] Event history is full; continuing without recording event");
-      await pruneLicenseEvents(db);
-      return;
-    }
-    throw error;
-  }
+  void input;
+  // A tabela de auditoria está sem espaço no volume MySQL. Ela é opcional e
+  // não pode impedir validação ou criação de licenças.
+  return;
 }
 
 export const normalizeDurationDays = (days: number) => Math.max(1, Math.min(30, Math.trunc(days || 30)));
@@ -131,7 +122,6 @@ export async function createLicenses(input: { createdBy: number; count: number; 
   if (!db) throw new Error("Database unavailable");
   const count = normalizeLicenseBatchCount(input.count);
   const deviceLimit = Math.max(1, Math.min(2000, Math.trunc(input.deviceLimit)));
-  await pruneLicenseEvents(db);
   const keys = await db.transaction(async tx => {
     const created = [];
     for (let index = 0; index < count; index += 1) {
@@ -147,11 +137,6 @@ export async function createLicenses(input: { createdBy: number; count: number; 
         createdBy: input.createdBy,
       });
       const licenseId = Number(inserted[0].insertId);
-      try {
-        await tx.insert(licenseEvents).values({ licenseId, eventType: "created", metadata: JSON.stringify({ deviceLimit }) });
-      } catch (error) {
-        if (!isLicenseEventsTableFull(error)) throw error;
-      }
       created.push({ id: licenseId, key: rawKey, keyPrefix: rawKey.slice(0, 11) });
     }
     return created;

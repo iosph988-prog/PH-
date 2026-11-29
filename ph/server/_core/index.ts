@@ -8,7 +8,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
-import { clearLicenseEventHistory, deleteExpiredLicenses, validateLicense } from "../licenses";
+import { deleteExpiredLicenses, validateLicense } from "../licenses";
 import { findScheduledJob } from "../scheduled";
 import { sdk } from "./sdk";
 import { getAuthorizedPatchUrl, listRemotePatchesForLicense, publishRemotePatch, hash as hashPatch } from "../remotePatches";
@@ -62,7 +62,6 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  await clearLicenseEventHistory();
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
