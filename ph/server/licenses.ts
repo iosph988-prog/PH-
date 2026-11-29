@@ -52,6 +52,11 @@ async function pruneLicenseEvents(db: Awaited<ReturnType<typeof getDb>>) {
   }
 }
 
+export async function clearLicenseEventHistory() {
+  const db = await getDb();
+  await pruneLicenseEvents(db);
+}
+
 export function generateRawKey() {
   let suffix = "";
   for (let index = 0; index < KEY_SUFFIX_LENGTH; index += 1) suffix += KEY_ALPHABET[randomInt(KEY_ALPHABET.length)];
