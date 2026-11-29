@@ -44,6 +44,7 @@ export function generateRawKey() {
 async function recordEvent(input: typeof licenseEvents.$inferInsert) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  if (typeof db.insert !== "function") return;
   try {
     await db.insert(licenseEvents).values(input);
   } catch (error) {
@@ -128,11 +129,16 @@ export async function createLicenses(input: { createdBy: number; count: number; 
         createdBy: input.createdBy,
       });
       const licenseId = Number(inserted[0].insertId);
-      await tx.insert(licenseEvents).values({ licenseId, eventType: "created", metadata: JSON.stringify({ deviceLimit }) });
       created.push({ id: licenseId, key: rawKey, keyPrefix: rawKey.slice(0, 11) });
     }
     return created;
   });
+  // O histórico pode estar sem espaço. As keys já foram confirmadas acima;
+  // registrar os eventos depois da transação evita que a falha de auditoria
+  // desfaça a criação das keys.
+  for (const key of keys) {
+    await recordEvent({ licenseId: key.id, eventType: "created", metadata: JSON.stringify({ deviceLimit }) });
+  }
   return { keys };
 }
 
