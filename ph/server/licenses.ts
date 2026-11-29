@@ -36,9 +36,10 @@ const KEY_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const KEY_SUFFIX_LENGTH = 15;
 
 function isLicenseEventsTableFull(error: unknown) {
-  const candidate = error as { code?: string; errno?: number; sqlMessage?: string };
+  const candidate = error as { code?: string; errno?: number; sqlMessage?: string; message?: string };
+  const message = `${candidate.sqlMessage ?? ""} ${candidate.message ?? ""}`.toLowerCase();
   return candidate.code === "ER_RECORD_FILE_FULL" || candidate.errno === 1114 ||
-    (candidate.sqlMessage?.includes("license_events") === true && candidate.sqlMessage.includes("full"));
+    (message.includes("license_events") && message.includes("full"));
 }
 
 export function generateRawKey() {
