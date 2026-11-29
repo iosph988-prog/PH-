@@ -62,6 +62,17 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
+  const cleanupExpiredKeys = async () => {
+    try {
+      const result = await deleteExpiredLicenses();
+      if (result.deleted > 0) console.log(`[License cleanup] Removed ${result.deleted} expired license(s)`);
+    } catch (error) {
+      console.warn("[License cleanup] Failed to remove expired licenses", error);
+    }
+  };
+  await cleanupExpiredKeys();
+  const cleanupTimer = setInterval(cleanupExpiredKeys, 15 * 60 * 1000);
+  cleanupTimer.unref?.();
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
