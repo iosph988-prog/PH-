@@ -3,7 +3,7 @@ import Foundation
 /// Public License Atelier API endpoints.
 /// No administrative credentials or server secrets belong in the client.
 enum LicenseEndpoint {
-    static let baseURL = URL(string: "https://keypanel-mefhz8pp.manus.space")!
+    static let baseURL = URL(string: "https://api-production-182c.up.railway.app")!
     static let validate = baseURL.appendingPathComponent("api/license/validate")
     static let catalog = baseURL.appendingPathComponent("api/patches/catalog")
 }

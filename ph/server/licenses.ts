@@ -44,7 +44,21 @@ export function generateRawKey() {
 async function recordEvent(input: typeof licenseEvents.$inferInsert) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
-  await db.insert(licenseEvents).values(input);
+  try {
+    await db.insert(licenseEvents).values(input);
+  } catch (error) {
+    const candidate = error as { code?: string; errno?: number; sqlMessage?: string };
+    const tableIsFull =
+      candidate.code === "ER_RECORD_FILE_FULL" ||
+      candidate.errno === 1114 ||
+      (candidate.sqlMessage?.includes("license_events") === true &&
+        candidate.sqlMessage.includes("full"));
+    if (tableIsFull) {
+      console.warn("[License API] Event history is full; continuing without recording event");
+      return;
+    }
+    throw error;
+  }
 }
 
 export const normalizeDurationDays = (days: number) => Math.max(1, Math.min(30, Math.trunc(days || 30)));
