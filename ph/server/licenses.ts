@@ -42,6 +42,17 @@ function isLicenseEventsTableFull(error: unknown) {
     (message.includes("license_events") && message.includes("full"));
 }
 
+async function pruneLicenseEvents(db: Awaited<ReturnType<typeof getDb>>) {
+  if (!db || typeof db.execute !== "function") return;
+  try {
+    await db.execute(sql`DELETE FROM ${licenseEvents} WHERE createdAt < NOW() - INTERVAL 30 DAY`);
+    await db.execute(sql`DELETE FROM ${licenseEvents} ORDER BY createdAt ASC LIMIT 10000`);
+    console.warn("[License API] Pruned old license event history to recover MySQL space");
+  } catch (cleanupError) {
+    console.error("[License API] Could not prune license event history", cleanupError);
+  }
+}
+
 export function generateRawKey() {
   let suffix = "";
   for (let index = 0; index < KEY_SUFFIX_LENGTH; index += 1) suffix += KEY_ALPHABET[randomInt(KEY_ALPHABET.length)];
@@ -57,6 +68,7 @@ async function recordEvent(input: typeof licenseEvents.$inferInsert) {
   } catch (error) {
     if (isLicenseEventsTableFull(error)) {
       console.warn("[License API] Event history is full; continuing without recording event");
+      await pruneLicenseEvents(db);
       return;
     }
     throw error;
@@ -115,6 +127,7 @@ export async function createLicenses(input: { createdBy: number; count: number; 
   if (!db) throw new Error("Database unavailable");
   const count = normalizeLicenseBatchCount(input.count);
   const deviceLimit = Math.max(1, Math.min(2000, Math.trunc(input.deviceLimit)));
+  await pruneLicenseEvents(db);
   const keys = await db.transaction(async tx => {
     const created = [];
     for (let index = 0; index < count; index += 1) {
