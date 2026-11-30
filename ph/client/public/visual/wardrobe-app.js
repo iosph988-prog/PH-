@@ -83,7 +83,7 @@
   }
   function update() {
     const s=selection(), file=fileForSelection(s);
-    const captions={hair:'Tóc',top:'Áo',bottom:'Quần',shoes:'Calçados',mask:'Máscara',face:'Mặt',action:assets.characterId==='ignis'?'Soco':'Ação'};
+    const captions={hair:'Tóc',top:'Áo',bottom:'Quần',shoes:'Calçados',mask:'Máscara',face:'Rosto',action:assets.characterId==='ignis'?'Soco':'Ação'};
     $('selection-summary').textContent=fields.map(k=>captions[k]+': '+picked(k,s).name).join(' · ');
     if(assets.characterId==='alok')$('selection-summary').textContent+=' · Direitos autorais PH CHEATS';
     try { localStorage.setItem(storageKey(),JSON.stringify(Object.fromEntries(fields.map(k=>[k,picked(k,s).id])))); } catch {}
@@ -91,13 +91,13 @@
     $('download-all').disabled = downloading || !file;
     $('download-all-label').textContent = downloading ? 'Preparando arquivo…' : 'Criar 4 versões';
     $('download-label').textContent = downloading ? 'Preparando arquivo…' : file
-      ? (file.dynamic ? 'Criar arquivo mod · '+(assets.mixEngine.bases[getVersion()].physicalSize/1048576).toFixed(2)+' MB' : (assets.characterId==='ignis'?'Baixar arquivo · ':'Baixar '+assets.characterName+' gốc · ')+(file.bytes/1048576).toFixed(2)+' MB')
+      ? (file.dynamic ? 'Criar arquivo mod · '+(assets.mixEngine.bases[getVersion()].physicalSize/1048576).toFixed(2)+' MB' : (assets.characterId==='ignis'?'Baixar arquivo · ':'Baixar '+assets.characterName+' original · ')+(file.bytes/1048576).toFixed(2)+' MB')
       : 'Esta combinação não tem dados suficientes para exportação';
     $('status').classList.remove('error');
     $('status').textContent = file
       ? (fields.every(k=>picked(k,s).default) ? 'Arquivo original da versão escolhida.' : '')
       : assets.mixExportDeferred.includes(getVersion())
-        ? 'Xuất file phối chéo cho phiên bản này sẽ bổ sung khi có thêm dữ liệu.'
+        ? 'A exportação para esta versão será liberada quando houver mais dados.'
         : 'Esta combinação não tem dados suficientes para exportação.';
     window.dispatchEvent(new CustomEvent('wardrobe-change',{detail:s}));
   }
@@ -106,7 +106,7 @@
     document.querySelector('.character-name').textContent=assets.characterName.toUpperCase();
     document.querySelector('.watermark').textContent=assets.characterName.toUpperCase();
     document.querySelector('.stage').setAttribute('aria-label','Preview do personagem '+assets.characterName);
-    $('fallback').alt=assets.characterName+' mặc bộ trang phục đang chọn';
+    $('fallback').alt=assets.characterName+' usando a roupa escolhida';
     const isIgnis=assets.characterId==='ignis';
     const actionLabel=document.querySelector('label[for="action"]');
     actionLabel.lastChild.textContent=assets.characterId==='ignis'?'Soco':'Ação';
@@ -180,7 +180,7 @@
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').textContent=(assets.characterId==='ignis'&&picked('top',chosen).id==='top-sasuke'?'A roupa Sasuke foi exportada com os dados IG38.':'O arquivo ZIP da combinação escolhida foi baixado.');
     } catch(err) {
-      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar file: '+err.message;
+      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar o arquivo: '+err.message;
     }
   });
   $('download-all').addEventListener('click',async()=>{
@@ -192,7 +192,7 @@
       const ticket=await window.fishCheckExport(4);
       checkCancelled();await window.alokEnsureExport(p=>reportMod(2+p*.18,'Carregando dados para exportação…'),exportAbort.signal);checkCancelled();await new Promise(resolve=>requestAnimationFrame(resolve));
       const files=await window.alokExportAll(chosen,(p,label)=>{
-        reportMod(20+p*.7,'Criando '+label+'…');$('download-all-label').textContent='Criando 4 phiên bản… '+p+'%';
+        reportMod(20+p*.7,'Criando '+label+'…');$('download-all-label').textContent='Criando 4 versões… '+p+'%';
         $('status').textContent='Criando '+label+' com a mesma combinação escolhida.';
       });
       fourDownloadUrls.forEach(url=>URL.revokeObjectURL(url));fourDownloadUrls=[];
@@ -209,7 +209,7 @@
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();
       $('status').textContent='As quatro versões foram criadas e o download começou.';
     }catch(err){
-      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar 4 phiên bản: '+err.message;
+      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar 4 versões: '+err.message;
     }
   });
   update();

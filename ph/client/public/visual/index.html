@@ -33,7 +33,7 @@
     @media(max-width:440px){.shell{width:calc(100% - 24px)}.platform{font-size:10px}.brand{font-size:11px;letter-spacing:1px}.brandmark{width:30px;height:30px}.count{display:none}#viewport{height:375px}.watermark{font-size:72px}.stage-head{top:17px;left:20px;right:20px}.stage-footer{padding:13px 16px}.hint{max-width:200px;font-size:10px}.small-button{padding:7px 8px}.panel{padding:18px}.form-row{grid-template-columns:78px 1fr;gap:8px}.action-note{margin-left:86px}.presets{gap:8px}.preset{padding:11px}.preset-detail{font-size:9px}footer{flex-direction:column;gap:5px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-    /* ===== Bộ chọn phiên bản ===== */
+    /* ===== Seletor de versões ===== */
     .version-screen{padding:42px 0 28px}.version-card{background:#111318;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
     .version-card h2{margin:0 0 7px;font-size:clamp(25px,4vw,38px);letter-spacing:-.03em}.version-card>p{margin:0 0 24px;color:var(--muted);line-height:1.6}
     .version-step{margin-top:22px}.version-step-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#c9ccd4}.step-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#20242d;color:#fff;font-size:11px}
@@ -415,7 +415,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
         <div class="stage-head"><span class="character-name">ALOK</span><span class="badge" id="preview-badge">XEM 3D</span></div>
         <div id="viewport">
           <span class="watermark" aria-hidden="true">ALOK</span>
-          <img id="fallback" alt="Alok mặc bộ trang phục đang chọn">
+          <img id="fallback" alt="Alok usando a roupa escolhida">
           <div id="preview-message" class="preview-message" role="status">Abrindo modelo 3D…</div>
         </div>
         <div class="stage-footer">
@@ -430,7 +430,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
         <h2 class="panel-title">Escolha a roupa</h2>
         <form id="wardrobe-form">
           <div hidden><select id="character" name="character"><option value="alok" selected>Alok</option></select></div>
-          <div class="form-row version-row"><label for="version">Phiên bản</label><div class="select-wrap"><div class="seg-group"><p class="seg-cap">Escolha o sistema</p><div class="seg" id="os-seg" role="group" aria-label="Escolha o sistema"></div></div><div class="seg-group"><p class="seg-cap">Escolha o Free Fire</p><div class="seg" id="ff-seg" role="group" aria-label="Escolha o Free Fire"></div></div><select id="version" name="version">
+          <div class="form-row version-row"><label for="version">Versão</label><div class="select-wrap"><div class="seg-group"><p class="seg-cap">Escolha o sistema</p><div class="seg" id="os-seg" role="group" aria-label="Escolha o sistema"></div></div><div class="seg-group"><p class="seg-cap">Escolha o Free Fire</p><div class="seg" id="ff-seg" role="group" aria-label="Escolha o Free Fire"></div></div><select id="version" name="version">
             <option value="android-normal">Android · Free Fire comum</option>
             <option value="android-max">Android · FF MAX</option>
             <option value="ios-normal">iOS · Free Fire comum</option>
@@ -442,7 +442,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
           <div class="form-row"><label for="bottom">Quần</label><div class="select-wrap"><select id="bottom" name="bottom"></select></div></div>
           <div class="form-row"><label for="shoes">Calçados</label><div class="select-wrap"><select id="shoes" name="shoes"></select></div></div>
           <div class="form-row"><label for="mask">Máscara</label><div class="select-wrap"><select id="mask" name="mask"></select></div></div>
-          <div class="form-row"><label for="face">Mặt</label><div class="select-wrap"><select id="face" name="face"></select></div></div>
+          <div class="form-row"><label for="face">Rosto</label><div class="select-wrap"><select id="face" name="face"></select></div></div>
           <div class="form-divider"></div>
           <div class="form-row"><label for="action">Ação</label><div class="select-wrap"><select id="action" name="action"></select></div></div>
         </form>
@@ -451,7 +451,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
     </main>
     <section class="action-bar" aria-label="Criar arquivo mod">
         <div class="download-area">
-          <div hidden><p class="selection-caption">Bộ đang chọn</p><p class="selection-summary" id="selection-summary" aria-live="polite"></p></div>
+          <div hidden><p class="selection-caption">Combinação escolhida</p><p class="selection-summary" id="selection-summary" aria-live="polite"></p></div>
           <button class="download" id="download" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="download-label">Carregando dados…</span></button>
           <button class="download secondary" id="download-all" type="button" disabled><span id="download-all-label">Criar 4 versões</span></button>
           <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -694,7 +694,7 @@ self.onmessage=async event=>{
    const item=assets.itemCatalog[field][selection[field]];
    if(item.default||(donorSasuke&&field==='top'))continue;
    const key=item.motionPatchByVersion?.[version]||item.patchByVersion?.[version],refs=(donorSasuke?engine.donorPatches:engine.patches)[key];
-   if(!refs) return Promise.reject(Error('Faltam dados de '+item.name+' cho phiên bản đang chọn.'));
+   if(!refs) return Promise.reject(Error('Faltam dados de '+item.name+' para as versões escolhidas.'));
    patches.push(refs);for(const hash of Object.values(refs))objects[hash]=engine.objects[hash];
   }
   const hair=assets.itemCatalog.hair[selection.hair];const useHairMotion=hair?.id==='hair-dao-si-do' && !!hair.motionPatchByVersion?.[version];const base={...(assets.characterId==='ignis'?(assets.itemCatalog.top[selection.top]?.id==='top-sasuke'?engine.sasukeVfxBases[version]:engine.bases[version]):(useHairMotion?engine.hairMotionBases[version]:engine.bases[version])),compactCAB:assets.characterId==='alok'||donorSasuke},compressed={};
@@ -749,7 +749,7 @@ self.onmessage=async event=>{
   for(const [version] of versions)for(const field of ['hair','top','bottom','shoes','mask','face','action']){
    const item=assets.itemCatalog[field]?.[chosen[field]];
    if(!item||!assets.versionInventory[version]?.[field]?.includes(item.id))throw Error('O item escolhido ainda não tem dados para as quatro versões.');
-   if(!item.default&&!assets.mixEngine.patches[item.patchByVersion?.[version]])throw Error('Faltam dados de '+item.name+' cho '+version+'.');
+   if(!item.default&&!assets.mixEngine.patches[item.patchByVersion?.[version]])throw Error('Faltam dados de '+item.name+' para '+version+'.');
   }
   const completed=new Array(4).fill(0),results=new Array(4);
   const cores=Number(navigator.hardwareConcurrency)||2;
