@@ -407,7 +407,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
 
     <div class="intro" id="wardrobe-intro" hidden>
       <div><p class="eyebrow">PERSONALIZAÇÃO DO PERSONAGEM</p><h1 id="fish-mod-turns" aria-live="polite">Carregando quantidade de mods…</h1></div>
-      <span class="count">Android · Free Fire thường</span>
+      <span class="count">Android · Free Fire comum</span>
     </div>
     <main class="workspace" id="wardrobe-workspace">
 
@@ -446,7 +446,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
           <div class="form-divider"></div>
           <div class="form-row"><label for="action">Ação</label><div class="select-wrap"><select id="action" name="action"></select></div></div>
         </form>
-        <div class="mix-tools"><button id="randomize" type="button"><span aria-hidden="true">⇄</span> Phối ngẫu nhiên</button><button id="reset" type="button"><span aria-hidden="true">↺</span> Bộ mặc định</button></div>
+        <div class="mix-tools"><button id="randomize" type="button"><span aria-hidden="true">⇄</span> Combinar aleatoriamente</button><button id="reset" type="button"><span aria-hidden="true">↺</span> Conjunto padrão</button></div>
         </section>
     </main>
     <section class="action-bar" aria-label="Criar arquivo mod">
@@ -490,7 +490,7 @@ let exportReady;
 window.alokEnsureExport=(progress,signal)=>exportReady||(exportReady=window.alokLoadPayload(["./export-f5626d75adfe-0.bin", "./export-f5626d75adfe-1.bin"],30708227,progress,signal).then(d=>{const a=window.alokWardrobe.assets;a.mixEngine.compressed=d.compressed;a.downloads=d.downloads;}).catch(e=>{exportReady=null;throw e;}));
 function loadWardrobeScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Não foi possível carregar '+src));};document.body.append(script);});}
 window.alokBoot=(async()=>{
- const assets=await window.alokLoadPayload('./wardrobe-b6178fca57b6.gz',5789396,p=>{document.getElementById('preview-message').textContent='Carregando roupas… '+p+'%';});
+ const assets=await window.alokLoadPayload('./wardrobe-b6178fca57b6.gz?v=ptbr-20261130',5789396,p=>{document.getElementById('preview-message').textContent='Carregando roupas… '+p+'%';});
  window.__alokPackedAssets=assets;
  await loadWardrobeScript('./wardrobe-app.js');
  if(!window.alokWardrobe)throw new Error('Não foi possível iniciar os dados das roupas.');
@@ -777,7 +777,7 @@ self.onmessage=async event=>{
 
 
 <style>#mod-progress{position:fixed;inset:0;z-index:10000;background:#08080baa;display:grid;place-items:center;padding:20px}#mod-progress[hidden]{display:none}.mod-progress-card{width:min(480px,100%);background:#242431;border:1px solid #b29aff;border-radius:20px;padding:26px;color:#fff}.mod-progress-heading{display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:20px}.mod-progress-card progress{width:100%;accent-color:#c5ec78;margin:20px 0 10px}.mod-progress-card p{color:#b8b8c5}.mod-progress-card button{padding:10px 20px;border:1px solid #777;border-radius:10px;background:#333341;color:#fff;cursor:pointer}</style><div id="mod-progress" hidden role="dialog" aria-modal="true" aria-labelledby="mod-progress-title"><div class="mod-progress-card"><div class="mod-progress-heading"><span id="mod-progress-title">Criando arquivo mod</span><span id="mod-progress-percent">0%</span></div><progress id="mod-progress-bar" max="100" value="0"></progress><p id="mod-progress-step" aria-live="polite">Preparando roupas…</p><button type="button" id="mod-cancel">Cancelar criação do arquivo</button></div></div><script>(()=>{const sel=document.getElementById('version'),osSeg=document.getElementById('os-seg'),ffSeg=document.getElementById('ff-seg');if(!sel||!osSeg||!ffSeg)return;
-const OS=[['android','Android'],['ios','iOS']],FF=[['normal','FF thường'],['max','FF MAX']];
+const OS=[['android','Android'],['ios','iOS']],FF=[['normal','FF comum'],['max','FF MAX']];
 const cur=()=>{const [o,f]=(sel.value||'android-normal').split('-');return {o,f};};
 function set(o,f){const v=o+'-'+f;if(sel.value===v)return;sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();}
 function build(seg,list,kind){return list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;
