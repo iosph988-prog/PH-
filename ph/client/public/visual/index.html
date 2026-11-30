@@ -400,60 +400,60 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
         <i class="fa-solid fa-users" aria-hidden="true"></i>
         <span>Total de acessos<strong>6.476</strong></span>
       </div>
-      <div class="platform" hidden><span id="platform-label">Chọn phiên bản</span></div>
+      <div class="platform" hidden><span id="platform-label">Escolha a versão</span></div>
     </header>
 
 
 
     <div class="intro" id="wardrobe-intro" hidden>
-      <div><p class="eyebrow">PHỐI ĐỒ NHÂN VẬT</p><h1 id="fish-mod-turns" aria-live="polite">Đang tải lượt mod…</h1></div>
+      <div><p class="eyebrow">PERSONALIZAÇÃO DO PERSONAGEM</p><h1 id="fish-mod-turns" aria-live="polite">Carregando quantidade de mods…</h1></div>
       <span class="count">Android · Free Fire thường</span>
     </div>
     <main class="workspace" id="wardrobe-workspace">
 
-      <section class="stage" aria-label="Xem trước nhân vật Alok">
+      <section class="stage" aria-label="Preview do personagem Alok">
         <div class="stage-head"><span class="character-name">ALOK</span><span class="badge" id="preview-badge">XEM 3D</span></div>
         <div id="viewport">
           <span class="watermark" aria-hidden="true">ALOK</span>
           <img id="fallback" alt="Alok mặc bộ trang phục đang chọn">
-          <div id="preview-message" class="preview-message" role="status">Đang mở mô hình 3D…</div>
+          <div id="preview-message" class="preview-message" role="status">Abrindo modelo 3D…</div>
         </div>
         <div class="stage-footer">
           <p id="preview-hint" hidden></p>
           <div class="view-tools">
-            <button class="small-button" id="rotate" type="button" hidden aria-pressed="false" title="Tự xoay nhân vật">↻ Xoay</button>
-            <button class="small-button" id="front" type="button" title="Trở về góc nhìn phía trước"><svg class="fa-icon" aria-hidden="true" viewBox="0 0 512 512" width="14" height="14"><path fill="currentColor" d="M24 192l144 0c9.7 0 18.5-5.8 22.2-14.8s1.7-19.3-5.2-26.2l-46.7-46.7c75.3-58.6 184.3-53.3 253.5 15.9 75 75 75 196.5 0 271.5s-196.5 75-271.5 0c-10.2-10.2-19-21.3-26.4-33-9.5-14.9-29.3-19.3-44.2-9.8s-19.3 29.3-9.8 44.2C49.7 408.7 61.4 423.5 75 437 175 537 337 537 437 437S537 175 437 75C342.8-19.3 193.3-24.7 92.7 58.8L41 7C34.1 .2 23.8-1.9 14.8 1.8S0 14.3 0 24L0 168c0 13.3 10.7 24 24 24z"/></svg><span>Đặt lại</span></button>
+            <button class="small-button" id="rotate" type="button" hidden aria-pressed="false" title="Girar personagem automaticamente">↻ Xoay</button>
+            <button class="small-button" id="front" type="button" title="Voltar para a vista frontal"><svg class="fa-icon" aria-hidden="true" viewBox="0 0 512 512" width="14" height="14"><path fill="currentColor" d="M24 192l144 0c9.7 0 18.5-5.8 22.2-14.8s1.7-19.3-5.2-26.2l-46.7-46.7c75.3-58.6 184.3-53.3 253.5 15.9 75 75 75 196.5 0 271.5s-196.5 75-271.5 0c-10.2-10.2-19-21.3-26.4-33-9.5-14.9-29.3-19.3-44.2-9.8s-19.3 29.3-9.8 44.2C49.7 408.7 61.4 423.5 75 437 175 537 337 537 437 437S537 175 437 75C342.8-19.3 193.3-24.7 92.7 58.8L41 7C34.1 .2 23.8-1.9 14.8 1.8S0 14.3 0 24L0 168c0 13.3 10.7 24 24 24z"/></svg><span>Đặt lại</span></button>
           </div>
         </div>
       </section>
-      <section class="panel" aria-label="Chọn trang phục">
-        <h2 class="panel-title">Chọn trang phục</h2>
+      <section class="panel" aria-label="Escolha a roupa">
+        <h2 class="panel-title">Escolha a roupa</h2>
         <form id="wardrobe-form">
           <div hidden><select id="character" name="character"><option value="alok" selected>Alok</option></select></div>
-          <div class="form-row version-row"><label for="version">Phiên bản</label><div class="select-wrap"><div class="seg-group"><p class="seg-cap">Chọn hệ điều hành</p><div class="seg" id="os-seg" role="group" aria-label="Chọn hệ điều hành"></div></div><div class="seg-group"><p class="seg-cap">Chọn FF</p><div class="seg" id="ff-seg" role="group" aria-label="Chọn FF"></div></div><select id="version" name="version">
-            <option value="android-normal">Android · FF thường</option>
+          <div class="form-row version-row"><label for="version">Phiên bản</label><div class="select-wrap"><div class="seg-group"><p class="seg-cap">Escolha o sistema</p><div class="seg" id="os-seg" role="group" aria-label="Escolha o sistema"></div></div><div class="seg-group"><p class="seg-cap">Escolha o Free Fire</p><div class="seg" id="ff-seg" role="group" aria-label="Escolha o Free Fire"></div></div><select id="version" name="version">
+            <option value="android-normal">Android · Free Fire comum</option>
             <option value="android-max">Android · FF MAX</option>
-            <option value="ios-normal">iOS · FF thường</option>
+            <option value="ios-normal">iOS · Free Fire comum</option>
             <option value="ios-max">iOS · FF MAX</option>
           </select></div></div>
           <div class="form-divider"></div>
           <div class="form-row"><label for="hair">Tóc</label><div class="select-wrap"><select id="hair" name="hair"></select></div></div>
           <div class="form-row"><label for="top">Áo</label><div class="select-wrap"><select id="top" name="top"></select></div></div>
           <div class="form-row"><label for="bottom">Quần</label><div class="select-wrap"><select id="bottom" name="bottom"></select></div></div>
-          <div class="form-row"><label for="shoes">Chân</label><div class="select-wrap"><select id="shoes" name="shoes"></select></div></div>
-          <div class="form-row"><label for="mask">Nạ</label><div class="select-wrap"><select id="mask" name="mask"></select></div></div>
+          <div class="form-row"><label for="shoes">Calçados</label><div class="select-wrap"><select id="shoes" name="shoes"></select></div></div>
+          <div class="form-row"><label for="mask">Máscara</label><div class="select-wrap"><select id="mask" name="mask"></select></div></div>
           <div class="form-row"><label for="face">Mặt</label><div class="select-wrap"><select id="face" name="face"></select></div></div>
           <div class="form-divider"></div>
-          <div class="form-row"><label for="action">Hành động</label><div class="select-wrap"><select id="action" name="action"></select></div></div>
+          <div class="form-row"><label for="action">Ação</label><div class="select-wrap"><select id="action" name="action"></select></div></div>
         </form>
         <div class="mix-tools"><button id="randomize" type="button"><span aria-hidden="true">⇄</span> Phối ngẫu nhiên</button><button id="reset" type="button"><span aria-hidden="true">↺</span> Bộ mặc định</button></div>
         </section>
     </main>
-    <section class="action-bar" aria-label="Tạo file mod">
+    <section class="action-bar" aria-label="Criar arquivo mod">
         <div class="download-area">
           <div hidden><p class="selection-caption">Bộ đang chọn</p><p class="selection-summary" id="selection-summary" aria-live="polite"></p></div>
-          <button class="download" id="download" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="download-label">Đang tải dữ liệu…</span></button>
-          <button class="download secondary" id="download-all" type="button" disabled><span id="download-all-label">Tạo 4 phiên bản</span></button>
+          <button class="download" id="download" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="download-label">Carregando dados…</span></button>
+          <button class="download secondary" id="download-all" type="button" disabled><span id="download-all-label">Criar 4 versões</span></button>
           <p id="status" class="status" role="status" aria-live="polite"></p>
         </div>
     </section>
@@ -468,7 +468,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
  document.getElementById('version').value=window.currentAlokVersion;
 })();
 </script>
-  <!-- Mọi dữ liệu được lưu ngay trong file này. Không xóa khối alok-data. -->
+  <!-- Todos os dados ficam neste arquivo. Não remova o bloco alok-data. -->
 <script type="application/json" id="alok-data"></script>
 
 
@@ -477,26 +477,26 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
 
 window.alokLoadPayload=async function(url,total,progress,signal){
  const urls=Array.isArray(url)?url:[url];let loaded=0,lastPercent=-1,cache;try{cache=await caches.open('fish-alok-data-v2');}catch{}
- const chunks=await Promise.all(urls.map(async partURL=>{let response;const parts=[];if(cache)try{response=await cache.match(partURL);}catch{}if(signal?.aborted)throw new DOMException('Đã hủy tạo file','AbortError');if(!response){response=await fetch(partURL,{signal});if(response.ok&&cache)cache.put(partURL,response.clone()).catch(()=>{});}if(!response.ok)throw Error('Không tải được dữ liệu web. Hãy tải lại trang.');if(!response.body?.getReader){const bytes=new Uint8Array(await response.arrayBuffer());loaded+=bytes.length;progress?.(Math.min(100,Math.floor(loaded/total*100)));return [bytes];}const reader=response.body.getReader();try{while(true){if(signal?.aborted)throw new DOMException('Đã hủy tạo file','AbortError');const {done,value}=await reader.read();if(done)break;parts.push(value);loaded+=value.length;const percent=Math.min(100,Math.floor(loaded/total*100));if(percent!==lastPercent){lastPercent=percent;progress?.(percent);}}}catch(e){reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}return parts;}));const parts=chunks.flat();
- const blob=new Blob(parts);let text;try{if(typeof DecompressionStream==='undefined')throw new Error('Use gzip fallback');text=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();}catch{if(signal?.aborted)throw new DOMException('Đã hủy tạo file','AbortError');text=new TextDecoder().decode(fflate.gunzipSync(new Uint8Array(await blob.arrayBuffer())));}
- if(signal?.aborted)throw new DOMException('Đã hủy tạo file','AbortError');
+ const chunks=await Promise.all(urls.map(async partURL=>{let response;const parts=[];if(cache)try{response=await cache.match(partURL);}catch{}if(signal?.aborted)throw new DOMException('Criação do arquivo cancelada','AbortError');if(!response){response=await fetch(partURL,{signal});if(response.ok&&cache)cache.put(partURL,response.clone()).catch(()=>{});}if(!response.ok)throw Error('Não foi possível carregar os dados. Recarregue a página.');if(!response.body?.getReader){const bytes=new Uint8Array(await response.arrayBuffer());loaded+=bytes.length;progress?.(Math.min(100,Math.floor(loaded/total*100)));return [bytes];}const reader=response.body.getReader();try{while(true){if(signal?.aborted)throw new DOMException('Criação do arquivo cancelada','AbortError');const {done,value}=await reader.read();if(done)break;parts.push(value);loaded+=value.length;const percent=Math.min(100,Math.floor(loaded/total*100));if(percent!==lastPercent){lastPercent=percent;progress?.(percent);}}}catch(e){reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}return parts;}));const parts=chunks.flat();
+ const blob=new Blob(parts);let text;try{if(typeof DecompressionStream==='undefined')throw new Error('Use gzip fallback');text=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();}catch{if(signal?.aborted)throw new DOMException('Criação do arquivo cancelada','AbortError');text=new TextDecoder().decode(fflate.gunzipSync(new Uint8Array(await blob.arrayBuffer())));}
+ if(signal?.aborted)throw new DOMException('Criação do arquivo cancelada','AbortError');
  if(typeof Worker!=='undefined'){
   let worker,workerURL;try{workerURL=URL.createObjectURL(new Blob(["self.onmessage=e=>{try{const data=JSON.parse(e.data);function restore(v){if(!v||typeof v!=='object')return v;if('__alok_shared_value__'in v)return data.pool[v.__alok_shared_value__];if(Array.isArray(v))return v.map(restore);const out={};for(const [k,a]of Object.entries(v))out[k]=restore(a);return out;}self.postMessage({data:restore(data.root)});}catch(e){self.postMessage({error:e.message});}}"],{type:'application/javascript'}));worker=new Worker(workerURL);}catch{}finally{if(workerURL)URL.revokeObjectURL(workerURL);}
-  if(worker)return await new Promise((resolve,reject)=>{const cleanup=()=>{worker.terminate();signal?.removeEventListener('abort',abort);};const abort=()=>{cleanup();reject(new DOMException('Đã hủy tạo file','AbortError'));};worker.onmessage=e=>{cleanup();e.data.error?reject(Error(e.data.error)):resolve(e.data.data);};worker.onerror=()=>{cleanup();reject(Error('Không đọc được dữ liệu. Hãy tải lại trang.'));};signal?.addEventListener('abort',abort,{once:true});worker.postMessage(text);});
+  if(worker)return await new Promise((resolve,reject)=>{const cleanup=()=>{worker.terminate();signal?.removeEventListener('abort',abort);};const abort=()=>{cleanup();reject(new DOMException('Criação do arquivo cancelada','AbortError'));};worker.onmessage=e=>{cleanup();e.data.error?reject(Error(e.data.error)):resolve(e.data.data);};worker.onerror=()=>{cleanup();reject(Error('Não foi possível ler os dados. Recarregue a página.'));};signal?.addEventListener('abort',abort,{once:true});worker.postMessage(text);});
  }
  const data=JSON.parse(text);function restore(v){if(!v||typeof v!=='object')return v;if('__alok_shared_value__'in v)return data.pool[v.__alok_shared_value__];if(Array.isArray(v))return v.map(restore);const out={};for(const [k,a]of Object.entries(v))out[k]=restore(a);return out;}return restore(data.root);
 };
 let exportReady;
 window.alokEnsureExport=(progress,signal)=>exportReady||(exportReady=window.alokLoadPayload(["./export-f5626d75adfe-0.bin", "./export-f5626d75adfe-1.bin"],30708227,progress,signal).then(d=>{const a=window.alokWardrobe.assets;a.mixEngine.compressed=d.compressed;a.downloads=d.downloads;}).catch(e=>{exportReady=null;throw e;}));
-function loadWardrobeScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Không tải được '+src));};document.body.append(script);});}
+function loadWardrobeScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Não foi possível carregar '+src));};document.body.append(script);});}
 window.alokBoot=(async()=>{
- const assets=await window.alokLoadPayload('./wardrobe-b6178fca57b6.gz',5789396,p=>{document.getElementById('preview-message').textContent='Đang tải trang phục… '+p+'%';});
+ const assets=await window.alokLoadPayload('./wardrobe-b6178fca57b6.gz',5789396,p=>{document.getElementById('preview-message').textContent='Carregando roupas… '+p+'%';});
  window.__alokPackedAssets=assets;
  await loadWardrobeScript('./wardrobe-app.js');
- if(!window.alokWardrobe)throw new Error('Không khởi tạo được dữ liệu trang phục.');
+ if(!window.alokWardrobe)throw new Error('Não foi possível iniciar os dados das roupas.');
  await window.alokWardrobe.ready;
  await loadWardrobeScript('./wardrobe-preview-fixed.js?v=20261013-2');
-})().catch(error=>{const message=document.getElementById('preview-message');message.textContent='Không tải được trang phục: '+error.message;message.classList.remove('hidden');console.error(error);});
+})().catch(error=>{const message=document.getElementById('preview-message');message.textContent='Não foi possível carregar as roupas: '+error.message;message.classList.remove('hidden');console.error(error);});
 </script>
 
 <!-- Export dependencies, MIT licenses:
@@ -567,7 +567,7 @@ function i64(n){const b=new Uint8Array(8);new DataView(b.buffer).setBigUint64(0,
 async function pack(base,patch,values,progress){
  const fast=base.fast,header=decode(fast.header),table=decode(fast.table),view=new DataView(table.buffer);
  const mutable=new Set(fast.blocks.filter(b=>b.pid).map(b=>b.pid));
- for(const pid of Object.keys(patch))if(!mutable.has(pid))throw Error('Dữ liệu món đã chọn chưa ghép được vào file nền.');
+ for(const pid of Object.keys(patch))if(!mutable.has(pid))throw Error('Os itens escolhidos ainda não foram combinados ao arquivo base.');
  const blocks=[];
  const add=block=>blocks.push({size:block.size,flag:1,key:block.key,data:cached(block.key,values)});
  let offset=0;
@@ -602,7 +602,7 @@ async function pack(base,patch,values,progress){
    const length=new Uint8Array(8);new DataView(length.buffer).setBigUint64(0,BigInt(block.size),true);
    const standard=join([block.data.slice(0,5),length,block.data.slice(5)]);
    const task=new Promise((resolve,reject)=>LZMA_WORKER.decompress(standard,(result,error)=>{
-    if(error)return reject(Error(String(error)));const raw=typeof result==='string'?new TextEncoder().encode(result):Uint8Array.from(result);if(raw.length!==block.size)return reject(Error('Sai kích thước khối dữ liệu'));resolve(raw);
+    if(error)return reject(Error(String(error)));const raw=typeof result==='string'?new TextEncoder().encode(result):Uint8Array.from(result);if(raw.length!==block.size)return reject(Error('O tamanho do bloco de dados está incorreto'));resolve(raw);
    })).then(raw=>{
     if(raw.length<=33554432){
      while(rawDecodedBytes+raw.length>33554432&&rawDecoded.size){const oldest=rawDecoded.keys().next().value;rawDecodedBytes-=rawDecoded.get(oldest).length;rawDecoded.delete(oldest);}
@@ -617,7 +617,7 @@ async function pack(base,patch,values,progress){
   const cabBlocks=blocks.slice(0,blocks.length-resourceCount);
   const resourceBlocks=blocks.slice(blocks.length-resourceCount);
   progress?.(25);const raw=join(await Promise.all(cabBlocks.map(decodeBlock)));progress?.(40);
-  if(raw.length!==cabSize)throw Error('Kích thước dữ liệu nhân vật không khớp.');
+  if(raw.length!==cabSize)throw Error('O tamanho dos dados do personagem não corresponde.');
   const compress=(bytes,level)=>new Promise((resolve,reject)=>LZMA_WORKER.compress(bytes,level,(result,error)=>{
    if(error)return reject(Error(String(error)));const standard=Uint8Array.from(result);resolve(join([standard.slice(0,5),standard.slice(13)]));
   }));
@@ -628,7 +628,7 @@ async function pack(base,patch,values,progress){
   if(!fits()){
    packed=await compress(raw,7);compact=[{size:raw.length,flag:1,data:packed},...resourceBlocks];compactInfo=makeInfo(compact);
   }
-  if(!fits())throw Error('Bản phối vượt giới hạn file nền. Hãy đổi một món hoặc hành động.');
+  if(!fits())throw Error('A combinação ultrapassa o limite do arquivo base. Troque um item ou ação.');
   const bundle=new Uint8Array(base.physicalSize);bundle.set(join([signature,i64(base.physicalSize),u32(compactInfo.length),u32(compactInfo.length),u32(0xc0)]));
   let cursor=64;for(const block of compact){bundle.set(block.data,cursor);cursor+=block.data.length;}
   bundle.set(compactInfo,base.physicalSize-compactInfo.length);return bundle;
@@ -645,7 +645,7 @@ self.onmessage=async event=>{
   const bundle=await pack(base,patch,compressed,p=>postMessage({id,progress:p}));postMessage({id,progress:80});
   const [os,game]=version.split('-');
   const folder=os==='android'?(game==='max'?'com.dts.freefiremax':'com.dts.freefireth')+'/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/':'Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/';
-  const zip=fflate.zipSync({[folder+base.bundleName]:bundle,['Bản quyền mod thuộc về FISH MOD Z - MOD SKIN FF.TXT']:decode('QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA=')},{level:0});
+  const zip=fflate.zipSync({[folder+base.bundleName]:bundle,['Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt']:decode('QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA=')},{level:0});
   postMessage({id,result:zip.buffer},[zip.buffer]);
  }catch(error){postMessage({id,error:error.message||String(error)});}
 };
@@ -670,16 +670,16 @@ self.onmessage=async event=>{
    else if(message.progress!==undefined)task.progress?.(message.progress);
   };
   worker.onerror=()=>{
-   for(const [requestId,task]of pending)if(task.worker===worker){pending.delete(requestId);task.reject(Error('Trình duyệt không chạy được trình ghép file. Hãy mở file HTML bằng Chrome hoặc Edge.'));}
+   for(const [requestId,task]of pending)if(task.worker===worker){pending.delete(requestId);task.reject(Error('O navegador não conseguiu montar o arquivo. Abra o site no Chrome ou Edge.'));}
    worker.terminate();workers.delete(lane);
   };
   return worker;
  }
- window.alokCancelExport=()=>{for(const w of workers.values())w.terminate();workers.clear();for(const task of pending.values())task.reject(new DOMException('Đã hủy tạo file','AbortError'));pending.clear();running.clear();};
+ window.alokCancelExport=()=>{for(const w of workers.values())w.terminate();workers.clear();for(const task of pending.values())task.reject(new DOMException('Criação do arquivo cancelada','AbortError'));pending.clear();running.clear();};
  window.alokExport = (selection,version,progress) => {
   const assets=window.alokWardrobe.assets;const voice='fish'; if(assets.characterId==='ignis'&&assets.itemCatalog.top[selection.top]?.id==='top-sasuke')return window.ignisIG38Export(assets,selection,version,progress);
   if((!assets.voiceProfile?.enabled||voice==='alok') && Object.keys(selection).every(k=>assets.itemCatalog[k]?.[selection[k]]?.default)){
-   const original=assets.originals[version];if(!original||!assets.downloads[original.url])return Promise.reject(Error('Thiếu file gốc của nhân vật và phiên bản này.'));
+   const original=assets.originals[version];if(!original||!assets.downloads[original.url])return Promise.reject(Error('Falta o arquivo original deste personagem e desta versão.'));
    const binary=atob(assets.downloads[original.url]);const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));progress?.(100);return Promise.resolve(bytes);
   }
   const engine=assets.mixEngine;
@@ -694,7 +694,7 @@ self.onmessage=async event=>{
    const item=assets.itemCatalog[field][selection[field]];
    if(item.default||(donorSasuke&&field==='top'))continue;
    const key=item.motionPatchByVersion?.[version]||item.patchByVersion?.[version],refs=(donorSasuke?engine.donorPatches:engine.patches)[key];
-   if(!refs) return Promise.reject(Error('Thiếu dữ liệu của '+item.name+' cho phiên bản đang chọn.'));
+   if(!refs) return Promise.reject(Error('Faltam dados de '+item.name+' cho phiên bản đang chọn.'));
    patches.push(refs);for(const hash of Object.values(refs))objects[hash]=engine.objects[hash];
   }
   const hair=assets.itemCatalog.hair[selection.hair];const useHairMotion=hair?.id==='hair-dao-si-do' && !!hair.motionPatchByVersion?.[version];const base={...(assets.characterId==='ignis'?(assets.itemCatalog.top[selection.top]?.id==='top-sasuke'?engine.sasukeVfxBases[version]:engine.bases[version]):(useHairMotion?engine.hairMotionBases[version]:engine.bases[version])),compactCAB:assets.characterId==='alok'||donorSasuke},compressed={};
@@ -714,13 +714,13 @@ self.onmessage=async event=>{
 })();
 </script>
 <script id="alok-download-package">(() => {
- const prefixes={'android-normal':'FISH MOD Z ALOK THỨC TỈNH ADR FFTH','android-max':'FISH MOD Z ALOK THỨC TỈNH ADR FFM','ios-normal':'FISH MOD Z ALOK THỨC TỈNH IOS FFTH','ios-max':'FISH MOD Z ALOK THỨC TỈNH IOS FFM'};
- const copyrightName="Bản quyền mod thuộc về FISH MOD Z - MOD SKIN FF.TXT";
+ const prefixes={'android-normal':'PH CHEATS ALOK DESPERTAR Android Comum','android-max':'PH CHEATS ALOK DESPERTAR Android Máximo','ios-normal':'PH CHEATS ALOK DESPERTAR iOS Comum','ios-max':'PH CHEATS ALOK DESPERTAR iOS Máximo'};
+ const copyrightName="Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt";
  const copyrightBytes=Uint8Array.from(atob("QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA="),c=>c.charCodeAt(0));
  const usedCodes=new Set();
  let lastCode;try{lastCode=localStorage.getItem("alok-last-export-code");}catch{}
  window.alokPackageDownload=(bytes,version)=>{
-  if(!prefixes[version])throw Error('Phiên bản không hợp lệ.');
+  if(!prefixes[version])throw Error('Versão inválida.');
   let packed=bytes;
   if(!window.alokPackagedExports?.has(bytes)){const entries=fflate.unzipSync(bytes);entries[copyrightName]=copyrightBytes;packed=fflate.zipSync(entries,{level:0});}
   if(usedCodes.size>=67600)usedCodes.clear();
@@ -738,9 +738,9 @@ self.onmessage=async event=>{
 
 <script id="alok-export-all">(() => {
  const versions=[
-  ['android-normal','Android_FF_THUONG.zip','Android · FF thường'],
+  ['android-normal','Android_FF_THUONG.zip','Android · Free Fire comum'],
   ['android-max','Android_FF_MAX.zip','Android · FF MAX'],
-  ['ios-normal','iOS_FF_THUONG.zip','iOS · FF thường'],
+  ['ios-normal','iOS_FF_THUONG.zip','iOS · Free Fire comum'],
   ['ios-max','iOS_FF_MAX.zip','iOS · FF MAX']
  ];
  window.alokExportAll=async (selection,progress) => {
@@ -748,8 +748,8 @@ self.onmessage=async event=>{
   const chosen={...selection};
   for(const [version] of versions)for(const field of ['hair','top','bottom','shoes','mask','face','action']){
    const item=assets.itemCatalog[field]?.[chosen[field]];
-   if(!item||!assets.versionInventory[version]?.[field]?.includes(item.id))throw Error('Món đang chọn chưa có đủ dữ liệu cho cả 4 phiên bản.');
-   if(!item.default&&!assets.mixEngine.patches[item.patchByVersion?.[version]])throw Error('Thiếu dữ liệu của '+item.name+' cho '+version+'.');
+   if(!item||!assets.versionInventory[version]?.[field]?.includes(item.id))throw Error('O item escolhido ainda não tem dados para as quatro versões.');
+   if(!item.default&&!assets.mixEngine.patches[item.patchByVersion?.[version]])throw Error('Faltam dados de '+item.name+' cho '+version+'.');
   }
   const completed=new Array(4).fill(0),results=new Array(4);
   const cores=Number(navigator.hardwareConcurrency)||2;
@@ -776,7 +776,7 @@ self.onmessage=async event=>{
 
 
 
-<style>#mod-progress{position:fixed;inset:0;z-index:10000;background:#08080baa;display:grid;place-items:center;padding:20px}#mod-progress[hidden]{display:none}.mod-progress-card{width:min(480px,100%);background:#242431;border:1px solid #b29aff;border-radius:20px;padding:26px;color:#fff}.mod-progress-heading{display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:20px}.mod-progress-card progress{width:100%;accent-color:#c5ec78;margin:20px 0 10px}.mod-progress-card p{color:#b8b8c5}.mod-progress-card button{padding:10px 20px;border:1px solid #777;border-radius:10px;background:#333341;color:#fff;cursor:pointer}</style><div id="mod-progress" hidden role="dialog" aria-modal="true" aria-labelledby="mod-progress-title"><div class="mod-progress-card"><div class="mod-progress-heading"><span id="mod-progress-title">Đang tạo file mod</span><span id="mod-progress-percent">0%</span></div><progress id="mod-progress-bar" max="100" value="0"></progress><p id="mod-progress-step" aria-live="polite">Đang chuẩn bị trang phục…</p><button type="button" id="mod-cancel">Hủy tạo file</button></div></div><script>(()=>{const sel=document.getElementById('version'),osSeg=document.getElementById('os-seg'),ffSeg=document.getElementById('ff-seg');if(!sel||!osSeg||!ffSeg)return;
+<style>#mod-progress{position:fixed;inset:0;z-index:10000;background:#08080baa;display:grid;place-items:center;padding:20px}#mod-progress[hidden]{display:none}.mod-progress-card{width:min(480px,100%);background:#242431;border:1px solid #b29aff;border-radius:20px;padding:26px;color:#fff}.mod-progress-heading{display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:20px}.mod-progress-card progress{width:100%;accent-color:#c5ec78;margin:20px 0 10px}.mod-progress-card p{color:#b8b8c5}.mod-progress-card button{padding:10px 20px;border:1px solid #777;border-radius:10px;background:#333341;color:#fff;cursor:pointer}</style><div id="mod-progress" hidden role="dialog" aria-modal="true" aria-labelledby="mod-progress-title"><div class="mod-progress-card"><div class="mod-progress-heading"><span id="mod-progress-title">Criando arquivo mod</span><span id="mod-progress-percent">0%</span></div><progress id="mod-progress-bar" max="100" value="0"></progress><p id="mod-progress-step" aria-live="polite">Preparando roupas…</p><button type="button" id="mod-cancel">Cancelar criação do arquivo</button></div></div><script>(()=>{const sel=document.getElementById('version'),osSeg=document.getElementById('os-seg'),ffSeg=document.getElementById('ff-seg');if(!sel||!osSeg||!ffSeg)return;
 const OS=[['android','Android'],['ios','iOS']],FF=[['normal','FF thường'],['max','FF MAX']];
 const cur=()=>{const [o,f]=(sel.value||'android-normal').split('-');return {o,f};};
 function set(o,f){const v=o+'-'+f;if(sel.value===v)return;sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();}
@@ -804,3 +804,22 @@ chain(document.getElementById('brand-gif'),i=>i.remove());
   .brand .brandmark img { object-fit: contain; }
   .brand-gif { display: none !important; }
 </style>
+<script>
+(() => {
+  const translations = new Map([
+    ['3D CHƯA SẴN SÀNG', '3D INDISPONÍVEL'],
+    ['Chưa tải được mô hình hoặc họa tiết. Kiểm tra kết nối rồi chọn lại trang phục.', 'Não foi possível carregar o modelo ou a textura. Verifique a conexão e escolha a roupa novamente.'],
+    ['Không khởi tạo được đồ họa 3D. Trình xem cần WebGL 2 và tăng tốc phần cứng được bật.', 'Não foi possível iniciar os gráficos 3D. O visualizador precisa de WebGL 2 e aceleração de hardware ativada.'],
+    ['Món đang chọn chưa có bản xem trước 3D được xác minh. Dữ liệu xuất có mesh và họa tiết từ file mẫu.', 'O item escolhido não tem preview 3D verificado. A exportação usa o modelo e a textura do arquivo de referência.'],
+    ['Thiếu ảnh họa tiết.', 'Falta a imagem da textura.'],
+    ['Đang khôi phục mô hình 3D…', 'Restaurando modelo 3D…'],
+  ]);
+  const translate = node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      for (const [from, to] of translations) if (node.nodeValue.includes(from)) node.nodeValue = node.nodeValue.replaceAll(from, to);
+    } else if (node.nodeType === Node.ELEMENT_NODE) node.childNodes.forEach(translate);
+  };
+  translate(document.body);
+  new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(translate))).observe(document.body, {subtree:true, childList:true});
+})();
+</script>
