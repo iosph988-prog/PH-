@@ -1,0 +1,1069 @@
+{
+  "scope": "URLs referenced by the public homepage/manifest or inferred from the item-picker ID list; failed downloads are not included as files.",
+  "failure_record_count": 176,
+  "counts_by_classification": {
+    "homepage_referenced_asset_404": 2,
+    "manifest_runtime_asset_404": 14,
+    "candidate_icon_path_not_used_by_current_code": 160
+  },
+  "manifest_image_records_not_downloaded": 17,
+  "manifest_unique_failed_urls": 14,
+  "entries": [
+    {
+      "url": "https://mod.huutien.store/assets/brand/avatar.jpg",
+      "source": "index.html img",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/brand/avatar.jpg",
+      "classification": "homepage_referenced_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/brand/icon.gif",
+      "source": "index.html img",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/brand/icon.gif",
+      "classification": "homepage_referenced_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/59213ae186b008521004.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/59213ae186b008521004.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/4b6deac1ea76e9844583.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/4b6deac1ea76e9844583.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/5021119f516923be666b.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/5021119f516923be666b.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/17c574bc52d44f68b468.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/17c574bc52d44f68b468.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/766c2bf0e291c68948db.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/766c2bf0e291c68948db.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/3995468db1855329cbd0.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/3995468db1855329cbd0.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/a338586679dee4817083.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/a338586679dee4817083.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/f04e75c0f06a380fcc4c.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/f04e75c0f06a380fcc4c.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/5729aa306a4282887577.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/5729aa306a4282887577.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/edab7387ffed8bf2a4cb.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/edab7387ffed8bf2a4cb.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/859668920e056e8e5ff9.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/859668920e056e8e5ff9.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/701b5e56838f7ae0f49a.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/701b5e56838f7ae0f49a.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/514503437957cb02ca31.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/514503437957cb02ca31.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/runtime/58a693d7298e9b4eea40.webp",
+      "source": "wardrobe-data-decompressed.json:root.images",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/runtime/58a693d7298e9b4eea40.webp",
+      "classification": "manifest_runtime_asset_404"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-ac-nhan-bo-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-ac-nhan-bo-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-booyah-phong-cach.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-booyah-phong-cach.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-con-thinh-no.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-con-thinh-no.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-dia-chan-sac-mau.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-dia-chan-sac-mau.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-duong-kiem-anh-sang.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-duong-kiem-anh-sang.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-gia-nhap-chinh-phuc.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-gia-nhap-chinh-phuc.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-hac-thach-long.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-hac-thach-long.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-ho-mua-goi-sung.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-ho-mua-goi-sung.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-huyet-nguyet-tram.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-huyet-nguyet-tram.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-long-vu-vang.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-long-vu-vang.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-luot-tren-may.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-luot-tren-may.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-m60-pha-mong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-m60-pha-mong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-phat-sung-sac-mau.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-phat-sung-sac-mau.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-phuong-hoang-xuat-the.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-phuong-hoang-xuat-the.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-sinh-ra-tu-lua.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-sinh-ra-tu-lua.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-thi-uy-long-trao.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-thi-uy-long-trao.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-thuc-tinh-long-toc.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-thuc-tinh-long-toc.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-trieu-hoi-cuong-long.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-trieu-hoi-cuong-long.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-trieu-hoi-manh-ho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-trieu-hoi-manh-ho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-trieu-hoi-rong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-trieu-hoi-rong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-trieu-hoi-sung.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-trieu-hoi-sung.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-tu-long-xuat-hien.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-tu-long-xuat-hien.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/action-vo-luong-thoi-khong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/action-vo-luong-thoi-khong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-ac-quy.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-ac-quy.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-angelic-neon.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-angelic-neon.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-bang-cuop-dem.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-bang-cuop-dem.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-bo-rach-roi.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-bo-rach-roi.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-bong-chay.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-bong-chay.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-bushido.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-bushido.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-bushido-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-bushido-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-chien-binh-tho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-chien-binh-tho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-dau.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-dau.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-dau-si-tho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-dau-si-tho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-dau-sy-huyen-thoai.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-dau-sy-huyen-thoai.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-dong-phuc-anh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-dong-phuc-anh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-duong-pho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-duong-pho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-duong-pho-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-duong-pho-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-gojo.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-gojo.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-hac-tinh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-hac-tinh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-hoa-quyen-su.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-hoa-quyen-su.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-ky-hoi.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-ky-hoi.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-ngu-thanh-phong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-ngu-thanh-phong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-nguoi-choi-squid-game.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-nguoi-choi-squid-game.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-phong-cach-street.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-phong-cach-street.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-pyjama-gau-truc.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-pyjama-gau-truc.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-quai-nhan-hu-khong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-quai-nhan-hu-khong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-sooc-den.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-sooc-den.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-tham-hiem-hong-thien.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-tham-hiem-hong-thien.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-thien-than-hoang-kim.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-thien-than-hoang-kim.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-thien-than-thanh-thien.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-thien-than-thanh-thien.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-tho-purple.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-tho-purple.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-tho-red.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-tho-red.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-tho-thien-ha.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-tho-thien-ha.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-tho-yellow.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-tho-yellow.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-tre-trau.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-tre-trau.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-ve-binh-tinh-tu.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-ve-binh-tinh-tu.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/bottom-vo-dien-loi-than.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/bottom-vo-dien-loi-than.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/face-tiec-cuong-loan.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/face-tiec-cuong-loan.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-bich-vang.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-bich-vang.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-bushido.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-bushido.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-bushido-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-bushido-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-chien-binh-tho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-chien-binh-tho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-do.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-do.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-tim.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-tim.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-vang.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-vang.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-xanh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-chien-than-phong-cach-xanh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-dao-si-do.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-dao-si-do.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-duong-pho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-duong-pho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-duong-pho-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-duong-pho-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-ghet-su-gia-doi.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-ghet-su-gia-doi.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-hac-tinh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-hac-tinh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-lan-song-nang-dong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-lan-song-nang-dong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-lang-khach-tim.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-lang-khach-tim.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-phu-thuy.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-phu-thuy.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-quai-nhan-hu-khong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-quai-nhan-hu-khong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-soai-ca-cuong-thi.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-soai-ca-cuong-thi.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-soi-cong-nghe.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-soi-cong-nghe.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-su-gia-ac-ma.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-su-gia-ac-ma.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-tho-purple.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-tho-purple.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-tho-quay.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-tho-quay.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-tho-san-huyet-quy.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-tho-san-huyet-quy.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-tho-thien-ha.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-tho-thien-ha.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-tho-yellow.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-tho-yellow.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-tieu-tien.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-tieu-tien.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-titan-thiet-giap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-titan-thiet-giap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-titan-tien-cong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-titan-tien-cong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/hair-trai-ngo-ngao.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/hair-trai-ngo-ngao.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-bang-che-mat-ao-lot.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-bang-che-mat-ao-lot.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-bang-che-mat-quan-lot.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-bang-che-mat-quan-lot.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-bushido.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-bushido.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-bushido-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-bushido-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-chien-than.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-chien-than.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-chien-than-dung-nham.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-chien-than-dung-nham.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-ffws-2025.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-ffws-2025.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-hac-tinh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-hac-tinh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-ma-bup-be.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-ma-bup-be.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-ma-bup-be-nham-thach.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-ma-bup-be-nham-thach.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-noel.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-noel.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-su-gia-ac-ma.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-su-gia-ac-ma.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-tien-si-con-trung.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-tien-si-con-trung.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-titan-thiet-giap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-titan-thiet-giap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-titan-tien-cong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-titan-tien-cong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-trai-ngo-ngao.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-trai-ngo-ngao.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/mask-vo-dien-loi-than.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/mask-vo-dien-loi-than.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-bong-gau-do.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-bong-gau-do.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-bong-ro.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-bong-ro.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-bushido.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-bushido.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-bushido-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-bushido-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-ca-map.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-ca-map.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-ca-sau.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-ca-sau.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-dep-di-bien.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-dep-di-bien.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-hac-tinh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-hac-tinh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-hacker.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-hacker.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-he-vui-ve.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-he-vui-ve.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-hoa-quyen-su.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-hoa-quyen-su.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-hoang-de-hai-huoc.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-hoang-de-hai-huoc.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-thanh-phong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-thanh-phong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-to-ong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-to-ong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/shoes-vo-dien-loi-than.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/shoes-vo-dien-loi-than.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-3-lo-trang.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-3-lo-trang.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-ao-bong-bi.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-ao-bong-bi.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-bong-ma-phia-tay.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-bong-ma-phia-tay.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-bushido.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-bushido.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-bushido-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-bushido-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-cau-thu-tay-dai.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-cau-thu-tay-dai.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-chien-binh-tho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-chien-binh-tho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-co-rua-den.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-co-rua-den.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-co-rua-trang.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-co-rua-trang.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-cuop-bien-nam.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-cuop-bien-nam.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-da-biker.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-da-biker.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-da-bong-anh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-da-bong-anh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-da-bong-argentina.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-da-bong-argentina.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-da-bong-brazill.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-da-bong-brazill.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-da-bong-den.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-da-bong-den.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-da-bong-duc.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-da-bong-duc.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-dau-si-huyen-thoai.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-dau-si-huyen-thoai.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-duong-pho.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-duong-pho.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-duong-pho-cao-cap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-duong-pho-cao-cap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-gojo.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-gojo.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-hac-ginh.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-hac-ginh.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-lv-up.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-lv-up.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-ngu-thanh-phong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-ngu-thanh-phong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-nguoi-choi-squid.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-nguoi-choi-squid.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-peru.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-peru.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-qua-den.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-qua-den.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-quai-nhan-hu-khong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-quai-nhan-hu-khong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-quy-lua.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-quy-lua.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-thich-khach-bong-dem.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-thich-khach-bong-dem.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-thich-khach-kim-long.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-thich-khach-kim-long.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-thiet-quyen.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-thiet-quyen.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-tho-neon.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-tho-neon.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-tho-purple.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-tho-purple.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-tho-quay.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-tho-quay.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-tho-yellow.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-tho-yellow.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-thu-linh-binh-doan.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-thu-linh-binh-doan.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-titan-thiet-giap.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-titan-thiet-giap.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-titan-tien-cong.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-titan-tien-cong.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-trai-ngo-ngao.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-trai-ngo-ngao.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-ve-binh-tinh-tu.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-ve-binh-tinh-tu.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    },
+    {
+      "url": "https://mod.huutien.store/assets/item-icons/top-vo-dien-loi-than.webp",
+      "source": "item-picker.js dynamic icon",
+      "error": "404 Client Error: Not Found for url: https://mod.huutien.store/assets/item-icons/top-vo-dien-loi-than.webp",
+      "classification": "candidate_icon_path_not_used_by_current_code"
+    }
+  ]
+}
