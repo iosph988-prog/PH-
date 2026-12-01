@@ -3240,7 +3240,8 @@ static NSString *wq_language_name(NSString *code)
         NSMutableSet *seen = [NSMutableSet new];
         for (NSString *code in NSBundle.mainBundle.localizations) {
             NSString *canonical = [NSLocale canonicalLanguageIdentifierFromString:code];
-            if ([code isEqualToString:@"Base"] || [seen containsObject:canonical]) continue;
+            BOOL supported = [canonical.lowercaseString hasPrefix:@"pt"] || [canonical.lowercaseString hasPrefix:@"en"];
+            if ([code isEqualToString:@"Base"] || !supported || [seen containsObject:canonical]) continue;
             [seen addObject:canonical];
             [codes addObject:code];
         }
@@ -3718,23 +3719,6 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     device.translatesAutoresizingMaskIntoConstraints = NO;
     [hero addSubview:device];
 
-    UIButtonConfiguration *chip = [UIButtonConfiguration plainButtonConfiguration];
-    chip.image = wq_whatsapp_icon(18);
-    chip.imagePadding = 6;
-    chip.contentInsets = NSDirectionalEdgeInsetsMake(6, 10, 6, 12);
-    chip.attributedTitle = [[NSAttributedString alloc] initWithString:@"wa.me/584124788825"
-        attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold],
-                     NSForegroundColorAttributeName: UIColor.whiteColor}];
-    UIBackgroundConfiguration *chipBackground = [UIBackgroundConfiguration clearConfiguration];
-    chipBackground.backgroundColor = [UIColor.whiteColor colorWithAlphaComponent:0.22];
-    chipBackground.cornerRadius = 16;
-    chip.background = chipBackground;
-    UIButton *whatsapp = [UIButton buttonWithConfiguration:chip primaryAction:[UIAction actionWithHandler:^(UIAction *__unused a) {
-        [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"https://wa.me/584124788825"] options:@{} completionHandler:nil];
-    }]];
-    whatsapp.translatesAutoresizingMaskIntoConstraints = NO;
-    [hero addSubview:whatsapp];
-
     // Gear, top right: opens Settings.
     UIButtonConfiguration *gearConfig = [UIButtonConfiguration plainButtonConfiguration];
     gearConfig.image = [UIImage systemImageNamed:@"gearshape.fill"
@@ -3762,9 +3746,6 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
         [device.leadingAnchor constraintEqualToAnchor:hero.leadingAnchor constant:22],
         [device.trailingAnchor constraintEqualToAnchor:hero.trailingAnchor constant:-22],
         [device.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:4],
-        [whatsapp.leadingAnchor constraintEqualToAnchor:hero.leadingAnchor constant:18],
-        [whatsapp.bottomAnchor constraintEqualToAnchor:hero.bottomAnchor constant:-18],
-        [whatsapp.heightAnchor constraintEqualToConstant:32],
         [gear.topAnchor constraintEqualToAnchor:hero.topAnchor constant:16],
         [gear.trailingAnchor constraintEqualToAnchor:hero.trailingAnchor constant:-16],
         [gear.widthAnchor constraintEqualToConstant:36],

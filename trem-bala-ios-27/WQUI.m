@@ -940,7 +940,6 @@ UIImage *wq_whatsapp_icon(CGFloat side)
     _sections = @[
         @{@"title": @"", @"rows": @[
             @{@"title": WQLocalized(@"Version"), @"detail": version},
-                @{ @"title": @"WhatsApp", @"detail": @"wa.me/584124788825", @"url": @"https://wa.me/584124788825", @"whatsapp": @YES},
         ]},
         @{@"title": WQLocalized(@"Help"), @"rows": @[
             @{@"text": WQLocalized(@"Overwritten and deleted files are copied to Backups first (also visible in the Files app). Long-press a backup to restore it.")},
