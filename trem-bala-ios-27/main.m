@@ -3566,7 +3566,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 {
     [super viewDidLoad];
     WQNavigationController *patches = [[WQNavigationController alloc] initWithRootViewController:[WQPatchesViewController new]];
-    patches.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Patches" image:[UIImage systemImageNamed:@"gift.fill"] tag:0];
+    patches.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Patches" image:[UIImage systemImageNamed:@"gamecontroller.fill"] tag:0];
     WQNavigationController *settings = [[WQNavigationController alloc] initWithRootViewController:[WQSettingsViewController new]];
     settings.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Configurações" image:[UIImage systemImageNamed:@"gearshape.fill"] tag:1];
     self.viewControllers = @[patches, settings];
