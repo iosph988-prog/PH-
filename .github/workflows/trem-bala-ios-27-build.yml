@@ -1,0 +1,38 @@
+name: Build TREM BALA iOS 27 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'trem-bala-ios-27/**'
+      - '.github/workflows/trem-bala-ios-27-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: trem-bala-ios-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build IPA
+        env:
+          KEYAUTH_SECRET: ${{ secrets.KEYAUTH_SECRET }}
+          KEYAUTH_OWNER_ID: ${{ secrets.KEYAUTH_OWNER_ID }}
+          KEYAUTH_APP_NAME: ${{ secrets.KEYAUTH_APP_NAME }}
+        run: |
+          chmod +x build.sh tests/*.sh
+          WQ_SKIP_PREFLIGHT=1 ./build.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TREM-BALA-IOS-27-IPA
+          path: trem-bala-ios-27/WQFiles.ipa
+          if-no-files-found: error
+          retention-days: 14
