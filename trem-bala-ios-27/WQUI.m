@@ -1975,6 +1975,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     NSArray<NSDictionary *> *_remotePatches;
     BOOL _remoteLoading;
     NSString *_remoteError;
+    NSString *_selectedGame; // "free-fire" or "free-fire-max"
     WQPickerMode              _pickerMode;
     // Pre-filled from "Crear parche en esta ruta" in WQDirViewController:
     NSString *_prefilledTargetPath;
@@ -2002,6 +2003,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 {
     [super viewDidLoad];
     self.title = @"PROXY";
+    _selectedGame = @"free-fire";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.navigationItem.rightBarButtonItem =
         [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"arrow.clockwise"]
@@ -2578,6 +2580,27 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 }
 
 // ---- PROXY layout and remote catalog only ------------------------------
+- (NSArray<NSDictionary *> *)visibleRemotePatches
+{
+    NSString *selected = _selectedGame ?: @"free-fire";
+    NSMutableArray<NSDictionary *> *visible = [NSMutableArray new];
+    for (NSDictionary *item in _remotePatches ?: @[]) {
+        NSString *game = [item[@"game"] isKindOfClass:NSString.class] ? [item[@"game"] lowercaseString] : @"";
+        NSString *slug = [item[@"slug"] isKindOfClass:NSString.class] ? [item[@"slug"] lowercaseString] : @"";
+        NSString *bundle = [item[@"bundleID"] isKindOfClass:NSString.class] ? [item[@"bundleID"] lowercaseString] : @"";
+        NSString *title = [item[@"title"] isKindOfClass:NSString.class] ? [item[@"title"] lowercaseString] : @"";
+        NSString *combined = [NSString stringWithFormat:@"%@ %@ %@ %@", game, slug, bundle, title];
+        BOOL isMax = [combined containsString:@"max"] || [combined containsString:@"freefiremax"];
+        BOOL matches = [selected isEqualToString:@"free-fire-max"] ? isMax : (!isMax && ([combined containsString:@"free"] || [combined containsString:@"fire"] || combined.length == 0));
+        if (matches) [visible addObject:item];
+    }
+    return visible;
+}
+- (void)gameCardTapped:(UIButton *)button
+{
+    _selectedGame = button.tag == 1 ? @"free-fire-max" : @"free-fire";
+    [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:0] withRowAnimation:UITableViewRowAnimationAutomatic];
+}
 - (UIView *)proxyHeader
 {
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 214)];
@@ -2616,6 +2639,8 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         config.imagePadding = 8;
         config.attributedTitle = [[NSAttributedString alloc] initWithString:names[i] attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:13 weight:UIFontWeightBlack], NSForegroundColorAttributeName: UIColor.whiteColor}];
         UIButton *button = [UIButton buttonWithConfiguration:config primaryAction:nil];
+        button.tag = (NSInteger)i;
+        [button addTarget:self action:@selector(gameCardTapped:) forControlEvents:UIControlEventTouchUpInside];
         button.translatesAutoresizingMaskIntoConstraints = NO;
         [header addSubview:button];
         [buttons addObject:button];
@@ -2633,13 +2658,13 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 1; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    return _remoteLoading || _remoteError.length ? 1 : (NSInteger)_remotePatches.count;
+    return _remoteLoading || _remoteError.length ? 1 : (NSInteger)self.visibleRemotePatches.count;
 }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return @"RECURSOS ONLINE"; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
     if (_remoteLoading) return nil;
-    return _remoteError.length ? _remoteError : (_remotePatches.count ? nil : @"Nenhum patch PROXY publicado para este cliente.");
+    return _remoteError.length ? _remoteError : (self.visibleRemotePatches.count ? nil : @"Nenhum patch PROXY publicado para este jogo.");
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
@@ -2655,7 +2680,8 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         content.secondaryTextProperties.color = UIColor.systemRedColor;
         content.image = [UIImage systemImageNamed:@"exclamationmark.triangle.fill"];
     } else {
-        NSDictionary *remote = _remotePatches[(NSUInteger)indexPath.row];
+        NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
+        NSDictionary *remote = visible[(NSUInteger)indexPath.row];
         content.text = remote[@"title"];
         NSString *game = remote[@"game"] ?: @"PROXY";
         NSString *section = remote[@"section"] ?: remote[@"interfaceTab"] ?: @"Online";
@@ -2669,7 +2695,8 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)_remotePatches.count)
-        [self showRemoteActions:_remotePatches[(NSUInteger)indexPath.row]];
+    NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
+    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)visible.count)
+        [self showRemoteActions:visible[(NSUInteger)indexPath.row]];
 }
 @end
