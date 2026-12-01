@@ -2609,7 +2609,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     title.translatesAutoresizingMaskIntoConstraints = NO;
     [header addSubview:title];
     UILabel *subtitle = [UILabel new];
-    subtitle.text = @"PATCHES ONLINE";
+    subtitle.text = @"EXTERNAL REMOTE";
     subtitle.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
     subtitle.textColor = UIColor.secondaryLabelColor;
     subtitle.translatesAutoresizingMaskIntoConstraints = NO;
@@ -2620,7 +2620,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     choose.translatesAutoresizingMaskIntoConstraints = NO;
     [header addSubview:choose];
     UILabel *hint = [UILabel new];
-    hint.text = @"Selecione um card para ver os patches online";
+    hint.text = @"Selecione um jogo para injetar função online";
     hint.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
     hint.textColor = UIColor.secondaryLabelColor;
     hint.translatesAutoresizingMaskIntoConstraints = NO;
@@ -2682,9 +2682,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
         NSDictionary *remote = visible[(NSUInteger)indexPath.row];
         content.text = remote[@"title"];
-        NSString *game = remote[@"game"] ?: @"PROXY";
-        NSString *section = remote[@"section"] ?: remote[@"interfaceTab"] ?: @"Online";
-        content.secondaryText = [NSString stringWithFormat:@"%@ · %@ · Toque para baixar", game, section];
+        content.secondaryText = nil;
         content.image = [UIImage systemImageNamed:@"scope"];
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     }
