@@ -2124,7 +2124,6 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 - (void)downloadRemotePatch:(NSDictionary *)item inject:(BOOL)inject
 {
     NSString *title = item[@"title"] ?: @"";
-    [self reload];
     NSDictionary *installed = nil;
     for (NSDictionary *patch in _patches) {
         NSString *name = patch[@"name"];
