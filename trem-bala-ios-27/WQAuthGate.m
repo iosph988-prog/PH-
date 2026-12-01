@@ -29,6 +29,24 @@ static NSString *wq_auth_config(NSString *key)
 }
 
 static NSDate *wq_auth_expiry(id value);
+static NSDate *wq_auth_timeleft(id value);
+static NSDictionary *wq_auth_confirmation(void);
+static void wq_auth_ensure_runtime_state(void);
+static BOOL wq_auth_should_force_logout(void);
+
+static NSString *wq_auth_runtime_signature(void)
+{
+    NSString *material = [@[kWQAuthBaseURL, wq_auth_config(@"WQLicenseAPIBase"),
+                            wq_auth_config(@"WQLicensePackage"), wq_auth_config(@"WQLicenseAppVersion")]
+                          componentsJoinedByString:@"|"];
+    NSData *data = [material dataUsingEncoding:NSUTF8StringEncoding];
+    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+    NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
+    for (NSUInteger i = 0; i < sizeof(digest); i++) [hex appendFormat:@"%02x", digest[i]];
+    return hex;
+}
+
 static void wq_auth_delete_confirmation(void)
 {
     NSDictionary *query = @{
@@ -281,6 +299,66 @@ static void wq_auth_persist_result(NSString *license, BOOL valid, NSString *stat
     else wq_auth_delete_confirmation();
 }
 
+static NSDate *wq_auth_response_expiry(NSDictionary *json, NSString *license, NSString *responseText)
+{
+    NSDictionary *info = [json[@"info"] isKindOfClass:NSDictionary.class] ? json[@"info"] : nil;
+    NSArray *subscriptions = [info[@"subscriptions"] isKindOfClass:NSArray.class] ? info[@"subscriptions"] : nil;
+    NSDictionary *first = [subscriptions.firstObject isKindOfClass:NSDictionary.class] ? subscriptions.firstObject : nil;
+    for (NSString *key in @[@"expiry", @"expires", @"expires_at", @"expiration", @"expirationDate", @"expiration_date", @"expiresAt"]) {
+        NSDate *date = wq_auth_expiry(json[key]);
+        if (date) return date;
+        date = wq_auth_expiry(info[key]);
+        if (date) return date;
+        date = wq_auth_expiry(first[key]);
+        if (date) return date;
+    }
+    NSDate *timeleft = wq_auth_timeleft(first[@"timeleft"]);
+    if (timeleft) return timeleft;
+
+    NSString *upperLicense = license.uppercaseString;
+    double duration = 0;
+    NSString *unit = @"";
+    if ([upperLicense containsString:@"MES"] || [upperLicense containsString:@"MONTH"]) { duration = 1; unit = @"month"; }
+    else if ([upperLicense containsString:@"SEM"] || [upperLicense containsString:@"WEEK"]) { duration = 1; unit = @"week"; }
+    else if ([upperLicense containsString:@"DIA"] || [upperLicense containsString:@"DAY"]) { duration = 1; unit = @"day"; }
+
+    NSString *durationText = responseText ?: @"";
+    NSRegularExpression *expression = [NSRegularExpression regularExpressionWithPattern:@"(\\d+(?:\\.\\d+)?)\\s*(days?|d|weeks?|w|months?|m|hours?|h|horas|dias|semanas|meses)" options:NSRegularExpressionCaseInsensitive error:nil];
+    NSTextCheckingResult *match = [expression firstMatchInString:durationText options:0 range:NSMakeRange(0, durationText.length)];
+    if (!match) {
+        for (id value in json.allValues) {
+            if (![value isKindOfClass:NSString.class]) continue;
+            NSString *candidate = value;
+            match = [expression firstMatchInString:candidate options:0 range:NSMakeRange(0, candidate.length)];
+            if (match) { durationText = candidate; break; }
+        }
+    }
+    if (match.numberOfRanges == 3) {
+        NSString *amount = [durationText substringWithRange:[match rangeAtIndex:1]];
+        NSString *unitText = [[durationText substringWithRange:[match rangeAtIndex:2]] lowercaseString];
+        duration = amount.doubleValue;
+        unit = ([unitText hasPrefix:@"m"] || [unitText containsString:@"mes"]) ? @"month"
+             : ([unitText hasPrefix:@"w"] || [unitText containsString:@"sem"]) ? @"week"
+             : ([unitText hasPrefix:@"h"] || [unitText containsString:@"hora"]) ? @"hour" : @"day";
+    }
+    if (duration <= 0 || !unit.length) return nil;
+
+    NSDate *base = NSDate.date;
+    for (NSString *key in @[@"created", @"created_at", @"creation", @"creation_date", @"date", @"used", @"used_at", @"lastlogin", @"last_login"]) {
+        NSDate *candidate = wq_auth_expiry(json[key]);
+        if (!candidate) candidate = wq_auth_expiry(info[key]);
+        if (candidate) { base = candidate; break; }
+    }
+    if ([unit isEqualToString:@"month"]) {
+        NSInteger wholeMonths = (NSInteger)floor(duration);
+        NSDate *monthDate = wholeMonths > 0
+            ? [[NSCalendar currentCalendar] dateByAddingUnit:NSCalendarUnitMonth value:wholeMonths toDate:base options:0] : base;
+        return [monthDate dateByAddingTimeInterval:(duration - wholeMonths) * 30.0 * 86400.0];
+    }
+    double seconds = [unit isEqualToString:@"week"] ? 7 * 86400.0 : [unit isEqualToString:@"hour"] ? 3600.0 : 86400.0;
+    return [base dateByAddingTimeInterval:duration * seconds];
+}
+
 static BOOL wq_auth_url_is_trusted(NSURL *url)
 {
     NSNumber *port = url.port;
@@ -319,6 +397,23 @@ static NSURLSession *wq_auth_network_session(void)
     return session;
 }
 
+static NSMutableURLRequest *wq_auth_request(NSArray<NSURLQueryItem *> *items)
+{
+    NSURL *url = [NSURL URLWithString:kWQAuthBaseURL];
+    if (!wq_auth_url_is_trusted(url)) return nil;
+    NSURLComponents *form = [NSURLComponents new];
+    form.queryItems = items;
+    NSData *body = [form.percentEncodedQuery dataUsingEncoding:NSUTF8StringEncoding];
+    if (!body.length) return nil;
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.HTTPMethod = @"POST";
+    request.HTTPBody = body;
+    request.timeoutInterval = 20;
+    [request setValue:@"application/x-www-form-urlencoded" forHTTPHeaderField:@"Content-Type"];
+    [request setValue:@"TREM-BALA-PH/1.0" forHTTPHeaderField:@"User-Agent"];
+    return request;
+}
+
 static NSDate *wq_auth_expiry(id value)
 {
     if ([value isKindOfClass:NSNumber.class]) {
@@ -351,11 +446,63 @@ static NSDate *wq_auth_expiry(id value)
     return nil;
 }
 
+static NSDate *wq_auth_timeleft(id value)
+{
+    double seconds = 0;
+    if ([value isKindOfClass:NSNumber.class]) {
+        seconds = [value doubleValue];
+    } else if ([value isKindOfClass:NSString.class]) {
+        NSScanner *scanner = [NSScanner scannerWithString:value];
+        if (![scanner scanDouble:&seconds] || !scanner.isAtEnd) return nil;
+    } else {
+        return nil;
+    }
+    return isfinite(seconds) ? [NSDate dateWithTimeIntervalSinceNow:seconds] : nil;
+}
 
 static NSDictionary *wq_auth_json(NSData *data)
 {
     id object = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     return [object isKindOfClass:NSDictionary.class] ? object : nil;
+}
+
+static NSString *wq_auth_response_preview(NSData *data, NSArray<NSString *> *sensitiveValues)
+{
+    NSString *body = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    if (!body) return @"(el cuerpo no es UTF-8)";
+    NSCharacterSet *unreserved = [NSCharacterSet characterSetWithCharactersInString:
+        @"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"];
+    for (NSString *sensitive in sensitiveValues) {
+        if (!sensitive.length) continue;
+        NSMutableSet<NSString *> *variants = [NSMutableSet setWithObjects:sensitive, sensitive.lowercaseString,
+            sensitive.uppercaseString, nil];
+        NSString *encoded = [sensitive stringByAddingPercentEncodingWithAllowedCharacters:unreserved];
+        if (encoded.length) {
+            [variants addObject:encoded];
+            [variants addObject:encoded.lowercaseString];
+            [variants addObject:encoded.uppercaseString];
+        }
+        for (NSString *variant in variants)
+            body = [body stringByReplacingOccurrencesOfString:variant withString:@"[oculto]" options:NSCaseInsensitiveSearch range:NSMakeRange(0, body.length)];
+    }
+    NSArray<NSString *> *lines = [body componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet];
+    body = [[lines componentsJoinedByString:@" "] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    NSMutableString *safe = [NSMutableString new];
+    for (NSUInteger i = 0; i < body.length; i++) {
+        unichar c = [body characterAtIndex:i];
+        unichar safeCharacter = [[NSCharacterSet controlCharacterSet] characterIsMember:c] ? (unichar)' ' : c;
+        [safe appendFormat:@"%C", safeCharacter];
+        if (safe.length >= 180) break;
+    }
+    if (body.length > safe.length) [safe appendString:@"…"];
+    return safe.length ? safe : @"(vacío)";
+}
+
+static NSString *wq_auth_string(id value)
+{
+    if ([value isKindOfClass:NSString.class]) return value;
+    if ([value isKindOfClass:NSNumber.class]) return [value stringValue];
+    return @"";
 }
 
 static BOOL wq_auth_boolean(id value, BOOL *recognized)
@@ -377,6 +524,14 @@ static BOOL wq_auth_boolean(id value, BOOL *recognized)
     }
     if (recognized) *recognized = NO;
     return NO;
+}
+
+static NSString *wq_auth_response_keys(NSDictionary *response)
+{
+    NSArray<NSString *> *keys = [[response allKeys] sortedArrayUsingSelector:@selector(compare:)];
+    NSString *summary = [keys componentsJoinedByString:@", "];
+    if (summary.length > 160) summary = [[summary substringToIndex:160] stringByAppendingString:@"…"];
+    return summary.length ? summary : @"(ninguno)";
 }
 
 static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
