@@ -3584,6 +3584,18 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     BOOL _checkingAccess;
 }
 
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+    // Never restore the legacy explorer as the app's visible root. Older
+    // scene state can recreate this controller after an update.
+    UIWindow *window = self.view.window;
+    if (window && window.rootViewController == self) {
+        window.rootViewController = [WQMainTabBarController new];
+        wq_apply_appearance(window);
+    }
+}
+
 - (void)didReceiveMemoryWarning
 {
     [super didReceiveMemoryWarning];
