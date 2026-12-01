@@ -2685,7 +2685,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         NSString *game = remote[@"game"] ?: @"PROXY";
         NSString *section = remote[@"section"] ?: remote[@"interfaceTab"] ?: @"Online";
         content.secondaryText = [NSString stringWithFormat:@"%@ · %@ · Toque para baixar", game, section];
-        content.image = [UIImage systemImageNamed:@"shield.lefthalf.filled"];
+        content.image = [UIImage systemImageNamed:@"scope"];
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     }
     cell.contentConfiguration = content;
