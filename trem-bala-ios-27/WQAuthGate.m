@@ -549,148 +549,154 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 
 - (void)buildInterface
 {
+    UIColor *blue = [UIColor colorWithRed:0.25 green:0.48 blue:1.0 alpha:1.0];
+    UIColor *panel = [UIColor colorWithWhite:0.075 alpha:1.0];
+    UIColor *row = [UIColor colorWithWhite:0.12 alpha:1.0];
+    UIColor *muted = [UIColor colorWithWhite:0.62 alpha:1.0];
+    self.view.backgroundColor = UIColor.blackColor;
+
     UIScrollView *scroll = [UIScrollView new];
     scroll.translatesAutoresizingMaskIntoConstraints = NO;
-    scroll.alwaysBounceVertical = YES;
     [self.view addSubview:scroll];
     UIStackView *stack = [[UIStackView alloc] initWithFrame:CGRectZero];
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     stack.axis = UILayoutConstraintAxisVertical;
     stack.alignment = UIStackViewAlignmentFill;
-    stack.spacing = 22;
+    stack.spacing = 18;
+    [scroll addSubview:stack];
 
-    UIView *brandTile = [UIView new];
-    brandTile.translatesAutoresizingMaskIntoConstraints = NO;
-    brandTile.backgroundColor = wq_accent_color();
-    brandTile.layer.cornerRadius = 17;
-    brandTile.layer.cornerCurve = kCACornerCurveContinuous;
-    brandTile.clipsToBounds = YES;
-    UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"gift.fill"]];
-    icon.translatesAutoresizingMaskIntoConstraints = NO;
-    icon.contentMode = UIViewContentModeScaleAspectFit;
-    icon.tintColor = UIColor.whiteColor;
-    [brandTile addSubview:icon];
-    [NSLayoutConstraint activateConstraints:@[
-        [brandTile.widthAnchor constraintEqualToConstant:58], [brandTile.heightAnchor constraintEqualToConstant:58],
-        [icon.centerXAnchor constraintEqualToAnchor:brandTile.centerXAnchor], [icon.centerYAnchor constraintEqualToAnchor:brandTile.centerYAnchor],
-        [icon.widthAnchor constraintEqualToConstant:28], [icon.heightAnchor constraintEqualToConstant:28],
-    ]];
-    UIView *brandRow = [UIView new];
-    brandRow.translatesAutoresizingMaskIntoConstraints = NO;
-    [brandRow addSubview:brandTile];
-    [NSLayoutConstraint activateConstraints:@[
-        [brandRow.heightAnchor constraintEqualToConstant:58],
-        [brandTile.centerXAnchor constraintEqualToAnchor:brandRow.centerXAnchor],
-        [brandTile.centerYAnchor constraintEqualToAnchor:brandRow.centerYAnchor],
-    ]];
-    UILabel *title = [UILabel new];
-    title.text = @"PH CHEATS";
-    title.font = [UIFont systemFontOfSize:28 weight:UIFontWeightBold];
-    title.adjustsFontForContentSizeCategory = YES;
-    title.textAlignment = NSTextAlignmentCenter;
-    title.numberOfLines = 0;
+    UIStackView *brand = [[UIStackView alloc] initWithFrame:CGRectZero];
+    brand.axis = UILayoutConstraintAxisHorizontal;
+    brand.alignment = UIStackViewAlignmentCenter;
+    brand.spacing = 0;
+    UILabel *remote = [UILabel new];
+    remote.text = @"REMOTE ";
+    remote.textColor = UIColor.whiteColor;
+    remote.font = [UIFont systemFontOfSize:34 weight:UIFontWeightBold];
+    UILabel *ios = [UILabel new];
+    ios.text = @"IOS";
+    ios.textColor = blue;
+    ios.font = [UIFont systemFontOfSize:34 weight:UIFontWeightBold];
+    [brand addArrangedSubview:remote]; [brand addArrangedSubview:ios];
+    [stack addArrangedSubview:brand];
+
     UILabel *message = [UILabel new];
-    message.text = @"Digite sua chave de licença para continuar.";
-    message.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
-    message.textColor = UIColor.secondaryLabelColor;
-    message.numberOfLines = 0;
+    message.text = @"Informe sua key para continuar.";
+    message.textColor = muted;
+    message.font = [UIFont systemFontOfSize:21 weight:UIFontWeightRegular];
     message.textAlignment = NSTextAlignmentCenter;
+    [stack addArrangedSubview:message];
+
+    UIView *card = [UIView new];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    card.backgroundColor = panel;
+    card.layer.cornerRadius = 28;
+    card.layer.cornerCurve = kCACornerCurveContinuous;
+    [stack addArrangedSubview:card];
+    UIStackView *form = [[UIStackView alloc] initWithFrame:CGRectZero];
+    form.translatesAutoresizingMaskIntoConstraints = NO;
+    form.axis = UILayoutConstraintAxisVertical;
+    form.spacing = 16;
+    [card addSubview:form];
+
+    UIView *fieldBox = [UIView new];
+    fieldBox.backgroundColor = row;
+    fieldBox.layer.cornerRadius = 18;
+    fieldBox.layer.cornerCurve = kCACornerCurveContinuous;
     _licenseField = [UITextField new];
-    _licenseField.borderStyle = UITextBorderStyleRoundedRect;
-    _licenseField.placeholder = @"Licencia";
-    _licenseField.backgroundColor = UIColor.tertiarySystemBackgroundColor;
-    _licenseField.layer.cornerRadius = 12;
-    _licenseField.layer.cornerCurve = kCACornerCurveContinuous;
-    _licenseField.clipsToBounds = YES;
+    _licenseField.translatesAutoresizingMaskIntoConstraints = NO;
+    _licenseField.placeholder = @"Key de acesso";
+    _licenseField.textColor = UIColor.whiteColor;
+    _licenseField.tintColor = blue;
+    _licenseField.font = [UIFont systemFontOfSize:22 weight:UIFontWeightRegular];
+    _licenseField.secureTextEntry = YES;
     _licenseField.autocorrectionType = UITextAutocorrectionTypeNo;
     _licenseField.autocapitalizationType = UITextAutocapitalizationTypeNone;
     _licenseField.returnKeyType = UIReturnKeyGo;
     [_licenseField addTarget:self action:@selector(submit) forControlEvents:UIControlEventEditingDidEndOnExit];
-    [_licenseField.heightAnchor constraintEqualToConstant:50].active = YES;
+    UIImageView *keyIcon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"key.fill"]];
+    keyIcon.translatesAutoresizingMaskIntoConstraints = NO;
+    keyIcon.tintColor = UIColor.systemGray2Color;
+    UIButton *eye = [UIButton buttonWithType:UIButtonTypeSystem];
+    eye.translatesAutoresizingMaskIntoConstraints = NO;
+    [eye setImage:[UIImage systemImageNamed:@"eye.fill"] forState:UIControlStateNormal];
+    eye.tintColor = UIColor.systemGray2Color;
+    [eye addAction:[UIAction actionWithHandler:^(__unused UIAction *action) {
+        self->_licenseField.secureTextEntry = !self->_licenseField.secureTextEntry;
+        [eye setImage:[UIImage systemImageNamed:self->_licenseField.secureTextEntry ? @"eye.fill" : @"eye.slash.fill"] forState:UIControlStateNormal];
+    }] forControlEvents:UIControlEventTouchUpInside];
+    [fieldBox addSubview:keyIcon]; [fieldBox addSubview:_licenseField]; [fieldBox addSubview:eye];
+    [NSLayoutConstraint activateConstraints:@[
+        [fieldBox.heightAnchor constraintEqualToConstant:72],
+        [keyIcon.leadingAnchor constraintEqualToAnchor:fieldBox.leadingAnchor constant:22], [keyIcon.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor], [keyIcon.widthAnchor constraintEqualToConstant:25],
+        [_licenseField.leadingAnchor constraintEqualToAnchor:keyIcon.trailingAnchor constant:16], [_licenseField.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor],
+        [eye.trailingAnchor constraintEqualToAnchor:fieldBox.trailingAnchor constant:-22], [eye.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor], [eye.widthAnchor constraintEqualToConstant:34],
+        [_licenseField.trailingAnchor constraintEqualToAnchor:eye.leadingAnchor constant:-10]
+    ]];
+    [form addArrangedSubview:fieldBox];
 
-    UIButtonConfiguration *button = [UIButtonConfiguration filledButtonConfiguration];
-    button.title = @"Continuar";
-    button.image = [UIImage systemImageNamed:@"arrow.right"];
-    button.imagePlacement = NSDirectionalRectEdgeTrailing;
-    button.imagePadding = 8;
-    button.cornerStyle = UIButtonConfigurationCornerStyleMedium;
-    button.baseBackgroundColor = wq_accent_color();
-    _continueButton = [UIButton buttonWithConfiguration:button primaryAction:[UIAction actionWithHandler:^(__unused UIAction *action) {
-        [self submit];
-    }]];
-    [_continueButton.heightAnchor constraintEqualToConstant:50].active = YES;
-    _continueButton.accessibilityHint = @"Valida a licença na API PH";
+    UIButtonConfiguration *enterConfig = [UIButtonConfiguration filledButtonConfiguration];
+    enterConfig.title = @"ENTRAR  →";
+    enterConfig.baseBackgroundColor = UIColor.systemGray3Color;
+    enterConfig.baseForegroundColor = UIColor.darkGrayColor;
+    enterConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    _continueButton = [UIButton buttonWithConfiguration:enterConfig primaryAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [self submit]; }]];
+    [_continueButton.heightAnchor constraintEqualToConstant:72].active = YES;
+    [form addArrangedSubview:_continueButton];
+
+    UIButton *(^makeRow)(NSString *, NSString *, UIColor *) = ^UIButton *(NSString *title, NSString *symbol, UIColor *color) {
+        UIButtonConfiguration *cfg = [UIButtonConfiguration plainButtonConfiguration];
+        cfg.title = title;
+        cfg.image = [UIImage systemImageNamed:symbol];
+        cfg.imagePlacement = NSDirectionalRectEdgeLeading;
+        cfg.imagePadding = 14;
+        cfg.baseForegroundColor = color;
+        cfg.contentInsets = NSDirectionalEdgeInsetsMake(0, 22, 0, 18);
+        UIButton *b = [UIButton buttonWithConfiguration:cfg];
+        b.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
+        b.backgroundColor = row;
+        b.layer.cornerRadius = 18;
+        b.layer.cornerCurve = kCACornerCurveContinuous;
+        [b.heightAnchor constraintEqualToConstant:72].active = YES;
+        return b;
+    };
+    UIButton *paste = makeRow(@"COLAR KEY", @"doc.on.clipboard", UIColor.whiteColor);
+    [paste addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { NSString *clip = UIPasteboard.generalPasteboard.string; if (clip.length) self->_licenseField.text = clip; }] forControlEvents:UIControlEventTouchUpInside];
+    [form addArrangedSubview:paste];
 
     _rememberSwitch = [UISwitch new];
-    UILabel *rememberLabel = [UILabel new];
-    rememberLabel.text = @"Recordar licencia en este dispositivo";
-    rememberLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
-    rememberLabel.numberOfLines = 0;
-    UIStackView *rememberRow = [[UIStackView alloc] initWithArrangedSubviews:@[rememberLabel, _rememberSwitch]];
-    rememberRow.axis = UILayoutConstraintAxisHorizontal;
-    rememberRow.alignment = UIStackViewAlignmentCenter;
-    rememberRow.spacing = 12;
+    _rememberSwitch.on = YES;
+    UIButton *save = makeRow(@"KEY SERÁ SALVA                 ✓", @"checkmark.circle.fill", UIColor.whiteColor);
+    save.backgroundColor = [UIColor colorWithRed:0.12 green:0.22 blue:0.40 alpha:1.0];
+    save.layer.borderWidth = 1.5; save.layer.borderColor = blue.CGColor;
+    [save addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_rememberSwitch.on = !self->_rememberSwitch.on; }] forControlEvents:UIControlEventTouchUpInside];
+    [form addArrangedSubview:save];
+    UIButton *dontSave = makeRow(@"NÃO SALVAR KEY", @"xmark.circle.fill", UIColor.whiteColor);
+    [dontSave addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_rememberSwitch.on = NO; }] forControlEvents:UIControlEventTouchUpInside];
+    [form addArrangedSubview:dontSave];
+    UIButton *reset = makeRow(@"REFAZER IDENTIFICAÇÃO", @"arrow.clockwise.circle.fill", UIColor.whiteColor);
+    [reset addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_licenseField.text = @""; self->_statusLabel.text = @""; }] forControlEvents:UIControlEventTouchUpInside];
+    [form addArrangedSubview:reset];
 
-    UIStackView *progressRow = [[UIStackView alloc] initWithFrame:CGRectZero];
-    progressRow.axis = UILayoutConstraintAxisVertical;
-    progressRow.alignment = UIStackViewAlignmentCenter;
-    progressRow.spacing = 8;
     _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
-    _spinner.hidesWhenStopped = YES;
+    _spinner.color = UIColor.whiteColor;
     _statusLabel = [UILabel new];
-    _statusLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
-    _statusLabel.textColor = UIColor.secondaryLabelColor;
-    _statusLabel.numberOfLines = 0;
+    _statusLabel.textColor = muted;
+    _statusLabel.font = [UIFont systemFontOfSize:14];
     _statusLabel.textAlignment = NSTextAlignmentCenter;
-    [progressRow addArrangedSubview:_spinner];
-    [progressRow addArrangedSubview:_statusLabel];
+    _statusLabel.numberOfLines = 0;
+    UIStackView *progress = [[UIStackView alloc] initWithArrangedSubviews:@[_spinner, _statusLabel]];
+    progress.axis = UILayoutConstraintAxisVertical; progress.alignment = UIStackViewAlignmentCenter; progress.spacing = 8;
+    [form addArrangedSubview:progress];
+    UILabel *uid = [UILabel new];
+    uid.text = @"UID vinculado automaticamente a este dispositivo.";
+    uid.textColor = muted; uid.font = [UIFont systemFontOfSize:15]; uid.textAlignment = NSTextAlignmentCenter;
+    [stack addArrangedSubview:uid];
 
-    UIStackView *form = [[UIStackView alloc] initWithArrangedSubviews:@[_licenseField, _continueButton, rememberRow, progressRow]];
-    form.axis = UILayoutConstraintAxisVertical;
-    form.alignment = UIStackViewAlignmentFill;
-    form.spacing = 16;
-
-    UIView *surface = [UIView new];
-    surface.translatesAutoresizingMaskIntoConstraints = NO;
-    surface.layer.cornerRadius = 24;
-    surface.layer.cornerCurve = kCACornerCurveContinuous;
-    surface.clipsToBounds = YES;
-    surface.layer.borderWidth = 1;
-    surface.layer.borderColor = UIColor.separatorColor.CGColor;
-    surface.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
-    UIVisualEffectView *blur = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial]];
-    blur.translatesAutoresizingMaskIntoConstraints = NO;
-    blur.userInteractionEnabled = NO;
-    [surface addSubview:blur];
     [NSLayoutConstraint activateConstraints:@[
-        [blur.topAnchor constraintEqualToAnchor:surface.topAnchor], [blur.bottomAnchor constraintEqualToAnchor:surface.bottomAnchor],
-        [blur.leadingAnchor constraintEqualToAnchor:surface.leadingAnchor], [blur.trailingAnchor constraintEqualToAnchor:surface.trailingAnchor],
-    ]];
-    [surface addSubview:form];
-    form.translatesAutoresizingMaskIntoConstraints = NO;
-    [NSLayoutConstraint activateConstraints:@[
-        [form.topAnchor constraintEqualToAnchor:surface.topAnchor constant:22],
-        [form.bottomAnchor constraintEqualToAnchor:surface.bottomAnchor constant:-22],
-        [form.leadingAnchor constraintEqualToAnchor:surface.leadingAnchor constant:20],
-        [form.trailingAnchor constraintEqualToAnchor:surface.trailingAnchor constant:-20],
-    ]];
-
-    [stack addArrangedSubview:brandRow];
-    [stack addArrangedSubview:title];
-    [stack addArrangedSubview:message];
-    [stack addArrangedSubview:surface];
-    [scroll addSubview:stack];
-    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
-    [NSLayoutConstraint activateConstraints:@[
-        [scroll.topAnchor constraintEqualToAnchor:safe.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor],
-        [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:32],
-        [stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-32],
-        [stack.leadingAnchor constraintGreaterThanOrEqualToAnchor:scroll.frameLayoutGuide.leadingAnchor constant:22],
-        [stack.trailingAnchor constraintLessThanOrEqualToAnchor:scroll.frameLayoutGuide.trailingAnchor constant:-22],
-        [stack.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],
-        [stack.widthAnchor constraintGreaterThanOrEqualToConstant:260],
-        [stack.widthAnchor constraintLessThanOrEqualToConstant:520],
+        [scroll.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor], [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:170], [stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-40], [stack.leadingAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.leadingAnchor constant:36], [stack.trailingAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.trailingAnchor constant:-36], [stack.widthAnchor constraintLessThanOrEqualToConstant:650], [stack.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],
+        [form.topAnchor constraintEqualToAnchor:card.topAnchor constant:30], [form.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-30], [form.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:30], [form.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-30]
     ]];
 }
 
