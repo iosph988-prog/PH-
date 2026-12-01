@@ -354,19 +354,6 @@ static NSDate *wq_auth_expiry(id value)
     return nil;
 }
 
-static NSDate *wq_auth_timeleft(id value)
-{
-    double seconds = 0;
-    if ([value isKindOfClass:NSNumber.class]) {
-        seconds = [value doubleValue];
-    } else if ([value isKindOfClass:NSString.class]) {
-        NSScanner *scanner = [NSScanner scannerWithString:value];
-        if (![scanner scanDouble:&seconds] || !scanner.isAtEnd) return nil;
-    } else {
-        return nil;
-    }
-    return isfinite(seconds) ? [NSDate dateWithTimeIntervalSinceNow:seconds] : nil;
-}
 
 static NSDictionary *wq_auth_json(NSData *data)
 {
