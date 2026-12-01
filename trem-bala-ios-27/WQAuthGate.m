@@ -100,7 +100,7 @@ static BOOL wq_auth_store_keychain_hardware_id(NSString *identifier)
     return status == errSecSuccess;
 }
 
-static NSString *wq_auth_hardware_id(void)
+NSString *wq_auth_hardware_id(void)
 {
     static NSObject *lock;
     static dispatch_once_t onceToken;
@@ -129,7 +129,7 @@ static NSString *wq_auth_hardware_id(void)
     }
 }
 
-static NSString *wq_auth_saved_license(void)
+NSString *wq_auth_saved_license(void)
 {
     NSDictionary *query = @{
         (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
@@ -265,6 +265,16 @@ BOOL wq_auth_has_valid_session(void)
 {
     NSString *license = wq_auth_saved_license();
     return license.length > 0 && wq_auth_session_is_valid(license);
+}
+
+NSString *wq_auth_client_package(void)
+{
+    return wq_auth_config(@"WQLicensePackage");
+}
+
+NSString *wq_auth_client_version(void)
+{
+    return wq_auth_config(@"WQLicenseAppVersion");
 }
 
 static BOOL wq_auth_should_force_logout(void)

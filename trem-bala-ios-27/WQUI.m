@@ -11,6 +11,7 @@
 #import "WQApps.h"
 #import "WQDir.h"
 #import "WQLaunchServices.h"
+#import "WQAuthGate.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <objc/runtime.h>
 #import <CommonCrypto/CommonCrypto.h>
@@ -2059,6 +2060,9 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 
 @implementation WQPatchesViewController {
     NSArray<NSDictionary *> *_patches;   // folder, name, bundleID, files, applied  |  folder, name, error
+    NSArray<NSDictionary *> *_remotePatches;
+    BOOL _remoteLoading;
+    NSString *_remoteError;
     WQPickerMode              _pickerMode;
     // Pre-filled from "Crear parche en esta ruta" in WQDirViewController:
     NSString *_prefilledTargetPath;
@@ -2119,6 +2123,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     [super viewWillAppear:animated];
     wq_style_table(self.tableView);
     [self reload];
+    [self loadRemoteCatalog];
     __weak typeof(self) weakSelf = self;
     dispatch_async(wq_io(), ^{
         wq_install_preloaded_packages();
@@ -2167,7 +2172,66 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     _patches = items;
     [self.tableView reloadData];
 }
+- (void)loadRemoteCatalog
+{
+    _remoteLoading = YES;
+    _remoteError = nil;
+    if (!wq_auth_has_valid_session()) {
+        _remoteLoading = NO;
+        _remoteError = @"Faça login para carregar os patches online.";
+        [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:0] withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    NSDictionary *payload = @{@"key": wq_auth_saved_license() ?: @"", @"device_id": wq_auth_hardware_id() ?: @"",
+                              @"package": wq_auth_client_package() ?: @"", @"app_version": wq_auth_client_version() ?: @""};
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/patches/catalog"]];
+    request.HTTPMethod = @"POST";
+    request.timeoutInterval = 25;
+    [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
+    request.HTTPBody = [NSJSONSerialization dataWithJSONObject:payload options:0 error:nil];
+    __weak typeof(self) weakSelf = self;
+    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        id object = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        NSArray *items = [object isKindOfClass:NSDictionary.class] ? object[@"patches"] : nil;
+        NSMutableArray *clean = [NSMutableArray new];
+        for (id item in [items isKindOfClass:NSArray.class] ? items : @[]) {
+            if (![item isKindOfClass:NSDictionary.class] || ![item[@"title"] isKindOfClass:NSString.class] || ![item[@"title"] length] || ![item[@"downloadUrl"] isKindOfClass:NSString.class] || ![item[@"downloadUrl"] length]) continue;
+            NSMutableDictionary *copy = [item mutableCopy]; copy[@"remote"] = @YES; [clean addObject:copy];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{ WQPatchesViewController *self = weakSelf; if (!self) return;
+            self->_remoteLoading = NO;
+            if (error || !http || http.statusCode < 200 || http.statusCode >= 300 || ![items isKindOfClass:NSArray.class]) {
+                self->_remoteError = error.localizedDescription ?: [NSString stringWithFormat:@"A API retornou HTTP %ld.", (long)http.statusCode]; self->_remotePatches = @[];
+            } else { self->_remotePatches = clean; self->_remoteError = nil; }
+            [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:0] withRowAnimation:UITableViewRowAnimationAutomatic];
+        });
+    }] resume];
+}
 
+- (void)downloadRemotePatch:(NSDictionary *)item
+{
+    NSURL *url = [NSURL URLWithString:item[@"downloadUrl"]];
+    if (!url || ![url.scheme.lowercaseString isEqualToString:@"https"]) { wq_alert(self, @"Download recusado", @"A API retornou um endereço inválido."); return; }
+    UIAlertController *busy = wq_alert_controller(@"Baixando patch…", nil, UIAlertControllerStyleAlert);
+    [self presentViewController:busy animated:YES completion:nil];
+    __weak typeof(self) weakSelf = self;
+    [[[NSURLSession sharedSession] dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        NSString *expected = [item[@"sha256"] isKindOfClass:NSString.class] ? [item[@"sha256"] lowercaseString] : nil;
+        unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+        if (data) CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+        NSMutableString *actual = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
+        if (data) for (NSUInteger i = 0; i < sizeof(digest); i++) [actual appendFormat:@"%02x", digest[i]];
+        NSString *problem = error.localizedDescription;
+        if (!problem && (!http || http.statusCode < 200 || http.statusCode >= 300)) problem = [NSString stringWithFormat:@"Download HTTP %ld.", (long)http.statusCode];
+        if (!problem && (!data.length || (expected.length && ![expected isEqualToString:actual]))) problem = @"A verificação SHA-256 do arquivo falhou.";
+        dispatch_async(dispatch_get_main_queue(), ^{ WQPatchesViewController *self = weakSelf; if (!self) return;
+            [busy dismissViewControllerAnimated:YES completion:^{ if (problem) wq_alert(self, @"Download do patch", problem); else [self handleImport3105Data:data password:nil]; }];
+        });
+    }] resume];
+}
 // ---- Import .3105 ------------------------------------------------------
 
 - (void)import3105
@@ -2553,28 +2617,44 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 
 // ---- UITableViewDataSource / Delegate ----------------------------------
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 1; }
-
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 2; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
+    if (section == 0) return _remoteLoading || _remoteError.length ? 1 : (NSInteger)_remotePatches.count;
     return (NSInteger)_patches.count;
+}
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
+{
+    return section == 0 ? @"Patches online (PROXY)" : @"Patches locais";
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    return _patches.count ? nil :
-        @"Sin parches. Toca + \u2192 \"Importar parche (.dm)\" para a\u00f1adir uno, o \"Crear parche\" para construirlo paso a paso.";
+    if (section == 0) return (!_remoteLoading && !_remoteError.length && !_remotePatches.count) ? @"Nenhum patch PROXY publicado para este cliente." : nil;
+    return _patches.count ? nil : @"Sem patches locais. Toque em + para importar ou criar um patch.";
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView
          cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
     UITableViewCell *cell =
         [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
     wq_style_cell(cell);
-
     UIListContentConfiguration *c = [UIListContentConfiguration subtitleCellConfiguration];
+    if (indexPath.section == 0) {
+        if (_remoteLoading) { c.text = @"Carregando catálogo…"; c.image = [UIImage systemImageNamed:@"arrow.clockwise"]; }
+        else if (_remoteError.length) { c.text = @"Catálogo indisponível"; c.secondaryText = _remoteError; c.secondaryTextProperties.color = UIColor.systemRedColor; c.image = [UIImage systemImageNamed:@"exclamationmark.triangle.fill"]; }
+        else {
+            NSDictionary *remote = _remotePatches[(NSUInteger)indexPath.row];
+            c.text = remote[@"title"];
+            c.secondaryText = [NSString stringWithFormat:@"%@ · Toque para baixar", remote[@"section"] ?: remote[@"game"] ?: @"PROXY"];
+            c.image = [UIImage systemImageNamed:@"arrow.down.circle.fill"];
+            cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        }
+        cell.contentConfiguration = c;
+        return cell;
+    }
+    NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
     c.text  = patch[@"name"];
     c.image = [UIImage systemImageNamed:patch[@"error"]
                                             ? @"exclamationmark.triangle.fill"
@@ -2609,6 +2689,10 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (indexPath.section == 0) {
+        if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)_remotePatches.count) [self downloadRemotePatch:_remotePatches[(NSUInteger)indexPath.row]];
+        return;
+    }
     // Tap on a valid patch toggles the switch programmatically.
     NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
     if (patch[@"error"]) return;
