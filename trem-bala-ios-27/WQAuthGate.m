@@ -16,7 +16,7 @@ static NSString *const kWQAuthValidatedKey = @"WQKeyAuthLicenseValidated";
 static NSString *const kWQAuthStatusKey = @"WQKeyAuthLicenseStatus";
 static NSString *const kWQAuthMessageKey = @"WQKeyAuthLicenseMessage";
 static NSString *const kWQAuthExpiryKey = @"WQKeyAuthLicenseExpiry";
-static NSString *const kWQAuthBaseURL = @"https://keyauth.win/api/1.2/";
+static NSString *const kWQAuthBaseURL = @"https://api-production-182c.up.railway.app/api/license/validate";
 static const NSTimeInterval kWQAuthRecentValidationAge = 24 * 60 * 60;
 static const NSTimeInterval kWQAuthRevalidationInterval = 5 * 60;
 
@@ -29,24 +29,6 @@ static NSString *wq_auth_config(NSString *key)
 }
 
 static NSDate *wq_auth_expiry(id value);
-static NSDate *wq_auth_timeleft(id value);
-static NSDictionary *wq_auth_confirmation(void);
-static void wq_auth_ensure_runtime_state(void);
-static BOOL wq_auth_should_force_logout(void);
-
-static NSString *wq_auth_runtime_signature(void)
-{
-    NSString *material = [@[kWQAuthBaseURL, wq_auth_config(@"WQKeyAuthAppName"),
-                            wq_auth_config(@"WQKeyAuthOwnerID"), wq_auth_config(@"WQKeyAuthSecret")]
-                          componentsJoinedByString:@"|"];
-    NSData *data = [material dataUsingEncoding:NSUTF8StringEncoding];
-    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
-    CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
-    NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
-    for (NSUInteger i = 0; i < sizeof(digest); i++) [hex appendFormat:@"%02x", digest[i]];
-    return hex;
-}
-
 static void wq_auth_delete_confirmation(void)
 {
     NSDictionary *query = @{
@@ -60,8 +42,8 @@ static void wq_auth_delete_confirmation(void)
 static BOOL wq_auth_is_configured(void)
 {
     wq_auth_ensure_runtime_state();
-    return wq_auth_config(@"WQKeyAuthAppName").length &&
-        wq_auth_config(@"WQKeyAuthOwnerID").length && wq_auth_config(@"WQKeyAuthSecret").length;
+    return wq_auth_config(@"WQLicenseAPIBase").length &&
+        wq_auth_config(@"WQLicensePackage").length && wq_auth_config(@"WQLicenseAppVersion").length;
 }
 
 static NSString *wq_auth_keychain_hardware_id(void)
@@ -299,71 +281,11 @@ static void wq_auth_persist_result(NSString *license, BOOL valid, NSString *stat
     else wq_auth_delete_confirmation();
 }
 
-static NSDate *wq_auth_response_expiry(NSDictionary *json, NSString *license, NSString *responseText)
-{
-    NSDictionary *info = [json[@"info"] isKindOfClass:NSDictionary.class] ? json[@"info"] : nil;
-    NSArray *subscriptions = [info[@"subscriptions"] isKindOfClass:NSArray.class] ? info[@"subscriptions"] : nil;
-    NSDictionary *first = [subscriptions.firstObject isKindOfClass:NSDictionary.class] ? subscriptions.firstObject : nil;
-    for (NSString *key in @[@"expiry", @"expires", @"expires_at", @"expiration", @"expirationDate", @"expiration_date", @"expiresAt"]) {
-        NSDate *date = wq_auth_expiry(json[key]);
-        if (date) return date;
-        date = wq_auth_expiry(info[key]);
-        if (date) return date;
-        date = wq_auth_expiry(first[key]);
-        if (date) return date;
-    }
-    NSDate *timeleft = wq_auth_timeleft(first[@"timeleft"]);
-    if (timeleft) return timeleft;
-
-    NSString *upperLicense = license.uppercaseString;
-    double duration = 0;
-    NSString *unit = @"";
-    if ([upperLicense containsString:@"MES"] || [upperLicense containsString:@"MONTH"]) { duration = 1; unit = @"month"; }
-    else if ([upperLicense containsString:@"SEM"] || [upperLicense containsString:@"WEEK"]) { duration = 1; unit = @"week"; }
-    else if ([upperLicense containsString:@"DIA"] || [upperLicense containsString:@"DAY"]) { duration = 1; unit = @"day"; }
-
-    NSString *durationText = responseText ?: @"";
-    NSRegularExpression *expression = [NSRegularExpression regularExpressionWithPattern:@"(\\d+(?:\\.\\d+)?)\\s*(days?|d|weeks?|w|months?|m|hours?|h|horas|dias|semanas|meses)" options:NSRegularExpressionCaseInsensitive error:nil];
-    NSTextCheckingResult *match = [expression firstMatchInString:durationText options:0 range:NSMakeRange(0, durationText.length)];
-    if (!match) {
-        for (id value in json.allValues) {
-            if (![value isKindOfClass:NSString.class]) continue;
-            NSString *candidate = value;
-            match = [expression firstMatchInString:candidate options:0 range:NSMakeRange(0, candidate.length)];
-            if (match) { durationText = candidate; break; }
-        }
-    }
-    if (match.numberOfRanges == 3) {
-        NSString *amount = [durationText substringWithRange:[match rangeAtIndex:1]];
-        NSString *unitText = [[durationText substringWithRange:[match rangeAtIndex:2]] lowercaseString];
-        duration = amount.doubleValue;
-        unit = ([unitText hasPrefix:@"m"] || [unitText containsString:@"mes"]) ? @"month"
-             : ([unitText hasPrefix:@"w"] || [unitText containsString:@"sem"]) ? @"week"
-             : ([unitText hasPrefix:@"h"] || [unitText containsString:@"hora"]) ? @"hour" : @"day";
-    }
-    if (duration <= 0 || !unit.length) return nil;
-
-    NSDate *base = NSDate.date;
-    for (NSString *key in @[@"created", @"created_at", @"creation", @"creation_date", @"date", @"used", @"used_at", @"lastlogin", @"last_login"]) {
-        NSDate *candidate = wq_auth_expiry(json[key]);
-        if (!candidate) candidate = wq_auth_expiry(info[key]);
-        if (candidate) { base = candidate; break; }
-    }
-    if ([unit isEqualToString:@"month"]) {
-        NSInteger wholeMonths = (NSInteger)floor(duration);
-        NSDate *monthDate = wholeMonths > 0
-            ? [[NSCalendar currentCalendar] dateByAddingUnit:NSCalendarUnitMonth value:wholeMonths toDate:base options:0] : base;
-        return [monthDate dateByAddingTimeInterval:(duration - wholeMonths) * 30.0 * 86400.0];
-    }
-    double seconds = [unit isEqualToString:@"week"] ? 7 * 86400.0 : [unit isEqualToString:@"hour"] ? 3600.0 : 86400.0;
-    return [base dateByAddingTimeInterval:duration * seconds];
-}
-
 static BOOL wq_auth_url_is_trusted(NSURL *url)
 {
     NSNumber *port = url.port;
     return [url.scheme.lowercaseString isEqualToString:@"https"] &&
-        [url.host.lowercaseString isEqualToString:@"keyauth.win"] && (!port || port.integerValue == 443);
+        [url.host.lowercaseString isEqualToString:@"api-production-182c.up.railway.app"] && (!port || port.integerValue == 443);
 }
 
 @interface WQAuthRedirectDelegate : NSObject <NSURLSessionTaskDelegate>
@@ -395,23 +317,6 @@ static NSURLSession *wq_auth_network_session(void)
         session = [NSURLSession sessionWithConfiguration:configuration delegate:redirectDelegate delegateQueue:nil];
     });
     return session;
-}
-
-static NSMutableURLRequest *wq_auth_request(NSArray<NSURLQueryItem *> *items)
-{
-    NSURL *url = [NSURL URLWithString:kWQAuthBaseURL];
-    if (!wq_auth_url_is_trusted(url)) return nil;
-    NSURLComponents *form = [NSURLComponents new];
-    form.queryItems = items;
-    NSData *body = [form.percentEncodedQuery dataUsingEncoding:NSUTF8StringEncoding];
-    if (!body.length) return nil;
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    request.HTTPMethod = @"POST";
-    request.HTTPBody = body;
-    request.timeoutInterval = 20;
-    [request setValue:@"application/x-www-form-urlencoded" forHTTPHeaderField:@"Content-Type"];
-    [request setValue:@"KeyAuth" forHTTPHeaderField:@"User-Agent"];
-    return request;
 }
 
 static NSDate *wq_auth_expiry(id value)
@@ -446,63 +351,11 @@ static NSDate *wq_auth_expiry(id value)
     return nil;
 }
 
-static NSDate *wq_auth_timeleft(id value)
-{
-    double seconds = 0;
-    if ([value isKindOfClass:NSNumber.class]) {
-        seconds = [value doubleValue];
-    } else if ([value isKindOfClass:NSString.class]) {
-        NSScanner *scanner = [NSScanner scannerWithString:value];
-        if (![scanner scanDouble:&seconds] || !scanner.isAtEnd) return nil;
-    } else {
-        return nil;
-    }
-    return isfinite(seconds) ? [NSDate dateWithTimeIntervalSinceNow:seconds] : nil;
-}
 
 static NSDictionary *wq_auth_json(NSData *data)
 {
     id object = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     return [object isKindOfClass:NSDictionary.class] ? object : nil;
-}
-
-static NSString *wq_auth_response_preview(NSData *data, NSArray<NSString *> *sensitiveValues)
-{
-    NSString *body = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-    if (!body) return @"(el cuerpo no es UTF-8)";
-    NSCharacterSet *unreserved = [NSCharacterSet characterSetWithCharactersInString:
-        @"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"];
-    for (NSString *sensitive in sensitiveValues) {
-        if (!sensitive.length) continue;
-        NSMutableSet<NSString *> *variants = [NSMutableSet setWithObjects:sensitive, sensitive.lowercaseString,
-            sensitive.uppercaseString, nil];
-        NSString *encoded = [sensitive stringByAddingPercentEncodingWithAllowedCharacters:unreserved];
-        if (encoded.length) {
-            [variants addObject:encoded];
-            [variants addObject:encoded.lowercaseString];
-            [variants addObject:encoded.uppercaseString];
-        }
-        for (NSString *variant in variants)
-            body = [body stringByReplacingOccurrencesOfString:variant withString:@"[oculto]" options:NSCaseInsensitiveSearch range:NSMakeRange(0, body.length)];
-    }
-    NSArray<NSString *> *lines = [body componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet];
-    body = [[lines componentsJoinedByString:@" "] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    NSMutableString *safe = [NSMutableString new];
-    for (NSUInteger i = 0; i < body.length; i++) {
-        unichar c = [body characterAtIndex:i];
-        unichar safeCharacter = [[NSCharacterSet controlCharacterSet] characterIsMember:c] ? (unichar)' ' : c;
-        [safe appendFormat:@"%C", safeCharacter];
-        if (safe.length >= 180) break;
-    }
-    if (body.length > safe.length) [safe appendString:@"…"];
-    return safe.length ? safe : @"(vacío)";
-}
-
-static NSString *wq_auth_string(id value)
-{
-    if ([value isKindOfClass:NSString.class]) return value;
-    if ([value isKindOfClass:NSNumber.class]) return [value stringValue];
-    return @"";
 }
 
 static BOOL wq_auth_boolean(id value, BOOL *recognized)
@@ -526,183 +379,89 @@ static BOOL wq_auth_boolean(id value, BOOL *recognized)
     return NO;
 }
 
-static NSString *wq_auth_response_keys(NSDictionary *response)
-{
-    NSArray<NSString *> *keys = [[response allKeys] sortedArrayUsingSelector:@selector(compare:)];
-    NSString *summary = [keys componentsJoinedByString:@", "];
-    if (summary.length > 160) summary = [[summary substringToIndex:160] stringByAppendingString:@"…"];
-    return summary.length ? summary : @"(ninguno)";
-}
-
 static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 {
     wq_auth_ensure_runtime_state();
-    NSString *appName = wq_auth_config(@"WQKeyAuthAppName");
-    NSString *ownerID = wq_auth_config(@"WQKeyAuthOwnerID");
-    NSString *secret = wq_auth_config(@"WQKeyAuthSecret");
-    if (!appName.length || !ownerID.length || !secret.length) {
-        completion(NO, @"KeyAuth no está configurado para esta compilación.", YES);
-        return;
-    }
+    NSString *baseURL = wq_auth_config(@"WQLicenseAPIBase");
+    NSString *packageName = wq_auth_config(@"WQLicensePackage");
+    NSString *appVersion = wq_auth_config(@"WQLicenseAppVersion");
     NSString *cleanLicense = [license stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (!baseURL.length || !packageName.length || !appVersion.length) {
+        completion(NO, @"A configuração da API de licença não está disponível nesta compilação.", YES);
+        return;
+    }
     if (!cleanLicense.length) {
-        completion(NO, @"Ingresa tu licencia.", YES);
+        completion(NO, @"Digite sua chave de licença.", YES);
         return;
     }
-
-    NSURLSession *session = wq_auth_network_session();
-    NSArray<NSURLQueryItem *> *initItems = @[
-        [NSURLQueryItem queryItemWithName:@"type" value:@"init"],
-        [NSURLQueryItem queryItemWithName:@"name" value:appName],
-        [NSURLQueryItem queryItemWithName:@"ownerid" value:ownerID],
-        [NSURLQueryItem queryItemWithName:@"secret" value:secret],
-        [NSURLQueryItem queryItemWithName:@"ver" value:@"1.0"],
-    ];
-    NSMutableURLRequest *initRequest = wq_auth_request(initItems);
-    if (!initRequest) {
-        completion(NO, @"La configuración de KeyAuth no es válida.", YES);
+    NSURL *url = [NSURL URLWithString:baseURL];
+    if (!url || !wq_auth_url_is_trusted(url)) {
+        completion(NO, @"O endereço da API de licença não é confiável.", YES);
         return;
     }
-    [[session dataTaskWithRequest:initRequest completionHandler:^(NSData *initData, NSURLResponse *initResponse, NSError *initError) {
-        NSDictionary *initJSON = initData ? wq_auth_json(initData) : nil;
-        NSHTTPURLResponse *httpInit = [initResponse isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)initResponse : nil;
-        NSString *sessionID = [initJSON[@"sessionid"] isKindOfClass:NSString.class] ? initJSON[@"sessionid"] : nil;
-        if (initError) {
-            completion(NO, @"No se pudo conectar con KeyAuth. Verifica tu conexión e inténtalo de nuevo.", NO);
+    NSDictionary *payload = @{
+        @"key": cleanLicense,
+        @"device_id": wq_auth_hardware_id(),
+        @"package": packageName,
+        @"app_version": appVersion,
+    };
+    NSData *body = [NSJSONSerialization dataWithJSONObject:payload options:0 error:nil];
+    if (!body.length) {
+        completion(NO, @"Não foi possível preparar a solicitação de licença.", YES);
+        return;
+    }
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.HTTPMethod = @"POST";
+    request.HTTPBody = body;
+    request.timeoutInterval = 20;
+    [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
+    [request setValue:@"TREM-BALA-PH/1.0" forHTTPHeaderField:@"User-Agent"];
+    [[wq_auth_network_session() dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        NSDictionary *json = data ? wq_auth_json(data) : nil;
+        if (error) {
+            completion(NO, @"Não foi possível conectar à API de licença. Verifique sua conexão e tente novamente.", NO);
             return;
         }
-        if (!httpInit) {
-            completion(NO, @"KeyAuth devolvió una respuesta que no es HTTP.", NO);
+        if (!http || !wq_auth_url_is_trusted(http.URL)) {
+            completion(NO, @"A API de licença retornou uma resposta inválida.", NO);
             return;
         }
-        if (!wq_auth_url_is_trusted(httpInit.URL)) {
-            completion(NO, @"KeyAuth respondió desde un servidor no autorizado.", NO);
+        if (!json) {
+            completion(NO, [NSString stringWithFormat:@"A API retornou HTTP %ld sem JSON válido.", (long)http.statusCode], NO);
             return;
         }
-        if (httpInit.statusCode < 200 || httpInit.statusCode >= 300) {
-            completion(NO, [NSString stringWithFormat:@"KeyAuth respondió con HTTP %ld al iniciar sesión.", (long)httpInit.statusCode], NO);
+        BOOL recognized = NO;
+        BOOL valid = wq_auth_boolean(json[@"valid"], &recognized);
+        NSString *message = [json[@"message"] isKindOfClass:NSString.class] ? json[@"message"] : @"";
+        NSString *code = [json[@"code"] isKindOfClass:NSString.class] ? json[@"code"] : @"";
+        NSString *status = code.length ? code : (valid ? @"valid" : @"invalid");
+        NSDate *expiry = wq_auth_expiry(json[@"expiresAt"] ?: json[@"expires_at"] ?: json[@"expiry"]);
+        if (http.statusCode < 200 || http.statusCode >= 300) {
+            NSString *detail = message.length ? message : [NSString stringWithFormat:@"A API respondeu HTTP %ld.", (long)http.statusCode];
+            wq_auth_persist_result(cleanLicense, NO, status, expiry);
+            completion(NO, detail, http.statusCode == 401 || http.statusCode == 403);
             return;
         }
-        if (!initJSON) {
-            NSString *contentType = [httpInit.allHeaderFields[@"Content-Type"] isKindOfClass:NSString.class]
-                ? httpInit.allHeaderFields[@"Content-Type"] : @"desconocido";
-            NSString *preview = wq_auth_response_preview(initData ?: [NSData data], @[secret, appName, ownerID]);
-            completion(NO, [NSString stringWithFormat:@"KeyAuth respondió HTTP %ld con contenido %@, no con un objeto JSON. Respuesta: %@",
-                            (long)httpInit.statusCode, contentType, preview], NO);
+        if (!recognized) {
+            completion(NO, @"A resposta da API não contém o campo 'valid'.", NO);
             return;
         }
-        id rawSuccess = initJSON[@"success"];
-        if (!rawSuccess || rawSuccess == NSNull.null) {
-            completion(NO, [NSString stringWithFormat:@"El JSON de inicio de KeyAuth no contiene 'success'. Campos recibidos: %@.",
-                            wq_auth_response_keys(initJSON)], NO);
+        if (!valid) {
+            wq_auth_persist_result(cleanLicense, NO, status, expiry);
+            completion(NO, message.length ? message : @"Chave inválida, expirada ou não autorizada.", YES);
             return;
         }
-        BOOL successRecognized = NO;
-        BOOL initSuccess = wq_auth_boolean(rawSuccess, &successRecognized);
-        if (!successRecognized) {
-            completion(NO, [NSString stringWithFormat:@"El campo 'success' de KeyAuth tiene un formato no reconocido (%@). Campos recibidos: %@.",
-                            NSStringFromClass([rawSuccess class]), wq_auth_response_keys(initJSON)], NO);
+        if (expiry && expiry.timeIntervalSinceNow <= 0) {
+            wq_auth_persist_result(cleanLicense, NO, @"expired", expiry);
+            completion(NO, @"A licença expirou.", YES);
             return;
         }
-        if (!initSuccess) {
-            NSString *serverMessage = [initJSON[@"message"] isKindOfClass:NSString.class] ? initJSON[@"message"] : @"KeyAuth rechazó la configuración de TREM BALA MOD.";
-            serverMessage = wq_auth_response_preview([serverMessage dataUsingEncoding:NSUTF8StringEncoding], @[secret, appName, ownerID, cleanLicense]);
-            completion(NO, [NSString stringWithFormat:@"KeyAuth: %@", serverMessage], YES);
-            return;
-        }
-        if (!sessionID.length) {
-            completion(NO, @"KeyAuth confirmó el inicio, pero no devolvió un session ID.", NO);
-            return;
-        }
-        NSArray<NSURLQueryItem *> *licenseItems = @[
-            [NSURLQueryItem queryItemWithName:@"type" value:@"license"],
-            [NSURLQueryItem queryItemWithName:@"key" value:cleanLicense],
-            [NSURLQueryItem queryItemWithName:@"hwid" value:wq_auth_hardware_id()],
-            [NSURLQueryItem queryItemWithName:@"sessionid" value:sessionID],
-            [NSURLQueryItem queryItemWithName:@"name" value:appName],
-            [NSURLQueryItem queryItemWithName:@"ownerid" value:ownerID],
-        ];
-        NSMutableURLRequest *licenseRequest = wq_auth_request(licenseItems);
-        if (!licenseRequest) {
-            completion(NO, @"La configuración de KeyAuth no es válida.", YES);
-            return;
-        }
-        [[session dataTaskWithRequest:licenseRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-            NSDictionary *json = data ? wq_auth_json(data) : nil;
-            NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
-            if (error) {
-                completion(NO, @"No se pudo conectar con KeyAuth. Verifica tu conexión e inténtalo de nuevo.", NO);
-                return;
-            }
-            if (!http) {
-                completion(NO, @"KeyAuth devolvió una respuesta de licencia que no es HTTP.", NO);
-                return;
-            }
-            if (!wq_auth_url_is_trusted(http.URL)) {
-                completion(NO, @"KeyAuth respondió desde un servidor no autorizado.", NO);
-                return;
-            }
-            if (http.statusCode < 200 || http.statusCode >= 300) {
-                completion(NO, [NSString stringWithFormat:@"KeyAuth respondió con HTTP %ld al validar la licencia.", (long)http.statusCode], NO);
-                return;
-            }
-            if (!json) {
-                NSString *contentType = [http.allHeaderFields[@"Content-Type"] isKindOfClass:NSString.class]
-                    ? http.allHeaderFields[@"Content-Type"] : @"desconocido";
-                NSString *preview = wq_auth_response_preview(data ?: [NSData data], @[cleanLicense, secret, appName, ownerID]);
-                completion(NO, [NSString stringWithFormat:@"La respuesta de licencia no es JSON (%@). Respuesta: %@", contentType, preview], NO);
-                return;
-            }
-            id rawSuccess = json[@"success"];
-            if (!rawSuccess || rawSuccess == NSNull.null) {
-                completion(NO, [NSString stringWithFormat:@"El JSON de licencia no contiene 'success'. Campos recibidos: %@.",
-                                wq_auth_response_keys(json)], NO);
-                return;
-            }
-            BOOL successRecognized = NO;
-            BOOL success = wq_auth_boolean(rawSuccess, &successRecognized);
-            if (!successRecognized) {
-                completion(NO, [NSString stringWithFormat:@"El campo 'success' de licencia tiene formato no reconocido (%@). Campos recibidos: %@.",
-                                NSStringFromClass([rawSuccess class]), wq_auth_response_keys(json)], NO);
-                return;
-            }
-            NSString *status = [[@[wq_auth_string(json[@"status"]), wq_auth_string(json[@"result"]),
-                                   wq_auth_string(json[@"expiry"])] componentsJoinedByString:@" "] lowercaseString];
-            status = wq_auth_response_preview([status dataUsingEncoding:NSUTF8StringEncoding], @[cleanLicense, secret, appName, ownerID]).lowercaseString;
-            if (!success) {
-                NSString *message = [json[@"message"] isKindOfClass:NSString.class] ? json[@"message"] : @"Licencia inválida o expirada.";
-                message = wq_auth_response_preview([message dataUsingEncoding:NSUTF8StringEncoding], @[cleanLicense, secret, appName, ownerID]);
-                wq_auth_persist_result(cleanLicense, NO, status.length ? status : @"invalid", nil);
-                completion(NO, message, YES);
-                return;
-            }
-            NSDictionary *info = [json[@"info"] isKindOfClass:NSDictionary.class] ? json[@"info"] : nil;
-            id rawHWID = json[@"hwid"] ?: info[@"hwid"];
-            NSString *serverHWID = [rawHWID isKindOfClass:NSString.class] ? rawHWID : @"";
-            if (serverHWID.length && ![serverHWID isEqualToString:wq_auth_hardware_id()]) {
-                wq_auth_persist_result(cleanLicense, NO, @"hwid_mismatch", nil);
-                completion(NO, @"La licencia está vinculada a otro dispositivo.", YES);
-                return;
-            }
-            for (NSString *word in @[@"expired", @"expiration", @"invalid", @"not valid", @"not found", @"error", @"failed", @"denied", @"revoked", @"banned", @"already used", @"already in use", @"used"]) {
-                if ([status containsString:word]) {
-                    wq_auth_persist_result(cleanLicense, NO, status, nil);
-                    completion(NO, status, YES);
-                    return;
-                }
-            }
-            NSDate *expiry = wq_auth_response_expiry(json, cleanLicense, status);
-            if (expiry && expiry.timeIntervalSinceNow <= 0) {
-                wq_auth_persist_result(cleanLicense, NO, @"expired", expiry);
-                completion(NO, @"La licencia expiró.", YES);
-                return;
-            }
-            wq_auth_persist_result(cleanLicense, YES, status.length ? status : @"valid", expiry);
-            completion(YES, @"", NO);
-        }] resume];
+        wq_auth_persist_result(cleanLicense, YES, status, expiry);
+        completion(YES, message, NO);
     }] resume];
 }
-
 @interface WQAuthGateViewController ()
 - (void)completeAuthenticationForLicense:(NSString *)license;
 - (void)revalidateSession;
@@ -734,7 +493,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     _licenseField.enabled = configured;
     _continueButton.enabled = configured;
     if (!configured) {
-        _statusLabel.text = @"KeyAuth no está configurado para esta compilación.";
+        _statusLabel.text = @"A API de licença não está configurada nesta compilação.";
         _statusLabel.textColor = UIColor.systemRedColor;
         return;
     }
@@ -791,7 +550,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     title.textAlignment = NSTextAlignmentCenter;
     title.numberOfLines = 0;
     UILabel *message = [UILabel new];
-    message.text = @"Inicia sesión con tu licencia de KeyAuth para continuar.";
+    message.text = @"Digite sua chave de licença para continuar.";
     message.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     message.textColor = UIColor.secondaryLabelColor;
     message.numberOfLines = 0;
@@ -820,7 +579,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
         [self submit];
     }]];
     [_continueButton.heightAnchor constraintEqualToConstant:50].active = YES;
-    _continueButton.accessibilityHint = @"Valida la licencia con KeyAuth";
+    _continueButton.accessibilityHint = @"Valida a licença na API PH";
 
     _rememberSwitch = [UISwitch new];
     UILabel *rememberLabel = [UILabel new];
@@ -907,7 +666,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     _continueButton.enabled = NO;
     _licenseField.enabled = NO;
     _rememberSwitch.enabled = NO;
-    _statusLabel.text = @"Validando licencia con KeyAuth…";
+    _statusLabel.text = @"Validando licença…";
     _statusLabel.textColor = UIColor.secondaryLabelColor;
     [_spinner startAnimating];
     __weak typeof(self) weakSelf = self;
@@ -985,7 +744,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
             screen->_sessionCheckInFlight = NO;
             if (valid) return;
             if (definitiveFailure || !recentConfirmation) {
-                [screen expireSessionWithMessage:message.length ? message : @"La sesión de KeyAuth ya no es válida. Inicia sesión de nuevo."];
+                [screen expireSessionWithMessage:message.length ? message : @"A sessão de licença não é mais válida. Digite a chave novamente."];
             }
         });
     });
@@ -1007,7 +766,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 
 - (void)showSessionExpired
 {
-    [self expireSessionWithMessage:@"La sesión de KeyAuth venció. Inicia sesión de nuevo."];
+    [self expireSessionWithMessage:@"A sessão de licença expirou. Digite a chave novamente."];
 }
 
 @end

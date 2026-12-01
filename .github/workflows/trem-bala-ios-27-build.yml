@@ -22,9 +22,9 @@ jobs:
 
       - name: Build IPA
         env:
-          KEYAUTH_SECRET: ${{ secrets.KEYAUTH_SECRET }}
-          KEYAUTH_OWNER_ID: ${{ secrets.KEYAUTH_OWNER_ID }}
-          KEYAUTH_APP_NAME: ${{ secrets.KEYAUTH_APP_NAME }}
+          LICENSE_API_BASE_URL: https://api-production-182c.up.railway.app/api/license/validate
+          LICENSE_PACKAGE: cz.kolbi.wqfiles
+          LICENSE_APP_VERSION: 0.9.3
         run: |
           chmod +x build.sh tests/*.sh
           WQ_SKIP_PREFLIGHT=1 ./build.sh

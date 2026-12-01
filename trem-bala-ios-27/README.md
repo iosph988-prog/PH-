@@ -247,14 +247,11 @@ updater validates the IPA's embedded metadata before atomically replacing
 `source.json`; its version/build arguments must match the artifact, and an
 existing release description is preserved when no new notes are supplied.
 
-KeyAuth builds require `KEYAUTH_SECRET`, `KEYAUTH_OWNER_ID` and
-`KEYAUTH_APP_NAME`. The GitHub Actions workflow reads them from this
-repository's Actions secrets or variables; configure them in the destination
-repository and never post their values in chat or source control. The shared
-KeyAuth secret is embedded in the built IPA's `Info.plist`, so it can be
-extracted from a distributed app. A client-only integration cannot keep that
-secret private; use a server-side validation proxy if that secrecy is required.
-
+Builds use the PH license API documented in the repository. The GitHub Actions
+workflow configures the public validation endpoint, package identifier and app
+version; no KeyAuth credentials or private API secret are embedded in the IPA.
+At runtime the app sends the entered license key, a device identifier, package
+and version to `POST /api/license/validate`.
 ## Regression tests
 
 Run `./tests/run_all_tests.sh` on macOS with Xcode and Python 3. It runs twelve

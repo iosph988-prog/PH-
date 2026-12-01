@@ -63,12 +63,14 @@ xcrun --sdk iphoneos clang -fobjc-arc -fmodules -fmodules-cache-path="$OUT/Modul
     -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers \
     WQCore.m WQAccess.m WQLocalization.m WQLaunchServices.m WQPatchCrypto.m WQUI.m WQAuthGate.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m main.m -lsqlite3 -lz -o "$APP/WQFiles"
 cp Info.plist "$APP/Info.plist"
-if [[ -z "${KEYAUTH_SECRET:-}" || -z "${KEYAUTH_OWNER_ID:-}" || -z "${KEYAUTH_APP_NAME:-}" ]]; then
-    fail "KeyAuth configuration is incomplete; set KEYAUTH_SECRET, KEYAUTH_OWNER_ID and KEYAUTH_APP_NAME"
-fi
-/usr/bin/plutil -insert WQKeyAuthAppName -string "$KEYAUTH_APP_NAME" "$APP/Info.plist"
-/usr/bin/plutil -insert WQKeyAuthOwnerID -string "$KEYAUTH_OWNER_ID" "$APP/Info.plist"
-/usr/bin/plutil -insert WQKeyAuthSecret -string "$KEYAUTH_SECRET" "$APP/Info.plist"
+LICENSE_API_BASE_URL=${LICENSE_API_BASE_URL:-https://api-production-182c.up.railway.app/api/license/validate}
+LICENSE_PACKAGE=${LICENSE_PACKAGE:-$EXPECTED_BUNDLE_ID}
+LICENSE_APP_VERSION=${LICENSE_APP_VERSION:-$EXPECTED_VERSION}
+[[ -n "$LICENSE_API_BASE_URL" && -n "$LICENSE_PACKAGE" && -n "$LICENSE_APP_VERSION" ]] || \
+    fail "license API configuration is incomplete"
+/usr/bin/plutil -insert WQLicenseAPIBase -string "$LICENSE_API_BASE_URL" "$APP/Info.plist"
+/usr/bin/plutil -insert WQLicensePackage -string "$LICENSE_PACKAGE" "$APP/Info.plist"
+/usr/bin/plutil -insert WQLicenseAppVersion -string "$LICENSE_APP_VERSION" "$APP/Info.plist"
 cp icons/AppIcon*@*.png "$APP/"
 for lproj in "$ROOT"/*.lproj; do
     [[ -d "$lproj" ]] && cp -R "$lproj" "$APP/"

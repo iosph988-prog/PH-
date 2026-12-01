@@ -100,9 +100,9 @@ class StagedBuildTests(unittest.TestCase):
         environment["PATH"] = f"{fake_bin}:{environment['PATH']}"
         environment["FAKE_SDK"] = str(fake_sdk)
         environment["WQ_SKIP_PREFLIGHT"] = "1"
-        environment["KEYAUTH_SECRET"] = "fixture-secret"
-        environment["KEYAUTH_OWNER_ID"] = "fixture-owner"
-        environment["KEYAUTH_APP_NAME"] = "fixture-app"
+        environment["LICENSE_API_BASE_URL"] = "https://api-production-182c.up.railway.app/api/license/validate"
+        environment["LICENSE_PACKAGE"] = "fixture.package"
+        environment["LICENSE_APP_VERSION"] = "1.2.3"
         return environment
 
     def test_default_output_stays_in_project(self):
@@ -148,9 +148,9 @@ class StagedBuildTests(unittest.TestCase):
                 self.assertIn("Payload/WQFiles.app/WQFiles", archive.namelist())
                 self.assertIn("Payload/WQFiles.app/Info.plist", archive.namelist())
                 info = plistlib.loads(archive.read("Payload/WQFiles.app/Info.plist"))
-                self.assertEqual(info["WQKeyAuthAppName"], "fixture-app")
-                self.assertEqual(info["WQKeyAuthOwnerID"], "fixture-owner")
-                self.assertEqual(info["WQKeyAuthSecret"], "fixture-secret")
+                self.assertEqual(info["WQLicenseAPIBase"], "https://api-production-182c.up.railway.app/api/license/validate")
+                self.assertEqual(info["WQLicensePackage"], "fixture.package")
+                self.assertEqual(info["WQLicenseAppVersion"], "1.2.3")
 
     def test_zip_failure_preserves_existing_final_ipa_and_cleans_siblings(self):
         with tempfile.TemporaryDirectory() as directory:
