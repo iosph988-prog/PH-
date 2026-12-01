@@ -2624,7 +2624,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [header addSubview:hint];
     NSArray *names = @[@"FREE FIRE", @"FREE FIRE MAX"];
     NSArray *symbols = @[@"flame.fill", @"bolt.fill"];
-    NSMutableArray *buttons = [NSMutableArray new];
+    NSMutableArray<UIButton *> *buttons = [NSMutableArray new];
     for (NSUInteger i = 0; i < names.count; i++) {
         UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
         config.cornerStyle = UIButtonConfigurationCornerStyleLarge;
