@@ -29,23 +29,6 @@ static NSString *wq_auth_config(NSString *key)
 }
 
 static NSDate *wq_auth_expiry(id value);
-static NSDate *wq_auth_timeleft(id value);
-static NSDictionary *wq_auth_confirmation(void);
-static void wq_auth_ensure_runtime_state(void);
-static BOOL wq_auth_should_force_logout(void);
-
-static NSString *wq_auth_runtime_signature(void)
-{
-    NSString *material = [@[kWQAuthBaseURL, wq_auth_config(@"WQLicenseAPIBase"),
-                            wq_auth_config(@"WQLicensePackage"), wq_auth_config(@"WQLicenseAppVersion")]
-                          componentsJoinedByString:@"|"];
-    NSData *data = [material dataUsingEncoding:NSUTF8StringEncoding];
-    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
-    CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
-    NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
-    for (NSUInteger i = 0; i < sizeof(digest); i++) [hex appendFormat:@"%02x", digest[i]];
-    return hex;
-}
 
 static void wq_auth_delete_confirmation(void)
 {
