@@ -2138,6 +2138,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             NSString *error = wq_patch_restore(installed);
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
+                    [self reload];
                     if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O patch foi restaurado.");
                 }];
             });
@@ -2151,6 +2152,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             NSString *error = wq_patch_apply(installed);
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
+                    [self reload];
                     if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
                 }];
             });
@@ -2188,7 +2190,10 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                 if (candidate) {
                     dispatch_async(wq_io(), ^{
                         NSString *error = wq_patch_apply(candidate) ?: applyError;
-                        dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{ if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi baixado e aplicado com sucesso."); }]; });
+                        dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{
+                            [self reload];
+                            if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi baixado e aplicado com sucesso.");
+                        }]; });
                     });
                 } else { [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", applyError ?: @"Não foi possível preparar o patch."); }]; }
             });
