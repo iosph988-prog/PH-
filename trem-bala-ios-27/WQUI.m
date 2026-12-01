@@ -2103,11 +2103,61 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     }] resume];
 }
 
-- (void)downloadRemotePatch:(NSDictionary *)item
+- (void)showRemoteActions:(NSDictionary *)item
 {
+    NSString *title = item[@"title"] ?: @"Patch";
+    UIAlertController *sheet = wq_alert_controller(title, @"Escolha uma ação para este patch online.", UIAlertControllerStyleActionSheet);
+    __weak typeof(self) weakSelf = self;
+    [sheet addAction:wq_alert_action(@"Injetar", UIAlertActionStyleDefault, ^(UIAlertAction *__unused action) {
+        [weakSelf downloadRemotePatch:item inject:YES];
+    })];
+    [sheet addAction:wq_alert_action(@"Restaurar", UIAlertActionStyleDefault, ^(UIAlertAction *__unused action) {
+        [weakSelf downloadRemotePatch:item inject:NO];
+    })];
+    [sheet addAction:wq_alert_action(@"Cancelar", UIAlertActionStyleCancel, nil)];
+    sheet.popoverPresentationController.sourceView = self.tableView;
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)downloadRemotePatch:(NSDictionary *)item inject:(BOOL)inject
+{
+    NSString *title = item[@"title"] ?: @"";
+    [self reload];
+    NSDictionary *installed = nil;
+    for (NSDictionary *patch in _patches) {
+        NSString *name = patch[@"name"];
+        if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
+    }
+    if (!inject) {
+        if (!installed) { wq_alert(self, @"Restaurar", @"Este patch ainda não foi injetado neste dispositivo."); return; }
+        UIAlertController *busy = wq_alert_controller(@"Restaurando…", nil, UIAlertControllerStyleAlert);
+        [self presentViewController:busy animated:YES completion:nil];
+        dispatch_async(wq_io(), ^{
+            NSString *error = wq_patch_restore(installed);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [busy dismissViewControllerAnimated:YES completion:^{
+                    if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O patch foi restaurado.");
+                }];
+            });
+        });
+        return;
+    }
+    if (installed) {
+        UIAlertController *busy = wq_alert_controller(@"Injetando…", nil, UIAlertControllerStyleAlert);
+        [self presentViewController:busy animated:YES completion:nil];
+        dispatch_async(wq_io(), ^{
+            NSString *error = wq_patch_apply(installed);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [busy dismissViewControllerAnimated:YES completion:^{
+                    if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
+                }];
+            });
+        });
+        return;
+    }
     NSURL *url = [NSURL URLWithString:item[@"downloadUrl"]];
     if (!url || ![url.scheme.lowercaseString isEqualToString:@"https"]) { wq_alert(self, @"Download recusado", @"A API retornou um endereço inválido."); return; }
-    UIAlertController *busy = wq_alert_controller(@"Baixando patch…", nil, UIAlertControllerStyleAlert);
+    UIAlertController *busy = wq_alert_controller(@"Baixando e injetando…", nil, UIAlertControllerStyleAlert);
     [self presentViewController:busy animated:YES completion:nil];
     __weak typeof(self) weakSelf = self;
     [[[NSURLSession sharedSession] dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
@@ -2120,12 +2170,32 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
         NSString *problem = error.localizedDescription;
         if (!problem && (!http || http.statusCode < 200 || http.statusCode >= 300)) problem = [NSString stringWithFormat:@"Download HTTP %ld.", (long)http.statusCode];
         if (!problem && (!data.length || (expected.length && ![expected isEqualToString:actual]))) problem = @"A verificação SHA-256 do arquivo falhou.";
-        dispatch_async(dispatch_get_main_queue(), ^{ WQPatchesViewController *self = weakSelf; if (!self) return;
-            [busy dismissViewControllerAnimated:YES completion:^{ if (problem) wq_alert(self, @"Download do patch", problem); else [self handleImport3105Data:data password:nil]; }];
+        if (problem) { dispatch_async(dispatch_get_main_queue(), ^{ WQPatchesViewController *self = weakSelf; if (!self) return; [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", problem); }]; }); return; }
+        dispatch_async(wq_io(), ^{
+            NSString *decodeError = nil; BOOL needsPassword = NO;
+            NSDictionary *package = wq_3105_decode(data, nil, &decodeError, &needsPassword);
+            NSArray<NSString *> *created = package ? wq_3105_install(package, &decodeError) : nil;
+            __block NSDictionary *candidate = nil; NSString *applyError = decodeError;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                WQPatchesViewController *self = weakSelf; if (!self) return;
+                [self reload];
+                for (NSDictionary *patch in self->_patches) {
+                    NSString *name = patch[@"name"];
+                    if (!patch[@"error"] && (created.count == 0 || [created.firstObject localizedCaseInsensitiveContainsString:name] || [name localizedCaseInsensitiveContainsString:title])) { candidate = patch; break; }
+                }
+                if (candidate) {
+                    dispatch_async(wq_io(), ^{
+                        NSString *error = wq_patch_apply(candidate) ?: applyError;
+                        dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{ if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi baixado e aplicado com sucesso."); }]; });
+                    });
+                } else { [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", applyError ?: @"Não foi possível preparar o patch."); }]; }
+            });
         });
     }] resume];
 }
 // ---- Import .3105 ------------------------------------------------------
+
+ ------------------------------------------------------
 
 - (void)import3105
 {
@@ -2601,6 +2671,6 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)_remotePatches.count)
-        [self downloadRemotePatch:_remotePatches[(NSUInteger)indexPath.row]];
+        [self showRemoteActions:_remotePatches[(NSUInteger)indexPath.row]];
 }
 @end
