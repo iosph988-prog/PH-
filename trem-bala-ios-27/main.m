@@ -3541,7 +3541,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     _licenseTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(NSTimer *timer) {
         __strong typeof(weakSelf) self = weakSelf; if (!self) { [timer invalidate]; return; }
         NSIndexPath *path = [NSIndexPath indexPathForRow:0 inSection:0];
-        if (self.tableView.numberOfSections && self.tableView.numberOfRowsInSection:0) [self.tableView reloadRowsAtIndexPaths:@[path] withRowAnimation:UITableViewRowAnimationNone];
+        if (self.tableView.numberOfSections && [self.tableView numberOfRowsInSection:0]) [self.tableView reloadRowsAtIndexPaths:@[path] withRowAnimation:UITableViewRowAnimationNone];
     }];
 }
 - (void)dealloc { [_licenseTimer invalidate]; }
