@@ -1,6 +1,6 @@
 //
 //  WQUI.m
-//  TREM BALA MOD shared UI helpers
+//  PH CHEATS shared UI helpers
 //  GPL-3.0-or-later.
 //
 
@@ -490,7 +490,7 @@ BOOL wq_refuse_if_deleting_off(UIViewController *host)
 {
     if (wq_deleting_allowed()) return NO;
     UIAlertController *alert = wq_alert_controller(@"Deleting is turned off",
-        @"Turn on Allow Deleting on the start screen of TREM BALA MOD to delete, clear or clean.", UIAlertControllerStyleAlert);
+        @"Turn on Allow Deleting on the start screen of PH CHEATS to delete, clear or clean.", UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"OK", UIAlertActionStyleDefault, nil)];
     [host presentViewController:alert animated:YES completion:nil];
     return YES;
@@ -1642,7 +1642,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 // carries its content key in the envelope ("publicContentKey"); a protected one
 // needs the password the author set (PBKDF2-HMAC-SHA256 -> unwraps the key).
 // The payload is a plist with the project and its rules; each rule is a file
-// to write at "relativePath" inside an app's data. TREM BALA MOD turns every app in
+// to write at "relativePath" inside an app's data. PH CHEATS turns every app in
 // the package into a patch folder, so Apply/Restore work as for its own patches.
 
 // ---- GHASH begin (plain C, no dependencies)
@@ -1913,7 +1913,7 @@ static NSArray<NSString *> *wq_3105_install(NSDictionary *package, NSString **er
         [byBundle[bid] addObject:rule];
     }
     if (!order.count) {
-        if (errorText) *errorText = @"El parche no tiene reglas que TREM BALA MOD pueda aplicar (solo reemplazo de archivos en datos de apps).";
+        if (errorText) *errorText = @"El parche no tiene reglas que PH CHEATS pueda aplicar (solo reemplazo de archivos en datos de apps).";
         return nil;
     }
     NSCharacterSet *bad = [NSCharacterSet characterSetWithCharactersInString:@"/\\:"];
@@ -2022,6 +2022,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     wq_style_table(self.tableView);
     self.view.backgroundColor = [UIColor colorWithRed:0.018 green:0.020 blue:0.027 alpha:1];
     self.tableView.backgroundColor = self.view.backgroundColor;
+    [self reload];
     [self loadRemoteCatalog];
 }
 
@@ -2223,7 +2224,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                 NSUInteger skipped = [package[@"skipped"] unsignedIntegerValue];
                 NSString *message = [created componentsJoinedByString:@"\n"];
                 if (skipped)
-                    message = [message stringByAppendingFormat:@"\n\nSe omitieron %lu regla(s) que TREM BALA MOD aún no soporta (App Group o fusión de plist/JSON).", (unsigned long)skipped];
+                    message = [message stringByAppendingFormat:@"\n\nSe omitieron %lu regla(s) que PH CHEATS aún no soporta (App Group o fusión de plist/JSON).", (unsigned long)skipped];
                 wq_alert(self, @"Parche 3105 importado", message);
                 [self reload];
             }];
@@ -2684,7 +2685,21 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         content.text = remote[@"title"];
         content.secondaryText = nil;
         content.image = [UIImage systemImageNamed:@"scope"];
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        NSDictionary *installed = nil;
+        NSString *title = remote[@"title"] ?: @"";
+        for (NSDictionary *patch in _patches ?: @[]) {
+            NSString *name = patch[@"name"];
+            if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
+        }
+        UISwitch *toggle = [UISwitch new];
+        toggle.on = [installed[@"applied"] boolValue];
+        toggle.accessibilityLabel = toggle.on ? @"Desativar" : @"Ativar";
+        [toggle addAction:[UIAction actionWithHandler:^(UIAction *action) {
+            UISwitch *sender = (UISwitch *)action.sender;
+            sender.accessibilityLabel = sender.on ? @"Desativar" : @"Ativar";
+            [self downloadRemotePatch:remote inject:sender.on];
+        }] forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = toggle;
     }
     cell.contentConfiguration = content;
     return cell;
@@ -2693,7 +2708,15 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
-    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)visible.count)
-        [self showRemoteActions:visible[(NSUInteger)indexPath.row]];
+    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)visible.count) {
+        NSDictionary *remote = visible[(NSUInteger)indexPath.row];
+        NSDictionary *installed = nil;
+        NSString *title = remote[@"title"] ?: @"";
+        for (NSDictionary *patch in _patches ?: @[]) {
+            NSString *name = patch[@"name"];
+            if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
+        }
+        [self downloadRemotePatch:remote inject:![installed[@"applied"] boolValue]];
+    }
 }
 @end

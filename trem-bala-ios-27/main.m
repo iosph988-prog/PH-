@@ -1,6 +1,6 @@
 //
 //  main.m
-//  TREM BALA MOD
+//  PH CHEATS
 //
 //  Proof-of-concept file browser for iOS 27 that reaches other containers
 //  through the worse_query sandbox escape by Taj C (forcequit),
@@ -572,7 +572,7 @@ static BOOL wq_is_media_name(NSString *name)
     return [exts containsObject:name.pathExtension.lowercaseString];
 }
 
-// Copies the file to TREM BALA MOD' temporary folder (the previous copy is
+// Copies the file to PH CHEATS' temporary folder (the previous copy is
 // removed) and calls back on the main queue with the local URL or an error.
 static void wq_media_copy(NSString *path, void (^done)(NSURL *_Nullable local, NSString *_Nullable error))
 {
@@ -591,7 +591,7 @@ static void wq_media_copy(NSString *path, void (^done)(NSURL *_Nullable local, N
     });
 }
 
-// Plays audio and video. It streams the file through TREM BALA MOD (the media
+// Plays audio and video. It streams the file through PH CHEATS (the media
 // process can't read other apps' folders itself), so playback starts at once
 // and seeking reads only what's needed. Types that can't stream that way, and
 // files whose stream fails, are copied to the temporary folder and played
@@ -691,7 +691,7 @@ static void wq_open_file(UINavigationController *nav, NSString *path, BOOL readO
         struct stat st;
         BOOL link = wq_stat(path, &st) && S_ISLNK(st.st_mode);
         if (host) wq_alert(host, link ? @"Symbolic link" : @"Cannot open this item",
-                           link ? @"TREM BALA MOD does not follow symbolic links for viewing, sharing or editing."
+                           link ? @"PH CHEATS does not follow symbolic links for viewing, sharing or editing."
                                 : @"Only regular files can be viewed.");
         return;
     }
@@ -1810,7 +1810,7 @@ static NSString *wq_temp_work_dir(NSString *prefix)
             [self countChildrenOf:items generation:generation cancellation:cancellation];
             self->_error = (names || childPaths != nil) ? nil
                 : (error.length ? error
-                   : !wq_app_group() ? WQLocalized(@"TREM BALA MOD has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).")
+                   : !wq_app_group() ? WQLocalized(@"PH CHEATS has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).")
                    : wq_full_scan_was_declined() ? WQLocalized(@"Not listed yet: this needs a scan of all files. Pull down to start it.")
                    : WQLocalized(@"Cannot list this folder. Container enumeration failed; see Log."));
             self->_scanStatus = nil;
@@ -1959,7 +1959,7 @@ static NSString *wq_temp_work_dir(NSString *prefix)
     UIViewController *next;
     if (item.isLink) {
         wq_alert(self, @"Symbolic link",
-                 @"TREM BALA MOD does not follow symbolic links for viewing, sharing or editing. Use Copy Path to open the target explicitly.");
+                 @"PH CHEATS does not follow symbolic links for viewing, sharing or editing. Use Copy Path to open the target explicitly.");
         return;
     }
     if (item.isDir) {
@@ -2269,7 +2269,7 @@ static NSString *wq_temp_work_dir(NSString *prefix)
 }
 
 // ---- Copy to App / Restore in App state -----------------------------------
-// Records are stored in <TREM BALA MOD Documents>/CopyToAppState.json as a dict:
+// Records are stored in <PH CHEATS Documents>/CopyToAppState.json as a dict:
 //   { "<sourcePath>": [ { "bundleID", "target", "backupUnit", "originalExisted", "date" }, … ] }
 // backupUnit is the backup-stamp folder path (Backups/<stamp>/) or "" when
 // the target didn't exist before the copy (restore = delete).
@@ -2881,7 +2881,7 @@ static NSString *const kSystemGroupRoot = @"/private/var/containers/Shared/Syste
 - (NSString *)fullLog
 {
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    return WQLocalizedFormat(@"TREM BALA MOD %@ (%@)\n%@\n\n%@",
+    return WQLocalizedFormat(@"PH CHEATS %@ (%@)\n%@\n\n%@",
             info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?", wq_device_line(), wq_log_text());
 }
 
@@ -3042,7 +3042,7 @@ static NSString *wq_deleted_place(NSString *original)
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    return WQLocalized(@"Files TREM BALA MOD deleted, from their copies in Backups. Restore puts a file back where it was (missing folders are created); Delete Permanently removes it from Backups. Long-press for all options.");
+    return WQLocalized(@"Files PH CHEATS deleted, from their copies in Backups. Restore puts a file back where it was (missing folders are created); Delete Permanently removes it from Backups. Long-press for all options.");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -3201,7 +3201,7 @@ static NSString *wq_deleted_place(NSString *original)
 
 static NSString *const kWQLanguagePref = @"WQLanguage";
 
-// The language picked in TREM BALA MOD, or nil for the device's.
+// The language picked in PH CHEATS, or nil for the device's.
 static NSString *wq_chosen_language(void)
 {
     NSString *code = [NSUserDefaults.standardUserDefaults stringForKey:kWQLanguagePref];
@@ -3212,16 +3212,19 @@ static NSString *wq_chosen_language(void)
 static NSString *wq_language_name(NSString *code)
 {
     if (!code.length) return WQLocalized(@"System Default");
+    NSString *lower = code.lowercaseString;
+    if ([lower hasPrefix:@"pt"]) return @"Português";
+    if ([lower hasPrefix:@"en"]) return @"English";
     NSString *name = [[NSLocale localeWithLocaleIdentifier:code] localizedStringForLanguageCode:code];
     if ([code isEqualToString:@"zh-Hans"]) name = @"简体中文";
     return name.length ? [[name substringToIndex:1].uppercaseString stringByAppendingString:[name substringFromIndex:1]] : code;
 }
 
-// iOS only offers Settings → TREM BALA MOD → Language when the device has more
-// than one preferred language, so TREM BALA MOD has its own list, built from the
+// iOS only offers Settings → PH CHEATS → Language when the device has more
+// than one preferred language, so PH CHEATS has its own list, built from the
 // languages the app ships. The choice is this app's AppleLanguages default,
 // which iOS applies at launch (text and right-to-left layout alike), so it
-// takes effect when TREM BALA MOD restarts.
+// takes effect when PH CHEATS restarts.
 @interface WQLanguageViewController : UITableViewController
 @end
 
@@ -3262,7 +3265,7 @@ static NSString *wq_language_name(NSString *code)
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    return section == 1 ? WQLocalized(@"The new language is used the next time TREM BALA MOD starts.") : nil;
+    return section == 1 ? WQLocalized(@"The new language is used the next time PH CHEATS starts.") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -3302,8 +3305,8 @@ static NSString *wq_language_name(NSString *code)
         [defaults removeObjectForKey:@"AppleLanguages"];
     }
     [tableView reloadData];
-    UIAlertController *restart = wq_alert_controller(@"Restart TREM BALA MOD",
-        @"The new language is used the next time TREM BALA MOD starts.", UIAlertControllerStyleAlert);
+    UIAlertController *restart = wq_alert_controller(@"Restart PH CHEATS",
+        @"The new language is used the next time PH CHEATS starts.", UIAlertControllerStyleAlert);
     [restart addAction:wq_alert_action(@"Later", UIAlertActionStyleCancel, nil)];
     [restart addAction:wq_alert_action(@"Quit Now", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
         [NSUserDefaults.standardUserDefaults synchronize];
@@ -3954,7 +3957,7 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
 }
 
 // Breathing space under the last section. The WhatsApp link is in the hero card;
-// version and credits (TREM BALA MOD by kolbicz, worse_query, GPL-3.0) are in Settings → About.
+// version and credits (PH CHEATS by kolbicz, worse_query, GPL-3.0) are in Settings → About.
 - (UIView *)authorFooter
 {
     return [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 24)];
@@ -4152,7 +4155,7 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = WQLocalizedNullable(@"TREM BALA MOD");
+    self.title = WQLocalizedNullable(@"PH CHEATS");
     self.navigationController.navigationBar.prefersLargeTitles = YES;
     self.tableView.tableHeaderView = wq_device_header(self.view.bounds.size.width);
 }
@@ -4200,15 +4203,15 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
 {
-    return !_running && section == 0 ? WQLocalized(@"TREM BALA MOD can't work properly here") : nil;
+    return !_running && section == 0 ? WQLocalized(@"PH CHEATS can't work properly here") : nil;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
     if (_running) return nil;
     if (section == 0)
-        return WQLocalized(@"TREM BALA MOD stopped here instead of showing empty or wrong lists. A new iOS version can block its sandbox access; please send the Log with your device and iOS version.");
-    return WQLocalized(@"Continue Anyway opens TREM BALA MOD as it is: lists may be empty or wrong, and nothing should be restored or deleted based on them.");
+        return WQLocalized(@"PH CHEATS stopped here instead of showing empty or wrong lists. A new iOS version can block its sandbox access; please send the Log with your device and iOS version.");
+    return WQLocalized(@"Continue Anyway opens PH CHEATS as it is: lists may be empty or wrong, and nothing should be restored or deleted based on them.");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -4367,7 +4370,7 @@ static NSString *wq_count_text(int64_t n)
     text.textAlignment = NSTextAlignmentCenter;
     text.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     text.textColor = UIColor.secondaryLabelColor;
-    text.text = WQLocalizedNullable(@"iOS doesn't let TREM BALA MOD list these folders directly, so it checks every file on this device once. This is only slow the first time: later scans only check new files.\n\nKeep TREM BALA MOD open. Switching to another app or locking the screen pauses the scan.");
+    text.text = WQLocalizedNullable(@"iOS doesn't let PH CHEATS list these folders directly, so it checks every file on this device once. This is only slow the first time: later scans only check new files.\n\nKeep PH CHEATS open. Switching to another app or locking the screen pauses the scan.");
     _bar = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
     _status = [UILabel new];
     _status.font = [UIFont monospacedDigitSystemFontOfSize:[UIFont preferredFontForTextStyle:UIFontTextStyleBody].pointSize
@@ -4439,7 +4442,7 @@ static BOOL wq_confirm_full_scan(NSString *what, int64_t ids, double seconds)
     dispatch_async(dispatch_get_main_queue(), ^{
         UIViewController *top = wq_top_view_controller();
         if (!top) { dispatch_semaphore_signal(answered); return; }   // not in front: don't scan unasked
-        NSString *message = WQLocalizedFormat(@"To list %@, TREM BALA MOD has to check every file on this device once: %@ files, %@.\n\nThis is only needed the first time; later scans only check new files and take seconds.\n\nKeep TREM BALA MOD open while it scans.", what, wq_count_text(ids), wq_duration_text(seconds));
+        NSString *message = WQLocalizedFormat(@"To list %@, PH CHEATS has to check every file on this device once: %@ files, %@.\n\nThis is only needed the first time; later scans only check new files and take seconds.\n\nKeep PH CHEATS open while it scans.", what, wq_count_text(ids), wq_duration_text(seconds));
         UIAlertController *alert = wq_alert_controller(@"Scan all files?", message, UIAlertControllerStyleAlert);
         [alert addAction:wq_alert_action(@"Not Now", UIAlertActionStyleCancel, ^(UIAlertAction *__unused a) {
             dispatch_semaphore_signal(answered);
