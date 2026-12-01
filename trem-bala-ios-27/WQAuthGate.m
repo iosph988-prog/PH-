@@ -25,7 +25,11 @@ typedef void (^WQAuthCompletion)(BOOL valid, NSString *message, BOOL definitiveF
 static NSString *wq_auth_config(NSString *key)
 {
     id value = NSBundle.mainBundle.infoDictionary[key];
-    return [value isKindOfClass:NSString.class] ? value : @"";
+    if ([value isKindOfClass:NSString.class] && [value length]) return value;
+    if ([key isEqualToString:@"WQLicenseAPIBase"]) return kWQAuthBaseURL;
+    if ([key isEqualToString:@"WQLicensePackage"]) return @"cz.kolbi.wqfiles";
+    if ([key isEqualToString:@"WQLicenseAppVersion"]) return @"0.9.3";
+    return @"";
 }
 
 static NSDate *wq_auth_expiry(id value);
@@ -605,11 +609,13 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     fieldBox.layer.cornerCurve = kCACornerCurveContinuous;
     _licenseField = [UITextField new];
     _licenseField.translatesAutoresizingMaskIntoConstraints = NO;
-    _licenseField.placeholder = @"Key de acesso";
+    _licenseField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"Key de acesso" attributes:@{NSForegroundColorAttributeName: [UIColor colorWithWhite:0.48 alpha:1.0]}];
     _licenseField.textColor = UIColor.whiteColor;
     _licenseField.tintColor = blue;
     _licenseField.font = [UIFont systemFontOfSize:22 weight:UIFontWeightRegular];
     _licenseField.secureTextEntry = YES;
+    _licenseField.enabled = YES;
+    _licenseField.userInteractionEnabled = YES;
     _licenseField.autocorrectionType = UITextAutocorrectionTypeNo;
     _licenseField.autocapitalizationType = UITextAutocapitalizationTypeNone;
     _licenseField.returnKeyType = UIReturnKeyGo;
@@ -641,6 +647,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     enterConfig.baseForegroundColor = UIColor.darkGrayColor;
     enterConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
     _continueButton = [UIButton buttonWithConfiguration:enterConfig primaryAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [self submit]; }]];
+    _continueButton.enabled = YES;
     [_continueButton.heightAnchor constraintEqualToConstant:72].active = YES;
     [form addArrangedSubview:_continueButton];
 
