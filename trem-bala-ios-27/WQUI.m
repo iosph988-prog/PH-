@@ -2089,46 +2089,27 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = WQLocalized(@"Patches");
+    self.title = @"PROXY";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
-    __weak typeof(self) weakSelf = self;
-
-    UIAction *importAction =
-        [UIAction actionWithTitle:@"Importar parche (.dm)"
-                            image:[UIImage systemImageNamed:@"arrow.down.doc.fill"]
-                       identifier:nil
-                          handler:^(UIAction *__unused a) { [weakSelf importDM]; }];
-
-    UIAction *import3105Action =
-        [UIAction actionWithTitle:@"Importar parche 3105 (.3105)"
-                            image:[UIImage systemImageNamed:@"square.and.arrow.down.on.square"]
-                       identifier:nil
-                          handler:^(UIAction *__unused a) { [weakSelf import3105]; }];
-
-    UIAction *createAction =
-        [UIAction actionWithTitle:@"Crear parche"
-                            image:[UIImage systemImageNamed:@"plus.app.fill"]
-                       identifier:nil
-                          handler:^(UIAction *__unused a) { [weakSelf openCreateForm:nil]; }];
-
     self.navigationItem.rightBarButtonItem =
-        [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"plus"]
-                                          menu:[UIMenu menuWithChildren:@[importAction, import3105Action, createAction]]];
+        [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"arrow.clockwise"]
+                                          style:UIBarButtonItemStylePlain
+                                         target:self action:@selector(refreshRemoteCatalog)];
+    self.tableView.tableHeaderView = [self proxyHeader];
 }
-
+- (void)refreshRemoteCatalog
+{
+    [self loadRemoteCatalog];
+}
 // ---- viewWillAppear / reload -------------------------------------------
 
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
     wq_style_table(self.tableView);
-    [self reload];
+    self.view.backgroundColor = [UIColor colorWithRed:0.018 green:0.020 blue:0.027 alpha:1];
+    self.tableView.backgroundColor = self.view.backgroundColor;
     [self loadRemoteCatalog];
-    __weak typeof(self) weakSelf = self;
-    dispatch_async(wq_io(), ^{
-        wq_install_preloaded_packages();
-        dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf reload]; });
-    });
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -2615,92 +2596,99 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [self presentViewController:ask animated:YES completion:nil];
 }
 
-// ---- UITableViewDataSource / Delegate ----------------------------------
-
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 2; }
+// ---- PROXY layout and remote catalog only ------------------------------
+- (UIView *)proxyHeader
+{
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 214)];
+    UILabel *title = [UILabel new];
+    title.text = @"PROXY";
+    title.font = [UIFont systemFontOfSize:28 weight:UIFontWeightBlack];
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:title];
+    UILabel *subtitle = [UILabel new];
+    subtitle.text = @"PATCHES ONLINE";
+    subtitle.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
+    subtitle.textColor = UIColor.secondaryLabelColor;
+    subtitle.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:subtitle];
+    UILabel *choose = [UILabel new];
+    choose.text = @"ESCOLHA O JOGO";
+    choose.font = [UIFont systemFontOfSize:18 weight:UIFontWeightBold];
+    choose.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:choose];
+    UILabel *hint = [UILabel new];
+    hint.text = @"Selecione um card para ver os patches online";
+    hint.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
+    hint.textColor = UIColor.secondaryLabelColor;
+    hint.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:hint];
+    NSArray *names = @[@"FREE FIRE", @"FREE FIRE MAX"];
+    NSArray *symbols = @[@"flame.fill", @"bolt.fill"];
+    NSMutableArray *buttons = [NSMutableArray new];
+    for (NSUInteger i = 0; i < names.count; i++) {
+        UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
+        config.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+        config.baseBackgroundColor = i == 0 ? [UIColor colorWithRed:0.35 green:0.12 blue:0.06 alpha:1] : [UIColor colorWithRed:0.07 green:0.16 blue:0.29 alpha:1];
+        config.baseForegroundColor = UIColor.whiteColor;
+        config.image = [UIImage systemImageNamed:symbols[i]];
+        config.imagePlacement = NSDirectionalRectEdgeTop;
+        config.imagePadding = 8;
+        config.attributedTitle = [[NSAttributedString alloc] initWithString:names[i] attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:13 weight:UIFontWeightBlack], NSForegroundColorAttributeName: UIColor.whiteColor}];
+        UIButton *button = [UIButton buttonWithConfiguration:config primaryAction:nil];
+        button.translatesAutoresizingMaskIntoConstraints = NO;
+        [header addSubview:button];
+        [buttons addObject:button];
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [title.leadingAnchor constraintEqualToAnchor:header.leadingAnchor constant:16], [title.topAnchor constraintEqualToAnchor:header.topAnchor constant:14],
+        [subtitle.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [subtitle.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:2],
+        [choose.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [choose.topAnchor constraintEqualToAnchor:subtitle.bottomAnchor constant:25],
+        [hint.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [hint.topAnchor constraintEqualToAnchor:choose.bottomAnchor constant:4],
+        [buttons[0].leadingAnchor constraintEqualToAnchor:header.leadingAnchor constant:16], [buttons[0].topAnchor constraintEqualToAnchor:hint.bottomAnchor constant:12], [buttons[0].widthAnchor constraintEqualToConstant:((UIScreen.mainScreen.bounds.size.width - 44) / 2)], [buttons[0].heightAnchor constraintEqualToConstant:92],
+        [buttons[1].leadingAnchor constraintEqualToAnchor:buttons[0].trailingAnchor constant:12], [buttons[1].trailingAnchor constraintEqualToAnchor:header.trailingAnchor constant:-16], [buttons[1].topAnchor constraintEqualToAnchor:buttons[0].topAnchor], [buttons[1].heightAnchor constraintEqualToAnchor:buttons[0].heightAnchor]
+    ]];
+    return header;
+}
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 1; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    if (section == 0) return _remoteLoading || _remoteError.length ? 1 : (NSInteger)_remotePatches.count;
-    return (NSInteger)_patches.count;
+    return _remoteLoading || _remoteError.length ? 1 : (NSInteger)_remotePatches.count;
 }
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
-{
-    return section == 0 ? @"Patches online (PROXY)" : @"Patches locais";
-}
-
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return @"RECURSOS ONLINE"; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    if (section == 0) return (!_remoteLoading && !_remoteError.length && !_remotePatches.count) ? @"Nenhum patch PROXY publicado para este cliente." : nil;
-    return _patches.count ? nil : @"Sem patches locais. Toque em + para importar ou criar um patch.";
+    if (_remoteLoading) return nil;
+    return _remoteError.length ? _remoteError : (_remotePatches.count ? nil : @"Nenhum patch PROXY publicado para este cliente.");
 }
-
-- (UITableViewCell *)tableView:(UITableView *)tableView
-         cellForRowAtIndexPath:(NSIndexPath *)indexPath
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    UITableViewCell *cell =
-        [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
     wq_style_cell(cell);
-    UIListContentConfiguration *c = [UIListContentConfiguration subtitleCellConfiguration];
-    if (indexPath.section == 0) {
-        if (_remoteLoading) { c.text = @"Carregando catálogo…"; c.image = [UIImage systemImageNamed:@"arrow.clockwise"]; }
-        else if (_remoteError.length) { c.text = @"Catálogo indisponível"; c.secondaryText = _remoteError; c.secondaryTextProperties.color = UIColor.systemRedColor; c.image = [UIImage systemImageNamed:@"exclamationmark.triangle.fill"]; }
-        else {
-            NSDictionary *remote = _remotePatches[(NSUInteger)indexPath.row];
-            c.text = remote[@"title"];
-            c.secondaryText = [NSString stringWithFormat:@"%@ · Toque para baixar", remote[@"section"] ?: remote[@"game"] ?: @"PROXY"];
-            c.image = [UIImage systemImageNamed:@"arrow.down.circle.fill"];
-            cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        }
-        cell.contentConfiguration = c;
-        return cell;
-    }
-    NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
-    c.text  = patch[@"name"];
-    c.image = [UIImage systemImageNamed:patch[@"error"]
-                                            ? @"exclamationmark.triangle.fill"
-                                            : @"bandage.fill"];
-    if (patch[@"error"]) {
-        c.secondaryText = patch[@"error"];
-        c.secondaryTextProperties.color = UIColor.systemRedColor;
-        cell.contentConfiguration = c;
+    UIListContentConfiguration *content = [UIListContentConfiguration subtitleCellConfiguration];
+    if (_remoteLoading) {
+        content.text = @"Carregando patches online…";
+        content.image = [UIImage systemImageNamed:@"arrow.clockwise"];
+    } else if (_remoteError.length) {
+        content.text = @"Catálogo indisponível";
+        content.secondaryText = _remoteError;
+        content.secondaryTextProperties.color = UIColor.systemRedColor;
+        content.image = [UIImage systemImageNamed:@"exclamationmark.triangle.fill"];
     } else {
-        c.secondaryText = [NSString stringWithFormat:@"%lu archivos · %@",
-                           (unsigned long)[patch[@"files"] count], patch[@"bundleID"]];
-        cell.contentConfiguration = c;
-
-        // UISwitch as accessoryView; tag carries the row index for the callback.
-        UISwitch *sw = [[UISwitch alloc] init];
-        sw.tag = indexPath.row;
-        sw.on  = [patch[@"applied"] boolValue];
-        [sw addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
-        cell.accessoryView = sw;
+        NSDictionary *remote = _remotePatches[(NSUInteger)indexPath.row];
+        content.text = remote[@"title"];
+        NSString *game = remote[@"game"] ?: @"PROXY";
+        NSString *section = remote[@"section"] ?: remote[@"interfaceTab"] ?: @"Online";
+        content.secondaryText = [NSString stringWithFormat:@"%@ · %@ · Toque para baixar", game, section];
+        content.image = [UIImage systemImageNamed:@"shield.lefthalf.filled"];
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     }
-
-    // Long-press recognizer — one per cell, identified by row via tag.
-    UILongPressGestureRecognizer *lp =
-        [[UILongPressGestureRecognizer alloc] initWithTarget:self
-                                                      action:@selector(handleLongPress:)];
-    lp.minimumPressDuration = 0.5;
-    [cell addGestureRecognizer:lp];
-
+    cell.contentConfiguration = content;
     return cell;
 }
-
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    if (indexPath.section == 0) {
-        if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)_remotePatches.count) [self downloadRemotePatch:_remotePatches[(NSUInteger)indexPath.row]];
-        return;
-    }
-    // Tap on a valid patch toggles the switch programmatically.
-    NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
-    if (patch[@"error"]) return;
-    UITableViewCell *cell = [tableView cellForRowAtIndexPath:indexPath];
-    UISwitch *sw = (UISwitch *)cell.accessoryView;
-    if (![sw isKindOfClass:UISwitch.class]) return;
-    sw.on = !sw.on;
-    [self switchChanged:sw];
+    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)_remotePatches.count)
+        [self downloadRemotePatch:_remotePatches[(NSUInteger)indexPath.row]];
 }
-
 @end
