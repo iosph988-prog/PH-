@@ -652,7 +652,8 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
         cfg.imagePadding = 14;
         cfg.baseForegroundColor = color;
         cfg.contentInsets = NSDirectionalEdgeInsetsMake(0, 22, 0, 18);
-        UIButton *b = [UIButton buttonWithConfiguration:cfg];
+        UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
+        b.configuration = cfg;
         b.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
         b.backgroundColor = row;
         b.layer.cornerRadius = 18;
