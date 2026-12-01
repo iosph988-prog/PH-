@@ -8,6 +8,8 @@ FOUNDATION_EXPORT NSString *wq_auth_saved_license(void);
 FOUNDATION_EXPORT NSString *wq_auth_hardware_id(void);
 FOUNDATION_EXPORT NSString *wq_auth_client_package(void);
 FOUNDATION_EXPORT NSString *wq_auth_client_version(void);
+FOUNDATION_EXPORT NSDate *_Nullable wq_auth_expiry_date(void);
+FOUNDATION_EXPORT NSString *wq_auth_status(void);
 
 @interface WQAuthGateViewController : UIViewController
 @property (nonatomic, copy, nullable) void (^onAuthenticated)(NSURL *_Nullable pendingURL);

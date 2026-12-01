@@ -276,6 +276,14 @@ NSString *wq_auth_client_version(void)
 {
     return wq_auth_config(@"WQLicenseAppVersion");
 }
+NSDate *wq_auth_expiry_date(void)
+{
+    return wq_auth_expiry([NSUserDefaults.standardUserDefaults stringForKey:kWQAuthExpiryKey]);
+}
+NSString *wq_auth_status(void)
+{
+    return [NSUserDefaults.standardUserDefaults stringForKey:kWQAuthStatusKey] ?: @"";
+}
 
 static BOOL wq_auth_should_force_logout(void)
 {
@@ -517,7 +525,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 {
     [super viewDidLoad];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appDidBecomeActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
-    self.title = @"TREM BALA MOD";
+    self.title = @"PH CHEATS";
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
     self.view.tintColor = wq_accent_color();
     [self buildInterface];
@@ -557,7 +565,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     brandTile.layer.cornerRadius = 17;
     brandTile.layer.cornerCurve = kCACornerCurveContinuous;
     brandTile.clipsToBounds = YES;
-    UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"key.horizontal.fill"]];
+    UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"gift.fill"]];
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     icon.contentMode = UIViewContentModeScaleAspectFit;
     icon.tintColor = UIColor.whiteColor;
@@ -576,7 +584,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
         [brandTile.centerYAnchor constraintEqualToAnchor:brandRow.centerYAnchor],
     ]];
     UILabel *title = [UILabel new];
-    title.text = @"TREM BALA MOD";
+    title.text = @"PH CHEATS";
     title.font = [UIFont systemFontOfSize:28 weight:UIFontWeightBold];
     title.adjustsFontForContentSizeCategory = YES;
     title.textAlignment = NSTextAlignmentCenter;

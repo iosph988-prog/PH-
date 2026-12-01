@@ -3451,6 +3451,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 
 @implementation WQSettingsViewController {
     NSArray<NSArray<NSDictionary *> *> *_sections;
+    NSTimer *_licenseTimer;
 }
 
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
@@ -3458,9 +3459,10 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = WQLocalized(@"Settings");
+    self.title = @"Configurações";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     _sections = @[
+        @[wq_home_item(@"license_info", @"Licença", @"gift.fill", UIColor.systemBlueColor)],
         @[wq_home_item(@"s_delete", @"Allow Deleting", @"trash.slash.fill", UIColor.systemRedColor),
           wq_home_item(@"s_counts", @"Show Item Counts", @"number.square.fill", UIColor.systemBlueColor),
           wq_home_item(@"s_keep", @"Keep Data Before Restore", @"arrow.uturn.backward.circle.fill", UIColor.systemGreenColor),
@@ -3492,6 +3494,24 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     c.imageToTextPadding = 12;
     if ([rid isEqualToString:@"language"]) c.secondaryText = wq_language_name(wq_chosen_language());
     cell.contentConfiguration = c;
+    if ([rid isEqualToString:@"license_info"]) {
+        NSString *key = wq_auth_saved_license();
+        NSString *masked = key.length > 4 ? [NSString stringWithFormat:@"••••%@", [key substringFromIndex:key.length - 4]] : (key.length ? @"••••" : @"Sem licença");
+        NSDate *expiry = wq_auth_expiry_date();
+        NSString *detail = @"Expiração não informada";
+        if (expiry) {
+            NSTimeInterval left = expiry.timeIntervalSinceNow;
+            if (left <= 0) detail = @"Expirada";
+            else { NSInteger seconds = (NSInteger)left; detail = [NSString stringWithFormat:@"Expira em %ldd %02ldh %02ldm %02lds", (long)(seconds / 86400), (long)((seconds % 86400) / 3600), (long)((seconds % 3600) / 60), (long)(seconds % 60)]; }
+        }
+        c = [UIListContentConfiguration subtitleCellConfiguration];
+        c.text = [NSString stringWithFormat:@"Key %@", masked];
+        c.secondaryText = detail;
+        c.secondaryTextProperties.color = expiry && expiry.timeIntervalSinceNow <= 0 ? UIColor.systemRedColor : UIColor.secondaryLabelColor;
+        cell.contentConfiguration = c;
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        return cell;
+    }
     if ([rid hasPrefix:@"s_"]) {
         UISwitch *toggle = [UISwitch new];
         toggle.on = [rid isEqualToString:@"s_counts"] ? wq_show_item_counts()
@@ -3513,6 +3533,18 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     return cell;
 }
 
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+    [_licenseTimer invalidate];
+    __weak typeof(self) weakSelf = self;
+    _licenseTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(NSTimer *timer) {
+        __strong typeof(weakSelf) self = weakSelf; if (!self) { [timer invalidate]; return; }
+        NSIndexPath *path = [NSIndexPath indexPathForRow:0 inSection:0];
+        if (self.tableView.numberOfSections && self.tableView.numberOfRowsInSection:0) [self.tableView reloadRowsAtIndexPaths:@[path] withRowAnimation:UITableViewRowAnimationNone];
+    }];
+}
+- (void)dealloc { [_licenseTimer invalidate]; }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
@@ -3525,6 +3557,22 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     if (next) [self.navigationController pushViewController:next animated:YES];
 }
 
+@end
+
+@interface WQMainTabBarController : UITabBarController
+@end
+@implementation WQMainTabBarController
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    WQNavigationController *patches = [[WQNavigationController alloc] initWithRootViewController:[WQPatchesViewController new]];
+    patches.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Patches" image:[UIImage systemImageNamed:@"gift.fill"] tag:0];
+    WQNavigationController *settings = [[WQNavigationController alloc] initWithRootViewController:[WQSettingsViewController new]];
+    settings.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Configurações" image:[UIImage systemImageNamed:@"gearshape.fill"] tag:1];
+    self.viewControllers = @[patches, settings];
+    self.tabBar.tintColor = UIColor.systemBlueColor;
+    self.tabBar.unselectedItemTintColor = UIColor.secondaryLabelColor;
+}
 @end
 
 @implementation WQRootViewController {
@@ -3546,7 +3594,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 - (instancetype)init
 {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title = WQLocalizedNullable(@"TREM BALA MOD");
+        self.title = @"PH CHEATS";
         [self rebuildLocations];
     }
     return self;
@@ -3657,7 +3705,7 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     UIFont *base = [UIFont systemFontOfSize:34 weight:UIFontWeightHeavy];
     UIFontDescriptor *rounded = [base.fontDescriptor fontDescriptorWithDesign:UIFontDescriptorSystemDesignRounded];
     title.font = rounded ? [UIFont fontWithDescriptor:rounded size:34] : base;
-    title.text = @"TREM BALA MOD";
+    title.text = @"PH CHEATS";
     title.textColor = UIColor.whiteColor;
     title.translatesAutoresizingMaskIntoConstraints = NO;
     [hero addSubview:title];
@@ -4260,7 +4308,7 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     gate.onAuthenticated = ^(__unused NSURL *pendingURL) {
         WQSceneDelegate *strongSelf = weakSelf;
         if (!strongSelf.window) return;
-        strongSelf.window.rootViewController = [[WQNavigationController alloc] initWithRootViewController:[WQRootViewController new]];
+        strongSelf.window.rootViewController = [WQMainTabBarController new];
         wq_apply_appearance(strongSelf.window);
     };
     gate.onAuthenticationExpired = ^{
