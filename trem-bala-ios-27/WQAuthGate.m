@@ -19,6 +19,7 @@ static NSString *const kWQAuthExpiryKey = @"WQKeyAuthLicenseExpiry";
 static NSString *const kWQAuthBaseURL = @"https://api-production-182c.up.railway.app/api/license/validate";
 static const NSTimeInterval kWQAuthRecentValidationAge = 24 * 60 * 60;
 static const NSTimeInterval kWQAuthRevalidationInterval = 5 * 60;
+static NSString *wq_auth_ephemeral_license;
 
 typedef void (^WQAuthCompletion)(BOOL valid, NSString *message, BOOL definitiveFailure);
 
@@ -255,7 +256,8 @@ static BOOL wq_auth_session_is_valid(NSString *license)
     NSString *saved = wq_auth_saved_license();
     double validatedAt = [confirmation[@"validatedAt"] doubleValue];
     double now = NSDate.date.timeIntervalSince1970;
-    if (![defaults boolForKey:kWQAuthValidatedKey] || ![saved isEqualToString:license] ||
+    BOOL ephemeral = [wq_auth_ephemeral_license isEqualToString:license];
+    if (![defaults boolForKey:kWQAuthValidatedKey] || (!ephemeral && ![saved isEqualToString:license]) ||
         ![confirmation[@"license"] isEqualToString:license] ||
         ![confirmation[@"runtimeSignature"] isEqualToString:wq_auth_runtime_signature()] ||
         ![confirmation[@"hardwareID"] isEqualToString:wq_auth_hardware_id()] ||
@@ -268,6 +270,7 @@ static BOOL wq_auth_session_is_valid(NSString *license)
 BOOL wq_auth_has_valid_session(void)
 {
     NSString *license = wq_auth_saved_license();
+    if (!license.length) license = wq_auth_ephemeral_license;
     return license.length > 0 && wq_auth_session_is_valid(license);
 }
 
@@ -316,8 +319,18 @@ static void wq_auth_persist_result(NSString *license, BOOL valid, NSString *stat
     [defaults setBool:valid forKey:kWQAuthValidatedKey];
     [defaults setObject:status ?: @"unknown" forKey:kWQAuthStatusKey];
     [defaults setObject:wq_auth_expiry_text(expiry) forKey:kWQAuthExpiryKey];
-    if (valid) wq_auth_store_confirmation(license);
-    else wq_auth_delete_confirmation();
+    if (valid) {
+        wq_auth_store_confirmation(license);
+        if ([defaults boolForKey:kWQAuthRememberKey]) {
+            wq_auth_ephemeral_license = nil;
+        } else {
+            wq_auth_ephemeral_license = [license copy];
+            wq_auth_delete_license();
+        }
+    } else {
+        wq_auth_delete_confirmation();
+        if (![defaults boolForKey:kWQAuthRememberKey]) wq_auth_delete_license();
+    }
 }
 
 
@@ -696,10 +709,14 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     UIButton *save = makeRow(@"KEY SERÁ SALVA                 ✓", @"checkmark.circle.fill", UIColor.whiteColor);
     save.backgroundColor = [UIColor colorWithRed:0.12 green:0.22 blue:0.40 alpha:1.0];
     save.layer.borderWidth = 1.5; save.layer.borderColor = blue.CGColor;
-    [save addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_rememberSwitch.on = !self->_rememberSwitch.on; }] forControlEvents:UIControlEventTouchUpInside];
+    [save addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_rememberSwitch.on = YES; }] forControlEvents:UIControlEventTouchUpInside];
     [form addArrangedSubview:save];
     UIButton *dontSave = makeRow(@"NÃO SALVAR KEY", @"xmark.circle.fill", UIColor.whiteColor);
-    [dontSave addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_rememberSwitch.on = NO; }] forControlEvents:UIControlEventTouchUpInside];
+    [dontSave addAction:[UIAction actionWithHandler:^(__unused UIAction *action) {
+        self->_rememberSwitch.on = NO;
+        wq_auth_ephemeral_license = nil;
+        wq_auth_delete_license();
+    }] forControlEvents:UIControlEventTouchUpInside];
     [form addArrangedSubview:dontSave];
     UIButton *reset = makeRow(@"REFAZER IDENTIFICAÇÃO", @"arrow.clockwise.circle.fill", UIColor.whiteColor);
     [reset addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { self->_licenseField.text = @""; self->_statusLabel.text = @""; }] forControlEvents:UIControlEventTouchUpInside];
@@ -735,6 +752,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 - (void)validateLicense:(NSString *)license automatic:(BOOL)automatic
 {
     if (_validating) return;
+    [NSUserDefaults.standardUserDefaults setBool:_rememberSwitch.isOn forKey:kWQAuthRememberKey];
     _validating = YES;
     _continueButton.enabled = NO;
     _licenseField.enabled = NO;
