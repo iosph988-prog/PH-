@@ -570,6 +570,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     [scroll addSubview:stack];
 
     UIStackView *brand = [[UIStackView alloc] initWithFrame:CGRectZero];
+    brand.translatesAutoresizingMaskIntoConstraints = NO;
     brand.axis = UILayoutConstraintAxisHorizontal;
     brand.alignment = UIStackViewAlignmentCenter;
     brand.spacing = 0;
@@ -582,7 +583,15 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     ios.textColor = blue;
     ios.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
     [brand addArrangedSubview:remote]; [brand addArrangedSubview:ios];
-    [stack addArrangedSubview:brand];
+    UIView *brandContainer = [UIView new];
+    brandContainer.translatesAutoresizingMaskIntoConstraints = NO;
+    [brandContainer addSubview:brand];
+    [NSLayoutConstraint activateConstraints:@[
+        [brand.centerXAnchor constraintEqualToAnchor:brandContainer.centerXAnchor],
+        [brand.centerYAnchor constraintEqualToAnchor:brandContainer.centerYAnchor],
+        [brandContainer.heightAnchor constraintEqualToConstant:28]
+    ]];
+    [stack addArrangedSubview:brandContainer];
 
     UILabel *message = [UILabel new];
     message.text = @"Informe sua key para continuar.";
