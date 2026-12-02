@@ -566,7 +566,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     stack.axis = UILayoutConstraintAxisVertical;
     stack.alignment = UIStackViewAlignmentFill;
-    stack.spacing = 18;
+    stack.spacing = 10;
     [scroll addSubview:stack];
 
     UIStackView *brand = [[UIStackView alloc] initWithFrame:CGRectZero];
@@ -576,31 +576,31 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     UILabel *remote = [UILabel new];
     remote.text = @"REMOTE ";
     remote.textColor = UIColor.whiteColor;
-    remote.font = [UIFont systemFontOfSize:34 weight:UIFontWeightBold];
+    remote.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
     UILabel *ios = [UILabel new];
     ios.text = @"IOS";
     ios.textColor = blue;
-    ios.font = [UIFont systemFontOfSize:34 weight:UIFontWeightBold];
+    ios.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
     [brand addArrangedSubview:remote]; [brand addArrangedSubview:ios];
     [stack addArrangedSubview:brand];
 
     UILabel *message = [UILabel new];
     message.text = @"Informe sua key para continuar.";
     message.textColor = muted;
-    message.font = [UIFont systemFontOfSize:21 weight:UIFontWeightRegular];
+    message.font = [UIFont systemFontOfSize:11 weight:UIFontWeightRegular];
     message.textAlignment = NSTextAlignmentCenter;
     [stack addArrangedSubview:message];
 
     UIView *card = [UIView new];
     card.translatesAutoresizingMaskIntoConstraints = NO;
     card.backgroundColor = panel;
-    card.layer.cornerRadius = 28;
+    card.layer.cornerRadius = 18;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     [stack addArrangedSubview:card];
     UIStackView *form = [[UIStackView alloc] initWithFrame:CGRectZero];
     form.translatesAutoresizingMaskIntoConstraints = NO;
     form.axis = UILayoutConstraintAxisVertical;
-    form.spacing = 16;
+    form.spacing = 7;
     [card addSubview:form];
 
     UIView *fieldBox = [UIView new];
@@ -633,10 +633,10 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     }] forControlEvents:UIControlEventTouchUpInside];
     [fieldBox addSubview:keyIcon]; [fieldBox addSubview:_licenseField]; [fieldBox addSubview:eye];
     [NSLayoutConstraint activateConstraints:@[
-        [fieldBox.heightAnchor constraintEqualToConstant:72],
+        [fieldBox.heightAnchor constraintEqualToConstant:42],
         [keyIcon.leadingAnchor constraintEqualToAnchor:fieldBox.leadingAnchor constant:22], [keyIcon.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor], [keyIcon.widthAnchor constraintEqualToConstant:25],
-        [_licenseField.leadingAnchor constraintEqualToAnchor:keyIcon.trailingAnchor constant:16], [_licenseField.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor],
-        [eye.trailingAnchor constraintEqualToAnchor:fieldBox.trailingAnchor constant:-22], [eye.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor], [eye.widthAnchor constraintEqualToConstant:34],
+        [_licenseField.leadingAnchor constraintEqualToAnchor:keyIcon.trailingAnchor constant:10], [_licenseField.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor],
+        [eye.trailingAnchor constraintEqualToAnchor:fieldBox.trailingAnchor constant:-12], [eye.centerYAnchor constraintEqualToAnchor:fieldBox.centerYAnchor], [eye.widthAnchor constraintEqualToConstant:28],
         [_licenseField.trailingAnchor constraintEqualToAnchor:eye.leadingAnchor constant:-10]
     ]];
     [form addArrangedSubview:fieldBox];
@@ -646,9 +646,14 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     enterConfig.baseBackgroundColor = UIColor.systemGray3Color;
     enterConfig.baseForegroundColor = UIColor.darkGrayColor;
     enterConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    enterConfig.titleTextAttributesTransformer = ^NSDictionary *(NSDictionary *attributes) {
+        NSMutableDictionary *small = [attributes mutableCopy];
+        small[NSFontAttributeName] = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+        return small;
+    };
     _continueButton = [UIButton buttonWithConfiguration:enterConfig primaryAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [self submit]; }]];
     _continueButton.enabled = YES;
-    [_continueButton.heightAnchor constraintEqualToConstant:72].active = YES;
+    [_continueButton.heightAnchor constraintEqualToConstant:42].active = YES;
     [form addArrangedSubview:_continueButton];
 
     UIButton *(^makeRow)(NSString *, NSString *, UIColor *) = ^UIButton *(NSString *title, NSString *symbol, UIColor *color) {
@@ -658,14 +663,19 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
         cfg.imagePlacement = NSDirectionalRectEdgeLeading;
         cfg.imagePadding = 14;
         cfg.baseForegroundColor = color;
-        cfg.contentInsets = NSDirectionalEdgeInsetsMake(0, 22, 0, 18);
+        cfg.contentInsets = NSDirectionalEdgeInsetsMake(0, 12, 0, 10);
+        cfg.titleTextAttributesTransformer = ^NSDictionary *(NSDictionary *attributes) {
+            NSMutableDictionary *small = [attributes mutableCopy];
+            small[NSFontAttributeName] = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
+            return small;
+        };
         UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
         b.configuration = cfg;
         b.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
         b.backgroundColor = row;
         b.layer.cornerRadius = 18;
         b.layer.cornerCurve = kCACornerCurveContinuous;
-        [b.heightAnchor constraintEqualToConstant:72].active = YES;
+        [b.heightAnchor constraintEqualToConstant:42].active = YES;
         return b;
     };
     UIButton *paste = makeRow(@"COLAR KEY", @"doc.on.clipboard", UIColor.whiteColor);
@@ -698,13 +708,13 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
     [form addArrangedSubview:progress];
     UILabel *uid = [UILabel new];
     uid.text = @"UID vinculado automaticamente a este dispositivo.";
-    uid.textColor = muted; uid.font = [UIFont systemFontOfSize:15]; uid.textAlignment = NSTextAlignmentCenter;
+    uid.textColor = muted; uid.font = [UIFont systemFontOfSize:8]; uid.textAlignment = NSTextAlignmentCenter;
     [stack addArrangedSubview:uid];
 
     [NSLayoutConstraint activateConstraints:@[
         [scroll.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor], [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
         [stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:170], [stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-40], [stack.leadingAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.leadingAnchor constant:36], [stack.trailingAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.trailingAnchor constant:-36], [stack.widthAnchor constraintLessThanOrEqualToConstant:650], [stack.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],
-        [form.topAnchor constraintEqualToAnchor:card.topAnchor constant:30], [form.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-30], [form.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:30], [form.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-30]
+        [form.topAnchor constraintEqualToAnchor:card.topAnchor constant:12], [form.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12], [form.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:12], [form.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-12]
     ]];
 }
 
