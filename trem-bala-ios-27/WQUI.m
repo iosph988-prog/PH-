@@ -2121,6 +2121,20 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
+- (void)setRemoteToggleForTitle:(NSString *)title on:(BOOL)on
+{
+    NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
+    for (NSUInteger row = 0; row < visible.count; row++) {
+        if (![visible[row][@"title"] isEqual:title]) continue;
+        UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:(NSInteger)row inSection:0]];
+        if ([cell.accessoryView isKindOfClass:UISwitch.class]) {
+            [(UISwitch *)cell.accessoryView setOn:on animated:YES];
+            ((UISwitch *)cell.accessoryView).accessibilityLabel = on ? @"Desativar" : @"Ativar";
+        }
+        break;
+    }
+}
+
 - (void)downloadRemotePatch:(NSDictionary *)item inject:(BOOL)inject
 {
     NSString *title = item[@"title"] ?: @"";
@@ -2137,7 +2151,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             NSString *error = wq_patch_restore(installed);
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
-                    [self reload];
+                    if (!error) [self setRemoteToggleForTitle:title on:NO];
                     if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O patch foi restaurado.");
                 }];
             });
@@ -2151,7 +2165,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             NSString *error = wq_patch_apply(installed);
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
-                    [self reload];
+                    if (!error) [self setRemoteToggleForTitle:title on:YES];
                     if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
                 }];
             });
@@ -2190,7 +2204,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                     dispatch_async(wq_io(), ^{
                         NSString *error = wq_patch_apply(candidate) ?: applyError;
                         dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{
-                            [self reload];
+                            if (!error) [self setRemoteToggleForTitle:title on:YES];
                             if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi baixado e aplicado com sucesso.");
                         }]; });
                     });
