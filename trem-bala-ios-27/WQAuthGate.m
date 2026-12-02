@@ -554,6 +554,8 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
         _statusLabel.textColor = UIColor.systemRedColor;
         return;
     }
+    if ([NSUserDefaults.standardUserDefaults objectForKey:kWQAuthRememberKey] == nil)
+        [NSUserDefaults.standardUserDefaults setBool:YES forKey:kWQAuthRememberKey];
     BOOL remember = [NSUserDefaults.standardUserDefaults boolForKey:kWQAuthRememberKey];
     _rememberSwitch.on = remember;
     NSString *saved = remember ? wq_auth_saved_license() : @"";
@@ -752,7 +754,9 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 - (void)validateLicense:(NSString *)license automatic:(BOOL)automatic
 {
     if (_validating) return;
-    [NSUserDefaults.standardUserDefaults setBool:_rememberSwitch.isOn forKey:kWQAuthRememberKey];
+    // A key validada é salva automaticamente para a próxima abertura.
+    _rememberSwitch.on = YES;
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:kWQAuthRememberKey];
     _validating = YES;
     _continueButton.enabled = NO;
     _licenseField.enabled = NO;
