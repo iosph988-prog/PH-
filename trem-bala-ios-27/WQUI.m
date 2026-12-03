@@ -1051,6 +1051,22 @@ static NSString *wq_patches_root(void)
     return dir;
 }
 
+static NSString *wq_remote_binding_folder(NSString *title)
+{
+    NSDictionary *bindings = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQRemotePatchBindings"];
+    NSString *folder = [bindings[title] isKindOfClass:NSString.class] ? bindings[title] : nil;
+    BOOL isDirectory = NO;
+    return folder.length && [NSFileManager.defaultManager fileExistsAtPath:folder isDirectory:&isDirectory] && isDirectory ? folder : nil;
+}
+
+static void wq_save_remote_binding(NSString *title, NSString *folder)
+{
+    if (!title.length || !folder.length) return;
+    NSMutableDictionary *bindings = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQRemotePatchBindings"] mutableCopy] ?: [NSMutableDictionary new];
+    bindings[title] = folder;
+    [NSUserDefaults.standardUserDefaults setObject:bindings forKey:@"WQRemotePatchBindings"];
+}
+
 static BOOL wq_patch_rel_ok(id value)
 {
     if (![value isKindOfClass:NSString.class]) return NO;
@@ -2147,9 +2163,19 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 {
     NSString *title = item[@"title"] ?: @"";
     NSDictionary *installed = nil;
+    NSString *boundFolder = wq_remote_binding_folder(title);
+    if (boundFolder) {
+        NSString *readError = nil;
+        installed = wq_patch_read(boundFolder, &readError);
+    }
     for (NSDictionary *patch in _patches) {
+        if (installed) break;
         NSString *name = patch[@"name"];
-        if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
+        if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) {
+            installed = patch;
+            wq_save_remote_binding(title, patch[@"folder"]);
+            break;
+        }
     }
     if (!inject) {
         if (!installed) { wq_alert(self, @"Restaurar", @"Este patch ainda não foi injetado neste dispositivo."); return; }
@@ -2209,6 +2235,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                     if (!patch[@"error"] && (created.count == 0 || [created.firstObject localizedCaseInsensitiveContainsString:name] || [name localizedCaseInsensitiveContainsString:title])) { candidate = patch; break; }
                 }
                 if (candidate) {
+                    wq_save_remote_binding(title, candidate[@"folder"]);
                     dispatch_async(wq_io(), ^{
                         NSString *error = wq_patch_apply(candidate) ?: applyError;
                         dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{
