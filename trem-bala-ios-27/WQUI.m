@@ -1192,7 +1192,10 @@ static NSString *wq_patch_restore(NSDictionary *patch)
     if (!container) return [NSString stringWithFormat:@"%@ isn't installed, or its data folder can't be found.", bid];
     wq_grant(container);
     NSFileManager *fm = NSFileManager.defaultManager;
-    NSDictionary *entries = wq_patch_state(folder)[@"entries"];
+    NSDictionary *state = wq_patch_state(folder);
+    NSDictionary *entries = state[@"entries"];
+    if (![entries isKindOfClass:NSDictionary.class] || entries.count == 0)
+        return @"O backup original deste patch não foi encontrado. Ative o patch novamente antes de restaurar.";
     NSString *originals = [folder stringByAppendingPathComponent:@".originals"];
     for (NSString *target in entries) {
         NSDictionary *entry = entries[target];
@@ -1209,8 +1212,13 @@ static NSString *wq_patch_restore(NSDictionary *patch)
                 if (!wq_patch_make_parents(container, dst, &error)) return error;
                 if (!wq_create_file_from(dst, saved, &error)) return error ?: [NSString stringWithFormat:@"Couldn't restore %@.", target];
             }
+            NSData *expected = [NSData dataWithContentsOfFile:saved];
+            NSData *actual = [NSData dataWithContentsOfFile:dst];
+            if (!expected || ![actual isEqualToData:expected])
+                return [NSString stringWithFormat:@"A restauração de %@ não foi confirmada.", target];
         } else if (present) {
             if (!wq_delete(dst, &error)) return error ?: [NSString stringWithFormat:@"Couldn't remove %@.", target];
+            if ([fm fileExistsAtPath:dst]) return [NSString stringWithFormat:@"Não foi possível remover %@.", target];
         }
     }
     [fm removeItemAtPath:[folder stringByAppendingPathComponent:@"state.json"] error:nil];
@@ -2151,7 +2159,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             NSString *error = wq_patch_restore(installed);
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
-                    if (!error) [self setRemoteToggleForTitle:title on:NO];
+                    [self setRemoteToggleForTitle:title on:(error != nil)];
                     if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O patch foi restaurado.");
                 }];
             });
