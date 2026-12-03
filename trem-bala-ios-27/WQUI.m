@@ -1984,6 +1984,42 @@ static NSArray<NSString *> *wq_3105_install(NSDictionary *package, NSString **er
     return created;
 }
 
+static NSString *wq_restore_embedded_original(void)
+{
+    NSString *path = [NSBundle.mainBundle pathForResource:@"AVATARORIGINAL" ofType:@"3105" inDirectory:@"Preloaded"];
+    NSData *file = path.length ? [NSData dataWithContentsOfFile:path] : nil;
+    if (!file.length) return @"O arquivo original embutido não está disponível nesta IPA.";
+    NSString *decodeError = nil;
+    BOOL needsPassword = NO;
+    NSDictionary *package = wq_3105_decode(file, nil, &decodeError, &needsPassword);
+    if (!package) return decodeError ?: @"Não foi possível ler o arquivo original embutido.";
+    NSArray *rules = [package[@"rules"] isKindOfClass:NSArray.class] ? package[@"rules"] : nil;
+    if (!rules.count) return @"O arquivo original embutido não contém regras restauráveis.";
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *temporaryRoot = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"PHOriginal-%@", NSUUID.UUID.UUIDString]];
+    [fm createDirectoryAtPath:temporaryRoot withIntermediateDirectories:YES attributes:nil error:nil];
+    for (NSDictionary *rule in rules) {
+        NSString *bundleID = rule[@"bundleID"], *relativePath = rule[@"relativePath"];
+        NSData *replacement = rule[@"data"];
+        NSString *container = wq_data_container_for_bundle(bundleID);
+        if (!container) { [fm removeItemAtPath:temporaryRoot error:nil]; return [NSString stringWithFormat:@"%@ não está instalado ou o container não foi encontrado.", bundleID]; }
+        if (!wq_patch_rel_ok(relativePath) || !replacement.length) { [fm removeItemAtPath:temporaryRoot error:nil]; return @"O arquivo original embutido contém uma regra inválida."; }
+        wq_grant(container);
+        NSString *destination = [container stringByAppendingPathComponent:relativePath];
+        NSString *source = [temporaryRoot stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+        if (![replacement writeToFile:source atomically:YES]) { [fm removeItemAtPath:temporaryRoot error:nil]; return @"Não foi possível preparar o arquivo original."; }
+        struct stat st;
+        NSString *error = nil;
+        BOOL present = wq_stat(destination, &st);
+        BOOL written = present ? wq_write_from_file(destination, source, &error) : (wq_patch_make_parents(container, destination, &error) && wq_create_file_from(destination, source, &error));
+        NSData *actual = [NSData dataWithContentsOfFile:destination];
+        [fm removeItemAtPath:source error:nil];
+        if (!written || ![actual isEqualToData:replacement]) { [fm removeItemAtPath:temporaryRoot error:nil]; return error ?: [NSString stringWithFormat:@"A restauração de %@ não foi confirmada.", relativePath]; }
+    }
+    [fm removeItemAtPath:temporaryRoot error:nil];
+    return nil;
+}
+
 // Two distinct document picker modes for WQPatchesViewController itself:
 typedef NS_ENUM(NSInteger, WQPickerMode) {
     WQPickerModeImportDM,   // "Importar parche (.dm)" — picks a .dm file
@@ -2178,7 +2214,20 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
         }
     }
     if (!inject) {
-        if (!installed) { wq_alert(self, @"Restaurar", @"Este patch ainda não foi injetado neste dispositivo."); return; }
+        if (!installed) {
+            UIAlertController *busy = wq_alert_controller(@"Restaurando original…", nil, UIAlertControllerStyleAlert);
+            [self presentViewController:busy animated:YES completion:nil];
+            dispatch_async(wq_io(), ^{
+                NSString *error = wq_restore_embedded_original();
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [busy dismissViewControllerAnimated:YES completion:^{
+                        [self setRemoteToggleForTitle:title on:(error != nil)];
+                        if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O arquivo original embutido foi restaurado.");
+                    }];
+                });
+            });
+            return;
+        }
         UIAlertController *busy = wq_alert_controller(@"Restaurando…", nil, UIAlertControllerStyleAlert);
         [self presentViewController:busy animated:YES completion:nil];
         dispatch_async(wq_io(), ^{
