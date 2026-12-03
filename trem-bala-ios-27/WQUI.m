@@ -2159,7 +2159,13 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             self->_remoteLoading = NO;
             if (error || !http || http.statusCode < 200 || http.statusCode >= 300 || ![items isKindOfClass:NSArray.class]) {
                 self->_remoteError = error.localizedDescription ?: [NSString stringWithFormat:@"A API retornou HTTP %ld.", (long)http.statusCode]; self->_remotePatches = @[];
-            } else { self->_remotePatches = clean; self->_remoteError = nil; }
+            } else {
+                NSString *embeddedPath = [NSBundle.mainBundle pathForResource:@"AVATARORIGINAL" ofType:@"3105" inDirectory:@"Preloaded"];
+                if (embeddedPath.length) {
+                    [clean addObject:@{ @"title": @"AVATAR ORIGINAL", @"slug": @"avataroriginal-embedded", @"game": @"free-fire", @"remote": @YES, @"embeddedResource": @YES }];
+                }
+                self->_remotePatches = clean; self->_remoteError = nil;
+            }
             [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:0] withRowAnimation:UITableViewRowAnimationAutomatic];
         });
     }] resume];
@@ -2251,6 +2257,51 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                     if (!error) [self setRemoteToggleForTitle:title on:YES];
                     if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
                 }];
+            });
+        });
+        return;
+    }
+    if ([item[@"embeddedResource"] boolValue]) {
+        NSString *path = [NSBundle.mainBundle pathForResource:@"AVATARORIGINAL" ofType:@"3105" inDirectory:@"Preloaded"];
+        NSData *embedded = path.length ? [NSData dataWithContentsOfFile:path] : nil;
+        if (!embedded.length) { wq_alert(self, @"Injetar", @"O arquivo AVATARORIGINAL.3105 não está disponível nesta IPA."); return; }
+        UIAlertController *busy = wq_alert_controller(inject ? @"Baixando e injetando…" : @"Restaurando…", nil, UIAlertControllerStyleAlert);
+        [self presentViewController:busy animated:YES completion:nil];
+        dispatch_async(wq_io(), ^{
+            if (!inject) {
+                NSString *restoreError = wq_restore_embedded_original();
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [busy dismissViewControllerAnimated:YES completion:^{
+                        [self setRemoteToggleForTitle:item[@"title"] on:(restoreError != nil)];
+                        if (restoreError) wq_alert(self, @"Restaurar", restoreError); else wq_alert(self, @"Restaurado", @"O arquivo original foi restaurado.");
+                    }];
+                });
+                return;
+            }
+            NSString *decodeError = nil; BOOL needsPassword = NO;
+            NSDictionary *package = wq_3105_decode(embedded, nil, &decodeError, &needsPassword);
+            NSArray<NSString *> *created = package ? wq_3105_install(package, &decodeError) : nil;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self reload];
+                NSDictionary *candidate = nil;
+                for (NSDictionary *patch in self->_patches) {
+                    NSString *name = patch[@"name"];
+                    if (!patch[@"error"] && (created.count == 0 || [created.firstObject localizedCaseInsensitiveContainsString:name] || [name localizedCaseInsensitiveContainsString:item[@"title"]])) { candidate = patch; break; }
+                }
+                if (candidate) {
+                    wq_save_remote_binding(item[@"title"], candidate[@"folder"]);
+                    dispatch_async(wq_io(), ^{
+                        NSString *applyError = wq_patch_apply(candidate);
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            [busy dismissViewControllerAnimated:YES completion:^{
+                                if (!applyError) [self setRemoteToggleForTitle:item[@"title"] on:YES];
+                                if (applyError) wq_alert(self, @"Injetar", applyError); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
+                            }];
+                        });
+                    });
+                } else {
+                    [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", decodeError ?: @"Não foi possível preparar o patch embutido."); }];
+                }
             });
         });
         return;
