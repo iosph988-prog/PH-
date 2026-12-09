@@ -3044,7 +3044,6 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
 - (void)visual3105Ready:(NSNotification *)notification
 {
     NSData *data = notification.userInfo[@"data"];
-    NSString *name = notification.userInfo[@"name"];
     if (![data isKindOfClass:NSData.class] || !data.length) return;
     UIAlertController *busy = wq_alert_controller(@"Importando visual…", nil, UIAlertControllerStyleAlert);
     [self presentViewController:busy animated:YES completion:nil];
