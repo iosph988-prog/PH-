@@ -14,6 +14,7 @@
 #import "WQAuthGate.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <WebKit/WebKit.h>
+#import <AVFoundation/AVFoundation.h>
 #import <objc/runtime.h>
 #import <CommonCrypto/CommonCrypto.h>
 #import <fcntl.h>
@@ -24,6 +25,22 @@
 NSNotificationName const PHVisual3105ReadyNotification = @"PHVisual3105ReadyNotification";
 static NSData *gPendingVisual3105Data;
 static NSString *gPendingVisual3105Name;
+
+static void wq_speak_patch_state(BOOL active)
+{
+    static AVSpeechSynthesizer *synthesizer;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ synthesizer = [AVSpeechSynthesizer new]; });
+    AVAudioSession *audio = AVAudioSession.sharedInstance;
+    [audio setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeSpokenAudio options:AVAudioSessionCategoryOptionDuckOthers error:nil];
+    [audio setActive:YES error:nil];
+    [synthesizer stopSpeakingAtBoundary:AVSpeechBoundaryImmediate];
+    AVSpeechUtterance *utterance = [AVSpeechUtterance speechUtteranceWithString:(active ? @"Feliz Natal ativado" : @"Feliz Natal desativado")];
+    utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:@"pt-BR"];
+    utterance.rate = 0.46f;
+    utterance.volume = 1.0f;
+    [synthesizer speakUtterance:utterance];
+}
 
 // "iPhone 17 Pro Max (iPhone18,2)\niOS 27.0.1 (24A446)"
 NSString *wq_device_line(void)
@@ -2244,7 +2261,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
                     [self setRemoteToggleForTitle:title on:(error != nil)];
-                    if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O arquivo original foi restaurado.");
+                    if (error) wq_alert(self, @"Restaurar", error); else { wq_speak_patch_state(NO); wq_alert(self, @"Restaurado", @"O arquivo original foi restaurado."); }
                 }];
             });
         });
@@ -2259,7 +2276,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
                     [self setRemoteToggleForTitle:title on:(error != nil)];
-                    if (error) wq_alert(self, @"Restaurar", error); else wq_alert(self, @"Restaurado", @"O patch foi restaurado.");
+                    if (error) wq_alert(self, @"Restaurar", error); else { wq_speak_patch_state(NO); wq_alert(self, @"Restaurado", @"O patch foi restaurado."); }
                 }];
             });
         });
@@ -2273,7 +2290,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 [busy dismissViewControllerAnimated:YES completion:^{
                     if (!error) [self setRemoteToggleForTitle:title on:YES];
-                    if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
+                    if (error) wq_alert(self, @"Injetar", error); else { wq_speak_patch_state(YES); wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso."); }
                 }];
             });
         });
@@ -2303,7 +2320,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         [busy dismissViewControllerAnimated:YES completion:^{
                             if (!error) [self setRemoteToggleForTitle:title on:YES];
-                            if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso.");
+                            if (error) wq_alert(self, @"Injetar", error); else { wq_speak_patch_state(YES); wq_alert(self, @"Injetado", @"O patch foi aplicado com sucesso."); }
                         }];
                     });
                 });
@@ -2354,7 +2371,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                         NSString *error = wq_patch_apply(candidate) ?: applyError;
                         dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{
                             if (!error) [self setRemoteToggleForTitle:title on:YES];
-                            if (error) wq_alert(self, @"Injetar", error); else wq_alert(self, @"Injetado", @"O patch foi baixado e aplicado com sucesso.");
+                            if (error) wq_alert(self, @"Injetar", error); else { wq_speak_patch_state(YES); wq_alert(self, @"Injetado", @"O patch foi baixado e aplicado com sucesso."); }
                         }]; });
                     });
                 } else { [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", applyError ?: @"Não foi possível preparar o patch."); }]; }
@@ -2609,6 +2626,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
                     sw.on = !applying;   // revert the switch
                     wq_alert(weakSelf, applying ? @"Error al activar" : @"Error al desactivar", error);
                 } else {
+                    wq_speak_patch_state(applying);
                     // Update the in-memory applied flag so the switch stays consistent.
                     __strong typeof(self) strongSelf = weakSelf;
                     if (!strongSelf) return;
@@ -2899,10 +2917,15 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = @"VIZUAL";
+    self.title = @"FFH4X SKINS";
     self.incoming = [NSMutableDictionary dictionary];
     WKUserContentController *controller = [WKUserContentController new];
     [controller addScriptMessageHandler:self name:@"phVisual3105"];
+    NSString *logoPath = [[NSBundle mainBundle] pathForResource:@"FFH4X-SKINS-logo" ofType:@"png"];
+    NSData *logoData = logoPath.length ? [NSData dataWithContentsOfFile:logoPath] : nil;
+    NSString *logoURI = logoData.length ? [NSString stringWithFormat:@"data:image/png;base64,%@", [logoData base64EncodedStringWithOptions:0]] : @"";
+    NSString *brandScript = [NSString stringWithFormat:@"(function(){var logo='%@';function apply(){var name=document.querySelector('.brand-name');if(name)name.textContent='FFH4X SKINS';var brand=document.querySelector('.brand');if(brand)brand.setAttribute('aria-label','FFH4X SKINS');var image=document.querySelector('#brand-avatar');if(image&&logo)image.src=logo;}apply();new MutationObserver(apply).observe(document.documentElement,{subtree:true,childList:true,characterData:true});})();", logoURI];
+    [controller addUserScript:[[WKUserScript alloc] initWithSource:brandScript injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
     configuration.userContentController = controller;
     self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
@@ -3342,7 +3365,7 @@ static NSString *wq_texture_gif_html(void)
             NSMutableDictionary *bindings = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQTextureBindings"] mutableCopy] ?: [NSMutableDictionary new];
             bindings[[weakSelf bindingKey]] = patch[@"folder"]; [NSUserDefaults.standardUserDefaults setObject:bindings forKey:@"WQTextureBindings"];
         }
-        dispatch_async(dispatch_get_main_queue(), ^{ if (error) wq_alert(weakSelf, restore ? @"Restaurar" : @"Aplicar", error); else wq_alert(weakSelf, restore ? @"Restaurado" : @"Aplicado", [NSString stringWithFormat:@"%@ %@.", restore ? @"Textura restaurada" : @"Textura aplicada", title ?: @""]); });
+        dispatch_async(dispatch_get_main_queue(), ^{ if (error) wq_alert(weakSelf, restore ? @"Restaurar" : @"Aplicar", error); else { wq_speak_patch_state(!restore); wq_alert(weakSelf, restore ? @"Restaurado" : @"Aplicado", [NSString stringWithFormat:@"%@ %@.", restore ? @"Textura restaurada" : @"Textura aplicada", title ?: @""]); } });
     });
 }
 

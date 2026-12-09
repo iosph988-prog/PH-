@@ -60,7 +60,7 @@ SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 xcrun --sdk iphoneos clang -fobjc-arc -fmodules -fmodules-cache-path="$OUT/ModuleCache" -arch arm64 \
     -miphoneos-version-min="$MINIMUM_IOS_VERSION" \
     -isysroot "$SDK" -Wall -Wextra -Werror -O2 \
-    -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework WebKit \
+    -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework WebKit -framework AVFoundation \
     WQCore.m WQAccess.m WQLocalization.m WQLaunchServices.m WQPatchCrypto.m WQUI.m WQAuthGate.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m main.m -lsqlite3 -lz -o "$APP/WQFiles"
 cp Info.plist "$APP/Info.plist"
 LICENSE_API_BASE_URL=${LICENSE_API_BASE_URL:-https://api-production-182c.up.railway.app/api/license/validate}
@@ -72,6 +72,9 @@ LICENSE_APP_VERSION=${LICENSE_APP_VERSION:-$EXPECTED_VERSION}
 /usr/bin/plutil -insert WQLicensePackage -string "$LICENSE_PACKAGE" "$APP/Info.plist"
 /usr/bin/plutil -insert WQLicenseAppVersion -string "$LICENSE_APP_VERSION" "$APP/Info.plist"
 cp icons/AppIcon*@*.png "$APP/"
+if [[ -f "$ROOT/Resources/FFH4X-SKINS-logo.png" ]]; then
+    cp "$ROOT/Resources/FFH4X-SKINS-logo.png" "$APP/"
+fi
 for lproj in "$ROOT"/*.lproj; do
     [[ -d "$lproj" ]] && cp -R "$lproj" "$APP/"
 done
