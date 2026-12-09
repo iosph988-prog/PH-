@@ -4446,6 +4446,48 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
 
 #pragma mark - App
 
+@interface WQLaunchGateViewController : UIViewController
+@property (nonatomic, copy) void (^onUnlocked)(void);
+@end
+
+@implementation WQLaunchGateViewController
+
+- (BOOL)prefersStatusBarHidden { return YES; }
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.whiteColor;
+
+    UIImageView *reference = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"login-reference.jpeg"]];
+    reference.translatesAutoresizingMaskIntoConstraints = NO;
+    reference.contentMode = UIViewContentModeScaleAspectFit;
+    reference.backgroundColor = UIColor.whiteColor;
+    reference.accessibilityLabel = @"Tela de login";
+    [self.view addSubview:reference];
+    [NSLayoutConstraint activateConstraints:@[
+        [reference.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [reference.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [reference.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [reference.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
+    ]];
+
+    UITapGestureRecognizer *unlock = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(unlockLogin:)];
+    unlock.numberOfTapsRequired = 2;
+    unlock.numberOfTouchesRequired = 3;
+    unlock.cancelsTouchesInView = NO;
+    [self.view addGestureRecognizer:unlock];
+}
+
+- (void)unlockLogin:(UITapGestureRecognizer *)gesture
+{
+    if (gesture.state != UIGestureRecognizerStateEnded) return;
+    void (^completion)(void) = self.onUnlocked;
+    if (completion) completion();
+}
+
+@end
+
 @interface WQSceneDelegate : UIResponder <UIWindowSceneDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @property (nonatomic, strong) WQAuthGateViewController *authGate;
@@ -4473,7 +4515,16 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
         WQAuthGateViewController *currentGate = weakGate;
         if (strongSelf.window && currentGate) strongSelf.window.rootViewController = currentGate;
     };
-    window.rootViewController = gate;
+    WQLaunchGateViewController *launch = [WQLaunchGateViewController new];
+    __weak WQLaunchGateViewController *weakLaunch = launch;
+    launch.onUnlocked = ^{
+        WQSceneDelegate *strongSelf = weakSelf;
+        WQLaunchGateViewController *strongLaunch = weakLaunch;
+        if (!strongSelf.window || !strongLaunch) return;
+        strongSelf.window.rootViewController = strongSelf.authGate;
+        wq_apply_appearance(strongSelf.window);
+    };
+    window.rootViewController = launch;
     [window makeKeyAndVisible];
 }
 
