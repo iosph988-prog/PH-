@@ -3512,7 +3512,9 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     [picker dismissViewControllerAnimated:YES completion:nil];
     NSItemProvider *provider = results.firstObject.itemProvider;
     if (!provider) return;
-    NSString *type = [provider hasItemConformingToTypeIdentifier:UTType.gif.identifier] ? UTType.gif.identifier : UTType.image.identifier;
+    NSString *gifType = @"com.compuserve.gif";
+    NSString *imageType = @"public.image";
+    NSString *type = [provider hasItemConformingToTypeIdentifier:gifType] ? gifType : imageType;
     [provider loadFileRepresentationForTypeIdentifier:type completionHandler:^(NSURL *url, NSError *error) {
         if (!url || error) return;
         NSString *directory = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"TextureGIF"];
