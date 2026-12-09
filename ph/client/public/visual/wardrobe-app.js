@@ -7,7 +7,7 @@
   const alokAssets={...assets};delete alokAssets.characters;
   const characterAssets={alok:alokAssets};
   delete assets.characters;
-  const getVersion = () => window.currentAlokVersion || 'android-normal';
+  const getVersion = () => window.currentAlokVersion || 'ios-normal';
   const getVoice=()=> 'fish';
   const selection = () => Object.fromEntries(fields.map(k => [k, Number($(k).value)]));
   const picked = (field, s=selection()) => assets.itemCatalog[field][s[field]];
@@ -89,7 +89,7 @@
     try { localStorage.setItem(storageKey(),JSON.stringify(Object.fromEntries(fields.map(k=>[k,picked(k,s).id])))); } catch {}
     $('download').disabled = downloading || !file;
     $('download-all').disabled = downloading || !file;
-    $('download-all-label').textContent = downloading ? 'Preparando arquivo…' : 'Criar 4 versões';
+    $('download-all-label').textContent = downloading ? 'Preparando arquivo…' : 'Criar 2 versões iOS';
     $('download-label').textContent = downloading ? 'Preparando arquivo…' : file
       ? (file.dynamic ? 'Criar arquivo mod · '+(assets.mixEngine.bases[getVersion()].physicalSize/1048576).toFixed(2)+' MB' : (assets.characterId==='ignis'?'Baixar arquivo · ':'Baixar '+assets.characterName+' original · ')+(file.bytes/1048576).toFixed(2)+' MB')
       : 'Esta combinação não tem dados suficientes para exportação';
@@ -134,7 +134,7 @@
     }
     applyFullSetHair();applyTitanRules('top');applyBottomShoes();applyTitanRules('mask');applyMordecai();update();
   });
-  const versionLabels={'android-normal':'Android · Free Fire comum','android-max':'Android · FF MAX','ios-normal':'iOS · Free Fire comum','ios-max':'iOS · FF MAX'};
+  const versionLabels={'ios-normal':'iOS · Free Fire comum','ios-max':'iOS · FF MAX'};
   function updateVersionLabels(){
     $('platform-label').textContent=versionLabels[getVersion()];
     const count=$('wardrobe-intro').querySelector('.count');if(count)count.textContent=versionLabels[getVersion()];
@@ -189,16 +189,16 @@
     downloading=true;update();startMod();
     const controls=[...document.querySelectorAll('select, #randomize, #reset')];controls.forEach(el=>el.disabled=true);
     try{
-      const ticket=await window.fishCheckExport(4);
+      const ticket=await window.fishCheckExport(2);
       checkCancelled();await window.alokEnsureExport(p=>reportMod(2+p*.18,'Carregando dados para exportação…'),exportAbort.signal);checkCancelled();await new Promise(resolve=>requestAnimationFrame(resolve));
       const files=await window.alokExportAll(chosen,(p,label)=>{
-        reportMod(20+p*.7,'Criando '+label+'…');$('download-all-label').textContent='Criando 4 versões… '+p+'%';
+        reportMod(20+p*.7,'Criando '+label+'…');$('download-all-label').textContent='Criando 2 versões iOS… '+p+'%';
         $('status').textContent='Criando '+label+' com a mesma combinação escolhida.';
       });
       fourDownloadUrls.forEach(url=>URL.revokeObjectURL(url));fourDownloadUrls=[];
-      const fileVersions={'Android_FF_THUONG.zip':'android-normal','Android_FF_MAX.zip':'android-max','iOS_FF_THUONG.zip':'ios-normal','iOS_FF_MAX.zip':'ios-max'};
+      const fileVersions={'iOS_FF_THUONG.zip':'ios-normal','iOS_FF_MAX.zip':'ios-max'};
       const readyFiles=Object.entries(files).map(([name,bytes])=>window.alokPackageDownload(bytes,fileVersions[name]));
-      if(readyFiles.length!==4)throw Error('As quatro versões ainda não foram criadas.');
+      if(readyFiles.length!==2)throw Error('As duas versões iOS ainda não foram criadas.');
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
       for(const packaged of readyFiles){
         const url=URL.createObjectURL(new Blob([packaged.bytes],{type:'application/zip'}));fourDownloadUrls.push(url);
@@ -207,9 +207,9 @@
         await new Promise(resolve=>setTimeout(resolve,250));
       }
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();
-      $('status').textContent='As quatro versões foram criadas e o download começou.';
+      $('status').textContent='As duas versões iOS foram criadas e o download começou.';
     }catch(err){
-      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar 4 versões: '+err.message;
+      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar as 2 versões iOS: '+err.message;
     }
   });
   update();

@@ -407,7 +407,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
 
     <div class="intro" id="wardrobe-intro" hidden>
       <div><p class="eyebrow">PERSONALIZAÇÃO DO PERSONAGEM</p><h1 id="fish-mod-turns" aria-live="polite">Carregando quantidade de mods…</h1></div>
-      <span class="count">Android · Free Fire comum</span>
+      <span class="count">iOS · Free Fire comum</span>
     </div>
     <main class="workspace" id="wardrobe-workspace">
 
@@ -431,8 +431,6 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
         <form id="wardrobe-form">
           <div hidden><select id="character" name="character"><option value="alok" selected>Alok</option></select></div>
           <div class="form-row version-row"><label for="version">Versão</label><div class="select-wrap"><div class="seg-group"><p class="seg-cap">Escolha o sistema</p><div class="seg" id="os-seg" role="group" aria-label="Escolha o sistema"></div></div><div class="seg-group"><p class="seg-cap">Escolha o Free Fire</p><div class="seg" id="ff-seg" role="group" aria-label="Escolha o Free Fire"></div></div><select id="version" name="version">
-            <option value="android-normal">Android · Free Fire comum</option>
-            <option value="android-max">Android · FF MAX</option>
             <option value="ios-normal">iOS · Free Fire comum</option>
             <option value="ios-max">iOS · FF MAX</option>
           </select></div></div>
@@ -453,7 +451,7 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
         <div class="download-area">
           <div hidden><p class="selection-caption">Combinação escolhida</p><p class="selection-summary" id="selection-summary" aria-live="polite"></p></div>
           <button class="download" id="download" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="download-label">Carregando dados…</span></button>
-          <button class="download secondary" id="download-all" type="button" disabled><span id="download-all-label">Criar 4 versões</span></button>
+          <button class="download secondary" id="download-all" type="button" disabled><span id="download-all-label">Criar 2 versões iOS</span></button>
           <p id="status" class="status" role="status" aria-live="polite"></p>
         </div>
     </section>
@@ -462,9 +460,9 @@ body .topbar .brand{text-transform:none;font-size:28px;font-weight:400;letter-sp
 
 <script>
 (() => {
- const versions=['android-normal','android-max','ios-normal','ios-max'];
+ const versions=['ios-normal','ios-max'];
  let saved;try{saved=localStorage.getItem('alok-current-version');}catch{}
- window.currentAlokVersion=versions.includes(saved)?saved:'android-normal';
+ window.currentAlokVersion=versions.includes(saved)?saved:'ios-normal';
  document.getElementById('version').value=window.currentAlokVersion;
 })();
 </script>
@@ -643,8 +641,7 @@ self.onmessage=async event=>{
   postMessage({id,progress:10});const patch={};
   for(const refs of patches)for(const [pid,key]of Object.entries(refs))patch[pid]=objects[key];
   const bundle=await pack(base,patch,compressed,p=>postMessage({id,progress:p}));postMessage({id,progress:80});
-  const [os,game]=version.split('-');
-  const folder=os==='android'?(game==='max'?'com.dts.freefiremax':'com.dts.freefireth')+'/files/contentcache/Optional/android/optionalavatarres/gameassetbundles/':'Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/';
+  const folder='Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/';
   const zip=fflate.zipSync({[folder+base.bundleName]:bundle,['Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt']:decode('QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA=')},{level:0});
   postMessage({id,result:zip.buffer},[zip.buffer]);
  }catch(error){postMessage({id,error:error.message||String(error)});}
@@ -714,7 +711,7 @@ self.onmessage=async event=>{
 })();
 </script>
 <script id="alok-download-package">(() => {
- const prefixes={'android-normal':'PH CHEATS ALOK DESPERTAR Android Comum','android-max':'PH CHEATS ALOK DESPERTAR Android Máximo','ios-normal':'PH CHEATS ALOK DESPERTAR iOS Comum','ios-max':'PH CHEATS ALOK DESPERTAR iOS Máximo'};
+ const prefixes={'ios-normal':'PH CHEATS ALOK DESPERTAR iOS Comum','ios-max':'PH CHEATS ALOK DESPERTAR iOS Máximo'};
  const copyrightName="Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt";
  const copyrightBytes=Uint8Array.from(atob("QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA="),c=>c.charCodeAt(0));
  const usedCodes=new Set();
@@ -738,8 +735,6 @@ self.onmessage=async event=>{
 
 <script id="alok-export-all">(() => {
  const versions=[
-  ['android-normal','Android_FF_THUONG.zip','Android · Free Fire comum'],
-  ['android-max','Android_FF_MAX.zip','Android · FF MAX'],
   ['ios-normal','iOS_FF_THUONG.zip','iOS · Free Fire comum'],
   ['ios-max','iOS_FF_MAX.zip','iOS · FF MAX']
  ];
@@ -748,17 +743,17 @@ self.onmessage=async event=>{
   const chosen={...selection};
   for(const [version] of versions)for(const field of ['hair','top','bottom','shoes','mask','face','action']){
    const item=assets.itemCatalog[field]?.[chosen[field]];
-   if(!item||!assets.versionInventory[version]?.[field]?.includes(item.id))throw Error('O item escolhido ainda não tem dados para as quatro versões.');
+   if(!item||!assets.versionInventory[version]?.[field]?.includes(item.id))throw Error('O item escolhido ainda não tem dados para as duas versões iOS.');
    if(!item.default&&!assets.mixEngine.patches[item.patchByVersion?.[version]])throw Error('Faltam dados de '+item.name+' para '+version+'.');
   }
-  const completed=new Array(4).fill(0),results=new Array(4);
+  const completed=new Array(2).fill(0),results=new Array(2);
   const cores=Number(navigator.hardwareConcurrency)||2;
   const memory=Number(navigator.deviceMemory)||4;
   const lanes=cores>=4&&memory>=4?2:1;
   let failed=false;
   const report=(index,p)=>{
    completed[index]=Math.max(completed[index],Math.min(100,Math.max(0,Number(p)||0)));
-   progress?.(Math.floor(completed.reduce((a,b)=>a+b,0)/4),versions[index][2]);
+   progress?.(Math.floor(completed.reduce((a,b)=>a+b,0)/2),versions[index][2]);
   };
   const tasks=Array.from({length:lanes},async(_,lane)=>{
    for(let index=lane;index<versions.length;index+=lanes){
@@ -777,8 +772,8 @@ self.onmessage=async event=>{
 
 
 <style>#mod-progress{position:fixed;inset:0;z-index:10000;background:#08080baa;display:grid;place-items:center;padding:20px}#mod-progress[hidden]{display:none}.mod-progress-card{width:min(480px,100%);background:#242431;border:1px solid #b29aff;border-radius:20px;padding:26px;color:#fff}.mod-progress-heading{display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:20px}.mod-progress-card progress{width:100%;accent-color:#c5ec78;margin:20px 0 10px}.mod-progress-card p{color:#b8b8c5}.mod-progress-card button{padding:10px 20px;border:1px solid #777;border-radius:10px;background:#333341;color:#fff;cursor:pointer}</style><div id="mod-progress" hidden role="dialog" aria-modal="true" aria-labelledby="mod-progress-title"><div class="mod-progress-card"><div class="mod-progress-heading"><span id="mod-progress-title">Criando arquivo mod</span><span id="mod-progress-percent">0%</span></div><progress id="mod-progress-bar" max="100" value="0"></progress><p id="mod-progress-step" aria-live="polite">Preparando roupas…</p><button type="button" id="mod-cancel">Cancelar criação do arquivo</button></div></div><script>(()=>{const sel=document.getElementById('version'),osSeg=document.getElementById('os-seg'),ffSeg=document.getElementById('ff-seg');if(!sel||!osSeg||!ffSeg)return;
-const OS=[['android','Android'],['ios','iOS']],FF=[['normal','FF comum'],['max','FF MAX']];
-const cur=()=>{const [o,f]=(sel.value||'android-normal').split('-');return {o,f};};
+const OS=[['ios','iOS']],FF=[['normal','FF comum'],['max','FF MAX']];
+const cur=()=>{const [o,f]=(sel.value||'ios-normal').split('-');return {o,f};};
 function set(o,f){const v=o+'-'+f;if(sel.value===v)return;sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();}
 function build(seg,list,kind){return list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;
  b.addEventListener('click',()=>{const c=cur();kind==='o'?set(v,c.f):set(c.o,v);});seg.append(b);return b;});}
