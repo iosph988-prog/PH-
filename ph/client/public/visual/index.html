@@ -641,10 +641,7 @@ self.onmessage=async event=>{
   postMessage({id,progress:10});const patch={};
   for(const refs of patches)for(const [pid,key]of Object.entries(refs))patch[pid]=objects[key];
   const bundle=await pack(base,patch,compressed,p=>postMessage({id,progress:p}));postMessage({id,progress:80});
-  const folder='Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/';
-  const bundleName='optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D';
-  const zip=fflate.zipSync({[folder+bundleName]:bundle,['Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt']:decode('QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA=')},{level:0});
-  postMessage({id,result:zip.buffer},[zip.buffer]);
+  postMessage({id,result:bundle.buffer},[bundle.buffer]);
  }catch(error){postMessage({id,error:error.message||String(error)});}
 };
 </script>
@@ -715,22 +712,43 @@ self.onmessage=async event=>{
  const prefixes={'ios-normal':'PH CHEATS ALOK DESPERTAR iOS Comum','ios-max':'PH CHEATS ALOK DESPERTAR iOS Máximo'};
  const copyrightName="Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt";
  const copyrightBytes=Uint8Array.from(atob("QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA="),c=>c.charCodeAt(0));
- const usedCodes=new Set();
- let lastCode;try{lastCode=localStorage.getItem("alok-last-export-code");}catch{}
- window.alokPackageDownload=(bytes,version,isMod=false)=>{
+ const bundleID='com.dts.freefireth';
+ const bundleName='optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D';
+ const relativePath='Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/'+bundleName;
+ const usedCodes=new Set();let lastCode;try{lastCode=localStorage.getItem('alok-last-export-code');}catch{}
+ const textEncoder=new TextEncoder();
+ const xmlEscape=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+ const base64=bytes=>{let out='';for(let i=0;i<bytes.length;i+=0x8000)out+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(out);};
+ const dataValue=bytes=>({__plistData:bytes});
+ function plistValue(value){
+  if(value&&value.__plistData)return '<data>'+base64(value.__plistData)+'</data>';
+  if(Array.isArray(value))return '<array>'+value.map(plistValue).join('')+'</array>';
+  if(value instanceof Date)return '<date>'+value.toISOString()+'</date>';
+  if(value&&typeof value==='object')return '<dict>'+Object.entries(value).filter(([,v])=>v!==null&&v!==undefined).map(([k,v])=>'<key>'+xmlEscape(k)+'</key>'+plistValue(v)).join('')+'</dict>';
+  if(typeof value==='boolean')return value?'<true/>':'<false/>';
+  if(typeof value==='number')return Number.isInteger(value)?'<integer>'+value+'</integer>':'<real>'+value+'</real>';
+  return '<string>'+xmlEscape(value??'')+'</string>';
+ }
+ const plist=value=>textEncoder.encode('<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0">'+plistValue(value)+'</plist>');
+ const concat=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+ const randomUUID=()=>{if(crypto.randomUUID)return crypto.randomUUID().toUpperCase();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return (h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)).toUpperCase();};
+ const sha256=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ const seal=async(plain,key,aad)=>{const iv=new Uint8Array(12);crypto.getRandomValues(iv);const cryptoKey=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['encrypt']);const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},cryptoKey,plain));return concat(iv,encrypted);};
+ async function encode3105(bytes){
+  const packageID=randomUUID(),ruleID=randomUUID(),now=new Date(),contentKey=new Uint8Array(32);crypto.getRandomValues(contentKey);
+  const project={id:packageID,name:'PH CHEATS Visual',author:'PH CHEATS',isPrivate:false,createdAt:now,updatedAt:now,bundleIdentifiers:[bundleID],directories:[],rules:[{id:ruleID,bundleID,relativePath,replacementFilename:bundleName,replacementData:dataValue(bytes)}]};
+  const digest=await sha256(bytes),payload=plist({project,replacementDigests:{[ruleID]:dataValue(digest)}}),aad=textEncoder.encode('3105PATCH/v3/payload/'+packageID),encryptedPayload=await seal(payload,contentKey,aad),fingerprint=await sha256(contentKey);
+  const envelope=plist({schemaVersion:3,packageID,isPasswordProtected:false,keyFingerprint:dataValue(fingerprint),publicContentKey:dataValue(contentKey),encryptedPayload:dataValue(encryptedPayload)});
+  return concat(textEncoder.encode('3105PATCH\0'),envelope);
+ }
+ window.alokPackageDownload=async(bytes,version,isMod=false)=>{
   if(!prefixes[version])throw Error('Versão inválida.');
-  let packed=bytes;
-  if(!window.alokPackagedExports?.has(bytes)){const entries=fflate.unzipSync(bytes);entries[copyrightName]=copyrightBytes;packed=fflate.zipSync(entries,{level:0});}
-  if(usedCodes.size>=67600)usedCodes.clear();
-  let code;
-  do{
-   const random=new Uint32Array(1);crypto.getRandomValues(random);
-   if(random[0]>=4294966000)continue;
-   const value=random[0]%67600;
-   code=String.fromCharCode(65+Math.floor(value/2600),65+Math.floor(value/100)%26)+String(value%100).padStart(2,'0');
-  }while(!code||usedCodes.has(code)||code===lastCode);
+  if(isMod)return {bytes:await encode3105(bytes),name:bundleName+'.3105'};
+  let packed=bytes;if(!window.alokPackagedExports?.has(bytes)){const entries=fflate.unzipSync(bytes);entries[copyrightName]=copyrightBytes;packed=fflate.zipSync(entries,{level:0});}
+  if(usedCodes.size>=67600)usedCodes.clear();let code;
+  do{const random=new Uint32Array(1);crypto.getRandomValues(random);const value=random[0]%67600;code=String.fromCharCode(65+Math.floor(value/2600),65+Math.floor(value/100)%26)+String(value%100).padStart(2,'0');}while(!code||usedCodes.has(code)||code===lastCode);
   usedCodes.add(code);lastCode=code;try{localStorage.setItem('alok-last-export-code',code);}catch{}
-  return {bytes:packed,name:isMod?'optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D.3105':prefixes[version]+' '+code+'.zip'};
+  return {bytes:packed,name:prefixes[version]+' '+code+'.zip'};
  };
 })();</script>
 

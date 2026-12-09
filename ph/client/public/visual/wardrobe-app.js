@@ -173,7 +173,7 @@
         for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
         if(bytes.length!==file.bytes)throw Error('Arquivo incompleto');
       }
-      const packaged=window.alokPackageDownload(bytes,version,Boolean(file.dynamic));
+      const packaged=await window.alokPackageDownload(bytes,version,Boolean(file.dynamic));
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
       const url=URL.createObjectURL(new Blob([packaged.bytes],{type:'application/zip'}));
       const link=document.createElement('a');link.href=url;link.download=packaged.name;
@@ -197,7 +197,7 @@
       });
       fourDownloadUrls.forEach(url=>URL.revokeObjectURL(url));fourDownloadUrls=[];
       const fileVersions={'iOS_FF_THUONG.zip':'ios-normal','iOS_FF_MAX.zip':'ios-max'};
-      const readyFiles=Object.entries(files).map(([name,bytes])=>window.alokPackageDownload(bytes,fileVersions[name],true));
+      const readyFiles=await Promise.all(Object.entries(files).map(([name,bytes])=>window.alokPackageDownload(bytes,fileVersions[name],true)));
       if(readyFiles.length!==2)throw Error('As duas versões iOS ainda não foram criadas.');
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
       for(const packaged of readyFiles){
