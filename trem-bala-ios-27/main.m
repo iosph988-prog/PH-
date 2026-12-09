@@ -4468,11 +4468,10 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     _referenceCanvas.backgroundColor = UIColor.whiteColor;
     [self.view addSubview:_referenceCanvas];
     [NSLayoutConstraint activateConstraints:@[
-        [_referenceCanvas.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
-        [_referenceCanvas.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
-        [_referenceCanvas.widthAnchor constraintLessThanOrEqualToAnchor:self.view.widthAnchor],
-        [_referenceCanvas.heightAnchor constraintLessThanOrEqualToAnchor:self.view.heightAnchor],
-        [_referenceCanvas.widthAnchor constraintEqualToAnchor:_referenceCanvas.heightAnchor multiplier:828.0 / 1720.0]
+        [_referenceCanvas.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [_referenceCanvas.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [_referenceCanvas.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [_referenceCanvas.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
     ]];
 
     UIImageView *reference = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"login-reference.jpeg"]];
