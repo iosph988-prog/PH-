@@ -126,6 +126,7 @@ function AdminPanel() {
   const [licensePage, setLicensePage] = useState(0);
   const utils = trpc.useUtils();
   const licenses = trpc.licenses.list.useQuery({ search: search || undefined });
+  const announcementCurrent = trpc.announcement.get.useQuery();
   const events = trpc.licenses.events.useQuery();
   const details = trpc.licenses.details.useQuery(
     { id: selectedId ?? 0 },
@@ -312,7 +313,17 @@ function AdminPanel() {
     onError: error => toast.error(error.message),
   });
   const updateAnnouncement = trpc.announcement.update.useMutation({
-    onSuccess: () => toast.success("Link de atualização publicado"),
+    onSuccess: () => {
+      toast.success("Link de atualização publicado e ativado");
+      void announcementCurrent.refetch();
+    },
+    onError: error => toast.error(error.message),
+  });
+  const setAnnouncementEnabled = trpc.announcement.setEnabled.useMutation({
+    onSuccess: result => {
+      toast.success(result?.enabled ? "Link de atualização ativado" : "Link de atualização desativado");
+      void announcementCurrent.refetch();
+    },
     onError: error => toast.error(error.message),
   });
   const rows = licenses.data ?? [];
@@ -760,6 +771,9 @@ function AdminPanel() {
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <ExternalLink className="h-5 w-5 text-sky-400" />
                   Publicar link de atualização
+                  <Badge variant={announcementCurrent.data?.enabled === false ? "secondary" : "default"} className="ml-auto">
+                    {announcementCurrent.data?.enabled === false ? "Desativado" : "Ativo"}
+                  </Badge>
                 </CardTitle>
                 <p className="text-sm text-slate-400">
                   Escolha o administrador ou subrevendedor. Apenas as IPAs que
@@ -810,26 +824,45 @@ function AdminPanel() {
                   placeholder="URL da imagem do card TEXTURA (opcional)"
                   className="border-white/10 bg-white/5 text-white placeholder:text-slate-500"
                 />
-                <Button
-                  disabled={
-                    updateAnnouncement.isPending ||
-                    (!announcementUrl.trim() && !textureBannerUrl.trim())
-                  }
-                  onClick={() =>
-                    updateAnnouncement.mutate({
-                      announcement: announcementText.trim(),
-                      url: announcementUrl.trim(),
-                      textureBannerUrl: textureBannerUrl.trim() || null,
-                      targetResellerId: announcementTarget
-                        ? Number(announcementTarget)
-                        : null,
-                    })
-                  }
-                  className="bg-sky-600 text-white hover:bg-sky-500"
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  Publicar link
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    disabled={
+                      updateAnnouncement.isPending ||
+                      (!announcementUrl.trim() && !textureBannerUrl.trim())
+                    }
+                    onClick={() =>
+                      updateAnnouncement.mutate({
+                        announcement: announcementText.trim(),
+                        url: announcementUrl.trim(),
+                        textureBannerUrl: textureBannerUrl.trim() || null,
+                        targetResellerId: announcementTarget
+                          ? Number(announcementTarget)
+                          : null,
+                        enabled: true,
+                      })
+                    }
+                    className="bg-sky-600 text-white hover:bg-sky-500"
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    Publicar e ativar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={setAnnouncementEnabled.isPending || !announcementCurrent.data || announcementCurrent.data.enabled === false}
+                    onClick={() => setAnnouncementEnabled.mutate({ enabled: false })}
+                  >
+                    <PowerOff className="mr-2 h-4 w-4" />
+                    Desativar link
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={setAnnouncementEnabled.isPending || !announcementCurrent.data || announcementCurrent.data.enabled !== false}
+                    onClick={() => setAnnouncementEnabled.mutate({ enabled: true })}
+                  >
+                    <Power className="mr-2 h-4 w-4" />
+                    Ativar link
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           )}

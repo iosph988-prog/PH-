@@ -1,0 +1,1 @@
+ALTER TABLE `announcement` ADD COLUMN `enabled` TINYINT(1) NOT NULL DEFAULT 1;

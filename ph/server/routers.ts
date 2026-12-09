@@ -43,7 +43,7 @@ import {
   setRemotePatchStatus,
   updateRemotePatch,
 } from "./remotePatches";
-import { getAnnouncement, updateAnnouncement } from "./announcements";
+import { getAnnouncement, setAnnouncementEnabled, updateAnnouncement } from "./announcements";
 import { createLocalReseller, logoutLocal } from "./_core/localAuth";
 
 const licenseInput = z.object({
@@ -56,7 +56,7 @@ const licenseInput = z.object({
 export const appRouter = router({
   system: systemRouter,
   announcement: router({
-    get: publicProcedure.query(() => getAnnouncement()),
+    get: publicProcedure.query(() => getAnnouncement(null, true)),
     update: adminProcedure
       .input(
         z.object({
@@ -66,9 +66,13 @@ export const appRouter = router({
           freeFireMaxLogoUrl: z.string().trim().max(1024).nullable().optional(),
           textureBannerUrl: z.string().url().max(2048).nullable().optional(),
           targetResellerId: z.number().int().positive().nullable().optional(),
+          enabled: z.boolean().optional(),
         })
       )
       .mutation(({ input }) => updateAnnouncement(input)),
+    setEnabled: adminProcedure
+      .input(z.object({ enabled: z.boolean() }))
+      .mutation(({ input }) => setAnnouncementEnabled(input.enabled)),
   }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
