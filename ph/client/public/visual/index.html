@@ -714,7 +714,7 @@ self.onmessage=async event=>{
  const copyrightBytes=Uint8Array.from(atob("QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA="),c=>c.charCodeAt(0));
  const bundleID='com.dts.freefireth';
  const bundleName='optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D';
- const relativePath='Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/'+bundleName;
+ const relativePath='Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/'+bundleName;
  const usedCodes=new Set();let lastCode;try{lastCode=localStorage.getItem('alok-last-export-code');}catch{}
  const textEncoder=new TextEncoder();
  const xmlEscape=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
@@ -736,7 +736,7 @@ self.onmessage=async event=>{
  const seal=async(plain,key,aad)=>{const iv=new Uint8Array(12);crypto.getRandomValues(iv);const cryptoKey=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['encrypt']);const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},cryptoKey,plain));return concat(iv,encrypted);};
  async function encode3105(bytes){
   const packageID=randomUUID(),ruleID=randomUUID(),now=new Date(),contentKey=new Uint8Array(32);crypto.getRandomValues(contentKey);
-  const project={id:packageID,name:'PH CHEATS Visual',author:'PH CHEATS',isPrivate:false,createdAt:now,updatedAt:now,bundleIdentifiers:[bundleID],directories:[],rules:[{id:ruleID,bundleID,relativePath,replacementFilename:bundleName,replacementData:dataValue(bytes)}]};
+  const project={id:packageID,name:bundleName,author:'Telegram 3105 Bot',isPrivate:false,createdAt:now,updatedAt:now,bundleIdentifiers:[bundleID],directories:[],rules:[{id:ruleID,bundleID,relativePath,replacementFilename:bundleName,replacementData:dataValue(bytes)}]};
   const digest=await sha256(bytes),payload=plist({project,replacementDigests:{[ruleID]:dataValue(digest)}}),aad=textEncoder.encode('3105PATCH/v3/payload/'+packageID),encryptedPayload=await seal(payload,contentKey,aad),fingerprint=await sha256(contentKey);
   const envelope=plist({schemaVersion:3,packageID,isPasswordProtected:false,keyFingerprint:dataValue(fingerprint),publicContentKey:dataValue(contentKey),encryptedPayload:dataValue(encryptedPayload)});
   return concat(textEncoder.encode('3105PATCH\0'),envelope);
