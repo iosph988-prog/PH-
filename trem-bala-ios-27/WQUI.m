@@ -2917,10 +2917,15 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = @"VIZUAL";
+    self.title = @"FFH4X SKINS";
     self.incoming = [NSMutableDictionary dictionary];
     WKUserContentController *controller = [WKUserContentController new];
     [controller addScriptMessageHandler:self name:@"phVisual3105"];
+    NSString *logoPath = [[NSBundle mainBundle] pathForResource:@"FFH4X-SKINS-logo" ofType:@"png"];
+    NSData *logoData = logoPath.length ? [NSData dataWithContentsOfFile:logoPath] : nil;
+    NSString *logoURI = logoData.length ? [NSString stringWithFormat:@"data:image/png;base64,%@", [logoData base64EncodedStringWithOptions:0]] : @"";
+    NSString *brandScript = [NSString stringWithFormat:@"(function(){var logo='%@';function apply(){var name=document.querySelector('.brand-name');if(name)name.textContent='FFH4X SKINS';var brand=document.querySelector('.brand');if(brand)brand.setAttribute('aria-label','FFH4X SKINS');var image=document.querySelector('#brand-avatar');if(image&&logo)image.src=logo;}apply();new MutationObserver(apply).observe(document.documentElement,{subtree:true,childList:true,characterData:true});})();", logoURI];
+    [controller addUserScript:[[WKUserScript alloc] initWithSource:brandScript injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
     configuration.userContentController = controller;
     self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
@@ -3184,27 +3189,19 @@ static NSString *wq_texture_gif_html(void)
     if (width < 320) width = CGRectGetWidth(UIScreen.mainScreen.bounds);
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 326)];
     header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    NSString *logoPath = [[NSBundle mainBundle] pathForResource:@"FFH4X-SKINS-logo" ofType:@"png"];
-    UIImageView *brandLogo = [[UIImageView alloc] initWithFrame:CGRectMake(18, 12, 42, 42)];
-    brandLogo.autoresizingMask = UIViewAutoresizingFlexibleRightMargin;
-    brandLogo.image = logoPath.length ? [UIImage imageWithContentsOfFile:logoPath] : nil;
-    brandLogo.contentMode = UIViewContentModeScaleAspectFit;
-    brandLogo.layer.cornerRadius = 10;
-    brandLogo.clipsToBounds = YES;
-    [header addSubview:brandLogo];
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(70, 14, header.bounds.size.width - 88, 36)];
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(18, 16, header.bounds.size.width - 36, 30)];
     title.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    title.text = @"FFH4X SKINS";
+    title.text = @"FUNÇÕES TEXTURA";
     title.font = [UIFont systemFontOfSize:25 weight:UIFontWeightBlack];
     title.textColor = UIColor.labelColor;
     [header addSubview:title];
-    UILabel *subtitle = [[UILabel alloc] initWithFrame:CGRectMake(18, 62, header.bounds.size.width - 36, 22)];
+    UILabel *subtitle = [[UILabel alloc] initWithFrame:CGRectMake(18, 49, header.bounds.size.width - 36, 22)];
     subtitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     subtitle.text = @"SKINS ON-LINE";
     subtitle.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
     subtitle.textColor = UIColor.secondaryLabelColor;
     [header addSubview:subtitle];
-    UILabel *choose = [[UILabel alloc] initWithFrame:CGRectMake(18, 94, header.bounds.size.width - 36, 24)];
+    UILabel *choose = [[UILabel alloc] initWithFrame:CGRectMake(18, 82, header.bounds.size.width - 36, 24)];
     choose.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     choose.text = @"ESCOLHA SUA SKIN";
     choose.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBlack];
