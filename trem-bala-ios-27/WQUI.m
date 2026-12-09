@@ -3143,7 +3143,16 @@ static NSDictionary *wq_texture_gif_selected_option(void)
 static NSString *wq_texture_gif_html(void)
 {
     NSDictionary *option = wq_texture_gif_selected_option();
-    NSString *rawURL = option[@"local"] ? [NSURL fileURLWithPath:option[@"url"]].absoluteString : option[@"url"];
+    NSString *rawURL = option[@"url"];
+    if ([option[@"local"] boolValue]) {
+        NSData *data = [NSData dataWithContentsOfFile:option[@"url"]];
+        if (data.length) {
+            const unsigned char *bytes = data.bytes;
+            NSString *mime = (data.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) ? @"image/jpeg" :
+                             (data.length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) ? @"image/png" : @"image/gif";
+            rawURL = [NSString stringWithFormat:@"data:%@;base64,%@", mime, [data base64EncodedStringWithOptions:0]];
+        }
+    }
     NSString *url = [rawURL stringByReplacingOccurrencesOfString:@"&" withString:@"&amp;"];
     NSString *media = [option[@"video"] boolValue]
         ? [NSString stringWithFormat:@"<video src=\"%@\" autoplay loop muted playsinline webkit-playsinline></video>", url]
@@ -3195,14 +3204,7 @@ static NSString *wq_texture_gif_html(void)
         gif.opaque = NO;
         gif.backgroundColor = UIColor.clearColor;
         gif.userInteractionEnabled = NO;
-        if ([wq_texture_gif_selected_option()[@"local"] boolValue]) {
-            NSString *path = wq_texture_gif_selected_option()[@"url"];
-            NSString *preview = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"texture-gif-preview.html"];
-            [wq_texture_gif_html() writeToFile:preview atomically:YES encoding:NSUTF8StringEncoding error:nil];
-            [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL fileURLWithPath:path.stringByDeletingLastPathComponent isDirectory:YES]];
-        } else {
-            [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL URLWithString:@"https://i.pinimg.com"]];
-        }
+        [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL URLWithString:@"https://i.pinimg.com"]];
         [button addSubview:gif];
         [button addTarget:self action:@selector(selectCharacter:) forControlEvents:UIControlEventTouchUpInside];
         [scroll addSubview:button];
