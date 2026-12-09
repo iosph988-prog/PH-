@@ -3449,6 +3449,39 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 
 @end
 
+@interface WQTextureGIFSettingsViewController : UITableViewController
+@end
+
+@implementation WQTextureGIFSettingsViewController
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.title = @"GIF da TEXTURA";
+    wq_style_table(self.tableView);
+}
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return (NSInteger)wq_texture_gif_options().count; }
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    NSDictionary *option = wq_texture_gif_options()[(NSUInteger)indexPath.row];
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+    cell.textLabel.text = option[@"title"];
+    cell.detailTextLabel.text = [option[@"video"] boolValue] ? @"Vídeo em loop" : ([option[@"id"] isEqualToString:@"10"] ? @"Imagem estática" : @"Animação GIF");
+    cell.imageView.image = wq_badge_image(@"photo.on.rectangle.angled", UIColor.systemBlueColor);
+    NSString *selected = [NSUserDefaults.standardUserDefaults stringForKey:@"WQTextureGIFSelection"] ?: @"1";
+    cell.accessoryType = [selected isEqualToString:option[@"id"]] ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+    wq_style_cell(cell);
+    return cell;
+}
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    NSDictionary *option = wq_texture_gif_options()[(NSUInteger)indexPath.row];
+    [NSUserDefaults.standardUserDefaults setObject:option[@"id"] forKey:@"WQTextureGIFSelection"];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"WQTextureGIFChanged" object:nil];
+    [tableView reloadData];
+}
+@end
+
 // The settings that used to sit at the bottom of the start screen.
 @interface WQSettingsViewController : UITableViewController
 @end
@@ -3467,7 +3500,10 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     _sections = @[
         @[wq_home_item(@"license_info", @"Licença", @"gift.fill", UIColor.systemBlueColor)],
-        @[wq_home_item(@"appearance", @"Appearance", @"paintpalette.fill", UIColor.systemPinkColor)],
+        @[
+            wq_home_item(@"appearance", @"Appearance", @"paintpalette.fill", UIColor.systemPinkColor),
+            wq_home_item(@"texture_gif", @"GIF da TEXTURA", @"photo.on.rectangle.angled", UIColor.systemBlueColor)
+        ],
     ];
 }
 
@@ -3508,6 +3544,16 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
         cell.contentConfiguration = c;
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
         return cell;
+    }
+    if ([rid isEqualToString:@"texture_gif"]) {
+        c = [UIListContentConfiguration subtitleCellConfiguration];
+        c.text = WQLocalized(row[@"title"]);
+        c.secondaryText = wq_texture_gif_selected_title();
+        c.secondaryTextProperties.color = UIColor.secondaryLabelColor;
+        c.image = wq_settings_badge(row[@"symbol"], row[@"color"]);
+        c.imageProperties.reservedLayoutSize = CGSizeMake(30, 30);
+        c.imageToTextPadding = 12;
+        cell.contentConfiguration = c;
     }
     if ([rid hasPrefix:@"s_"]) {
         UISwitch *toggle = [UISwitch new];
@@ -3551,6 +3597,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     else if ([rid isEqualToString:@"homelayout"]) next = [WQHomeLayoutViewController new];
     else if ([rid isEqualToString:@"language"]) next = [WQLanguageViewController new];
     else if ([rid isEqualToString:@"about"]) next = [WQAboutViewController new];
+    else if ([rid isEqualToString:@"texture_gif"]) next = [WQTextureGIFSettingsViewController new];
     if (next) [self.navigationController pushViewController:next animated:YES];
 }
 

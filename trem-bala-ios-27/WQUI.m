@@ -3012,6 +3012,7 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     wq_style_table(self.tableView);
     _message = @"Crie um arquivo na aba VIZUAL para adicioná-lo aqui.";
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(visual3105Ready:) name:PHVisual3105ReadyNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(textureGIFChanged:) name:@"WQTextureGIFChanged" object:nil];
     [self loadLocalVisualItems];
     if (gPendingVisual3105Data.length) {
         [self visual3105Ready:[NSNotification notificationWithName:PHVisual3105ReadyNotification object:nil userInfo:@{ @"data": gPendingVisual3105Data, @"name": gPendingVisual3105Name ?: @"visual.3105" }]];
@@ -3023,6 +3024,7 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
 - (void)dealloc
 {
     [[NSNotificationCenter defaultCenter] removeObserver:self name:PHVisual3105ReadyNotification object:nil];
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:@"WQTextureGIFChanged" object:nil];
 }
 
 - (void)loadLocalVisualItems
@@ -3098,24 +3100,44 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     }
 }
 
-static UIImage *wq_gift_banner_image(CGSize size)
+NSArray<NSDictionary *> *wq_texture_gif_options(void)
 {
-    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size];
-    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-        CGContextRef cg = context.CGContext;
-        NSArray *colors = @[(id)[UIColor colorWithRed:0.34 green:0.12 blue:0.62 alpha:1].CGColor,
-                            (id)[UIColor colorWithRed:0.92 green:0.19 blue:0.46 alpha:1].CGColor];
-        CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
-        CGFloat locations[] = {0.0, 1.0};
-        CGGradientRef gradient = CGGradientCreateWithColors(space, (__bridge CFArrayRef)colors, locations);
-        CGContextDrawLinearGradient(cg, gradient, CGPointZero, CGPointMake(size.width, size.height), 0);
-        CGGradientRelease(gradient);
-        CGColorSpaceRelease(space);
-        UIImageSymbolConfiguration *configuration = [UIImageSymbolConfiguration configurationWithPointSize:62 weight:UIImageSymbolWeightBold];
-        UIImage *gift = [[UIImage systemImageNamed:@"gift.fill" withConfiguration:configuration]
-                         imageWithTintColor:UIColor.whiteColor renderingMode:UIImageRenderingModeAlwaysOriginal];
-        if (gift) [gift drawInRect:CGRectMake((size.width - gift.size.width) / 2.0, (size.height - gift.size.height) / 2.0 - 4, gift.size.width, gift.size.height)];
-    }];
+    return @[
+        @{ @"id": @"1", @"title": @"GIF 1", @"url": @"https://i.pinimg.com/originals/02/ab/89/02ab898f20be3892166f1ae186bc9243.gif", @"video": @NO },
+        @{ @"id": @"2", @"title": @"GIF 2", @"url": @"https://i.pinimg.com/originals/fd/c8/e7/fdc8e7325d1b7721762f43d328bbdddf.gif", @"video": @NO },
+        @{ @"id": @"3", @"title": @"GIF 3", @"url": @"https://i.pinimg.com/originals/5f/8e/07/5f8e07af47ce8f1dd0d0198ea1b21169.gif", @"video": @NO },
+        @{ @"id": @"4", @"title": @"GIF 4", @"url": @"https://i.pinimg.com/originals/96/47/25/964725fd73020fc11138ba746fe6a678.gif", @"video": @NO },
+        @{ @"id": @"5", @"title": @"GIF 5", @"url": @"https://i.pinimg.com/originals/fa/1c/2b/fa1c2b1ffd208b4c0bd289d82ecb13d2.gif", @"video": @NO },
+        @{ @"id": @"6", @"title": @"6 · vídeo em loop", @"url": @"https://v1.pinimg.com/videos/iht/expMp4/e1/66/b7/e166b7f3d687d158211a6090d1140582_720w.mp4", @"video": @YES },
+        @{ @"id": @"7", @"title": @"GIF 7", @"url": @"https://i.pinimg.com/originals/66/c1/3a/66c13a51b1a6a109d2eea204a5e99254.gif", @"video": @NO },
+        @{ @"id": @"8", @"title": @"GIF 8", @"url": @"https://i.pinimg.com/originals/63/e6/44/63e6440de2b6020bfc37170d7451caa5.gif", @"video": @NO },
+        @{ @"id": @"9", @"title": @"GIF 9", @"url": @"https://i.pinimg.com/originals/20/ff/e4/20ffe419796909feca129d6ab0e846ee.gif", @"video": @NO },
+        @{ @"id": @"10", @"title": @"10 · imagem estática", @"url": @"https://i.pinimg.com/736x/c1/61/03/c1610317bb282840a2b4d16b9bd4d31d.jpg", @"video": @NO }
+    ];
+}
+
+NSString *wq_texture_gif_selected_title(void)
+{
+    NSString *selected = [NSUserDefaults.standardUserDefaults stringForKey:@"WQTextureGIFSelection"] ?: @"1";
+    for (NSDictionary *option in wq_texture_gif_options()) if ([option[@"id"] isEqualToString:selected]) return option[@"title"];
+    return @"GIF 1";
+}
+
+static NSDictionary *wq_texture_gif_selected_option(void)
+{
+    NSString *selected = [NSUserDefaults.standardUserDefaults stringForKey:@"WQTextureGIFSelection"] ?: @"1";
+    for (NSDictionary *option in wq_texture_gif_options()) if ([option[@"id"] isEqualToString:selected]) return option;
+    return wq_texture_gif_options().firstObject;
+}
+
+static NSString *wq_texture_gif_html(void)
+{
+    NSDictionary *option = wq_texture_gif_selected_option();
+    NSString *url = [option[@"url"] stringByReplacingOccurrencesOfString:@"&" withString:@"&amp;"];
+    NSString *media = [option[@"video"] boolValue]
+        ? [NSString stringWithFormat:@"<video src=\"%@\" autoplay loop muted playsinline webkit-playsinline></video>", url]
+        : [NSString stringWithFormat:@"<img src=\"%@\" alt=\"GIF\" />", url];
+    return [NSString stringWithFormat:@"<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>html,body{margin:0;width:100%%;height:100%%;overflow:hidden;background:#111}img,video{display:block;width:100%%;height:100%%;object-fit:cover}</style></head><body>%@</body></html>", media];
 }
 
 - (UIView *)textureHeader
@@ -3154,8 +3176,16 @@ static UIImage *wq_gift_banner_image(CGSize size)
         button.layer.cornerRadius = 16;
         button.clipsToBounds = YES;
         button.backgroundColor = UIColor.secondarySystemBackgroundColor;
-        UIImage *image = wq_gift_banner_image(button.bounds.size);
-        if (image) [button setBackgroundImage:image forState:UIControlStateNormal];
+        WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+        configuration.allowsInlineMediaPlayback = YES;
+        configuration.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
+        WKWebView *gif = [[WKWebView alloc] initWithFrame:button.bounds configuration:configuration];
+        gif.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        gif.opaque = NO;
+        gif.backgroundColor = UIColor.clearColor;
+        gif.userInteractionEnabled = NO;
+        [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL URLWithString:@"https://i.pinimg.com"]];
+        [button addSubview:gif];
         [button setTitle:@"Selecionar skins" forState:UIControlStateNormal];
         button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
         button.titleLabel.numberOfLines = 2;
@@ -3168,6 +3198,11 @@ static UIImage *wq_gift_banner_image(CGSize size)
     scroll.contentSize = CGSizeMake(cardWidth, 118);
     [header addSubview:scroll];
     return header;
+}
+
+- (void)textureGIFChanged:(NSNotification *)notification
+{
+    self.tableView.tableHeaderView = [self textureHeader];
 }
 
 - (void)selectCharacter:(UIButton *)sender

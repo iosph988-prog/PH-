@@ -80,6 +80,8 @@ UIImage *wq_whatsapp_icon(CGFloat side);
 @end
 
 FOUNDATION_EXPORT NSNotificationName const PHVisual3105ReadyNotification;
+NSArray<NSDictionary *> *wq_texture_gif_options(void);
+NSString *wq_texture_gif_selected_title(void);
 
 // Implemented by WQDirViewController when launched as a patch route picker.
 // The selected file's relative path (Documents/…) and the container's bundle ID
