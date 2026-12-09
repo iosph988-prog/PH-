@@ -3098,6 +3098,26 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     }
 }
 
+static UIImage *wq_gift_banner_image(CGSize size)
+{
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        CGContextRef cg = context.CGContext;
+        NSArray *colors = @[(id)[UIColor colorWithRed:0.34 green:0.12 blue:0.62 alpha:1].CGColor,
+                            (id)[UIColor colorWithRed:0.92 green:0.19 blue:0.46 alpha:1].CGColor];
+        CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+        CGFloat locations[] = {0.0, 1.0};
+        CGGradientRef gradient = CGGradientCreateWithColors(space, (__bridge CFArrayRef)colors, locations);
+        CGContextDrawLinearGradient(cg, gradient, CGPointZero, CGPointMake(size.width, size.height), 0);
+        CGGradientRelease(gradient);
+        CGColorSpaceRelease(space);
+        UIImageSymbolConfiguration *configuration = [UIImageSymbolConfiguration configurationWithPointSize:62 weight:UIImageSymbolWeightBold];
+        UIImage *gift = [[UIImage systemImageNamed:@"gift.fill" withConfiguration:configuration]
+                         imageWithTintColor:UIColor.whiteColor renderingMode:UIImageRenderingModeAlwaysOriginal];
+        if (gift) [gift drawInRect:CGRectMake((size.width - gift.size.width) / 2.0, (size.height - gift.size.height) / 2.0 - 4, gift.size.width, gift.size.height)];
+    }];
+}
+
 - (UIView *)textureHeader
 {
     CGFloat width = CGRectGetWidth(self.view.bounds);
@@ -3125,16 +3145,16 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     UIScrollView *scroll = [[UIScrollView alloc] initWithFrame:CGRectMake(18, 112, width - 36, 128)];
     scroll.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     scroll.showsHorizontalScrollIndicator = NO;
-    NSArray *files = @[@"alok"];
     CGFloat cardWidth = MAX(140, width - 36);
-    for (NSUInteger i = 0; i < files.count; i++) {
+    for (NSUInteger i = 0; i < 1; i++) {
+        (void)i;
         UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
         button.frame = CGRectMake(0, 0, cardWidth, 118);
         button.tag = 700;
         button.layer.cornerRadius = 16;
         button.clipsToBounds = YES;
         button.backgroundColor = UIColor.secondarySystemBackgroundColor;
-        UIImage *image = [UIImage imageWithContentsOfFile:[[NSBundle mainBundle] pathForResource:files[i] ofType:@"png" inDirectory:@"TextureUI"]];
+        UIImage *image = wq_gift_banner_image(button.bounds.size);
         if (image) [button setBackgroundImage:image forState:UIControlStateNormal];
         [button setTitle:@"Selecionar skins" forState:UIControlStateNormal];
         button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
