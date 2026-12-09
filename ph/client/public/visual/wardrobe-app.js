@@ -173,12 +173,12 @@
         for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
         if(bytes.length!==file.bytes)throw Error('Arquivo incompleto');
       }
-      const packaged=window.alokPackageDownload(bytes,version);
+      const packaged=window.alokPackageDownload(bytes,version,Boolean(file.dynamic));
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
       const url=URL.createObjectURL(new Blob([packaged.bytes],{type:'application/zip'}));
       const link=document.createElement('a');link.href=url;link.download=packaged.name;
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').textContent=(assets.characterId==='ignis'&&picked('top',chosen).id==='top-sasuke'?'A roupa Sasuke foi exportada com os dados IG38.':'O arquivo ZIP da combinação escolhida foi baixado.');
+      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').textContent=file.dynamic?'O arquivo .3105 da combinação escolhida foi baixado.':(assets.characterId==='ignis'&&picked('top',chosen).id==='top-sasuke'?'A roupa Sasuke foi exportada com os dados IG38.':'O arquivo ZIP da combinação escolhida foi baixado.');
     } catch(err) {
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar o arquivo: '+err.message;
     }
@@ -197,7 +197,7 @@
       });
       fourDownloadUrls.forEach(url=>URL.revokeObjectURL(url));fourDownloadUrls=[];
       const fileVersions={'iOS_FF_THUONG.zip':'ios-normal','iOS_FF_MAX.zip':'ios-max'};
-      const readyFiles=Object.entries(files).map(([name,bytes])=>window.alokPackageDownload(bytes,fileVersions[name]));
+      const readyFiles=Object.entries(files).map(([name,bytes])=>window.alokPackageDownload(bytes,fileVersions[name],true));
       if(readyFiles.length!==2)throw Error('As duas versões iOS ainda não foram criadas.');
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
       for(const packaged of readyFiles){
@@ -207,11 +207,10 @@
         await new Promise(resolve=>setTimeout(resolve,250));
       }
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();
-      $('status').textContent='As duas versões iOS foram criadas e o download começou.';
+      $('status').textContent='Os dois arquivos .3105 iOS foram criados e o download começou.';
     }catch(err){
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar as 2 versões iOS: '+err.message;
     }
   });
   update();
 })();
-

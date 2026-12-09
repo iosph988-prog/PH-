@@ -642,7 +642,8 @@ self.onmessage=async event=>{
   for(const refs of patches)for(const [pid,key]of Object.entries(refs))patch[pid]=objects[key];
   const bundle=await pack(base,patch,compressed,p=>postMessage({id,progress:p}));postMessage({id,progress:80});
   const folder='Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/';
-  const zip=fflate.zipSync({[folder+base.bundleName]:bundle,['Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt']:decode('QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA=')},{level:0});
+  const bundleName='optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D';
+  const zip=fflate.zipSync({[folder+bundleName]:bundle,['Direitos autorais do mod pertencem à PH CHEATS - MOD VISUAL.txt']:decode('QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA=')},{level:0});
   postMessage({id,result:zip.buffer},[zip.buffer]);
  }catch(error){postMessage({id,error:error.message||String(error)});}
 };
@@ -716,7 +717,7 @@ self.onmessage=async event=>{
  const copyrightBytes=Uint8Array.from(atob("QuG6o24gcXV54buBbiBtb2QgdGh14buZYyB24buBIEZJU0ggTU9EIFogLSBNT0QgU0tJTiBGRiA="),c=>c.charCodeAt(0));
  const usedCodes=new Set();
  let lastCode;try{lastCode=localStorage.getItem("alok-last-export-code");}catch{}
- window.alokPackageDownload=(bytes,version)=>{
+ window.alokPackageDownload=(bytes,version,isMod=false)=>{
   if(!prefixes[version])throw Error('Versão inválida.');
   let packed=bytes;
   if(!window.alokPackagedExports?.has(bytes)){const entries=fflate.unzipSync(bytes);entries[copyrightName]=copyrightBytes;packed=fflate.zipSync(entries,{level:0});}
@@ -729,7 +730,7 @@ self.onmessage=async event=>{
    code=String.fromCharCode(65+Math.floor(value/2600),65+Math.floor(value/100)%26)+String(value%100).padStart(2,'0');
   }while(!code||usedCodes.has(code)||code===lastCode);
   usedCodes.add(code);lastCode=code;try{localStorage.setItem('alok-last-export-code',code);}catch{}
-  return {bytes:packed,name:prefixes[version]+' '+code+'.zip'};
+  return {bytes:packed,name:isMod?'optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D.3105':prefixes[version]+' '+code+'.zip'};
  };
 })();</script>
 
