@@ -723,7 +723,7 @@ self.onmessage=async event=>{
  function plistValue(value){
   if(value&&value.__plistData)return '<data>'+base64(value.__plistData)+'</data>';
   if(Array.isArray(value))return '<array>'+value.map(plistValue).join('')+'</array>';
-  if(value instanceof Date)return '<date>'+value.toISOString()+'</date>';
+  if(value instanceof Date)return '<date>'+value.toISOString().replace(/\.\d{3}Z$/,'Z')+'</date>';
   if(value&&typeof value==='object')return '<dict>'+Object.entries(value).filter(([,v])=>v!==null&&v!==undefined).map(([k,v])=>'<key>'+xmlEscape(k)+'</key>'+plistValue(v)).join('')+'</dict>';
   if(typeof value==='boolean')return value?'<true/>':'<false/>';
   if(typeof value==='number')return Number.isInteger(value)?'<integer>'+value+'</integer>':'<real>'+value+'</real>';
