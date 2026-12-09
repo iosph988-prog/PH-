@@ -3100,9 +3100,15 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     }
 }
 
+static NSString *wq_texture_gif_gallery_path(void)
+{
+    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    return [[support stringByAppendingPathComponent:@"TextureGIF"] stringByAppendingPathComponent:@"gallery.gif"];
+}
+
 NSArray<NSDictionary *> *wq_texture_gif_options(void)
 {
-    return @[
+    NSMutableArray *options = [@[
         @{ @"id": @"1", @"title": @"GIF 1", @"url": @"https://i.pinimg.com/originals/02/ab/89/02ab898f20be3892166f1ae186bc9243.gif", @"video": @NO },
         @{ @"id": @"2", @"title": @"GIF 2", @"url": @"https://i.pinimg.com/originals/fd/c8/e7/fdc8e7325d1b7721762f43d328bbdddf.gif", @"video": @NO },
         @{ @"id": @"3", @"title": @"GIF 3", @"url": @"https://i.pinimg.com/originals/5f/8e/07/5f8e07af47ce8f1dd0d0198ea1b21169.gif", @"video": @NO },
@@ -3113,7 +3119,11 @@ NSArray<NSDictionary *> *wq_texture_gif_options(void)
         @{ @"id": @"8", @"title": @"GIF 8", @"url": @"https://i.pinimg.com/originals/63/e6/44/63e6440de2b6020bfc37170d7451caa5.gif", @"video": @NO },
         @{ @"id": @"9", @"title": @"GIF 9", @"url": @"https://i.pinimg.com/originals/20/ff/e4/20ffe419796909feca129d6ab0e846ee.gif", @"video": @NO },
         @{ @"id": @"10", @"title": @"10 · imagem estática", @"url": @"https://i.pinimg.com/736x/c1/61/03/c1610317bb282840a2b4d16b9bd4d31d.jpg", @"video": @NO }
-    ];
+    ] mutableCopy];
+    if ([NSFileManager.defaultManager fileExistsAtPath:wq_texture_gif_gallery_path()]) {
+        [options addObject:@{ @"id": @"gallery", @"title": @"Meu GIF · galeria", @"url": wq_texture_gif_gallery_path(), @"local": @YES, @"video": @NO }];
+    }
+    return options;
 }
 
 NSString *wq_texture_gif_selected_title(void)
@@ -3133,7 +3143,8 @@ static NSDictionary *wq_texture_gif_selected_option(void)
 static NSString *wq_texture_gif_html(void)
 {
     NSDictionary *option = wq_texture_gif_selected_option();
-    NSString *url = [option[@"url"] stringByReplacingOccurrencesOfString:@"&" withString:@"&amp;"];
+    NSString *rawURL = option[@"local"] ? [NSURL fileURLWithPath:option[@"url"]].absoluteString : option[@"url"];
+    NSString *url = [rawURL stringByReplacingOccurrencesOfString:@"&" withString:@"&amp;"];
     NSString *media = [option[@"video"] boolValue]
         ? [NSString stringWithFormat:@"<video src=\"%@\" autoplay loop muted playsinline webkit-playsinline></video>", url]
         : [NSString stringWithFormat:@"<img src=\"%@\" alt=\"GIF\" />", url];
@@ -3144,34 +3155,34 @@ static NSString *wq_texture_gif_html(void)
 {
     CGFloat width = CGRectGetWidth(self.view.bounds);
     if (width < 320) width = CGRectGetWidth(UIScreen.mainScreen.bounds);
-    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 258)];
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 326)];
     header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(18, 16, header.bounds.size.width - 36, 30)];
     title.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    title.text = @"TEXTURA";
+    title.text = @"FUNÇÕES TEXTURA";
     title.font = [UIFont systemFontOfSize:25 weight:UIFontWeightBlack];
     title.textColor = UIColor.labelColor;
     [header addSubview:title];
     UILabel *subtitle = [[UILabel alloc] initWithFrame:CGRectMake(18, 49, header.bounds.size.width - 36, 22)];
     subtitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    subtitle.text = @"SKINS E HOLOGRAMAS";
+    subtitle.text = @"SKINS ON-LINE";
     subtitle.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
     subtitle.textColor = UIColor.secondaryLabelColor;
     [header addSubview:subtitle];
     UILabel *choose = [[UILabel alloc] initWithFrame:CGRectMake(18, 82, header.bounds.size.width - 36, 24)];
     choose.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    choose.text = @"ESCOLHA SEU PERSONAGEM";
+    choose.text = @"ESCOLHA SUA SKIN";
     choose.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBlack];
     choose.textColor = UIColor.labelColor;
     [header addSubview:choose];
-    UIScrollView *scroll = [[UIScrollView alloc] initWithFrame:CGRectMake(18, 112, width - 36, 128)];
+    UIScrollView *scroll = [[UIScrollView alloc] initWithFrame:CGRectMake(18, 142, width - 36, 166)];
     scroll.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     scroll.showsHorizontalScrollIndicator = NO;
     CGFloat cardWidth = MAX(140, width - 36);
     for (NSUInteger i = 0; i < 1; i++) {
         (void)i;
         UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-        button.frame = CGRectMake(0, 0, cardWidth, 118);
+        button.frame = CGRectMake(0, 0, cardWidth, 156);
         button.tag = 700;
         button.layer.cornerRadius = 16;
         button.clipsToBounds = YES;
@@ -3184,18 +3195,19 @@ static NSString *wq_texture_gif_html(void)
         gif.opaque = NO;
         gif.backgroundColor = UIColor.clearColor;
         gif.userInteractionEnabled = NO;
-        [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL URLWithString:@"https://i.pinimg.com"]];
+        if ([wq_texture_gif_selected_option()[@"local"] boolValue]) {
+            NSString *path = wq_texture_gif_selected_option()[@"url"];
+            NSString *preview = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"texture-gif-preview.html"];
+            [wq_texture_gif_html() writeToFile:preview atomically:YES encoding:NSUTF8StringEncoding error:nil];
+            [gif loadFileURL:[NSURL fileURLWithPath:preview] allowingReadAccessTo:[NSURL fileURLWithPath:path.stringByDeletingLastPathComponent]];
+        } else {
+            [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL URLWithString:@"https://i.pinimg.com"]];
+        }
         [button addSubview:gif];
-        [button setTitle:@"Selecionar skins" forState:UIControlStateNormal];
-        button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
-        button.titleLabel.numberOfLines = 2;
-        button.titleLabel.textAlignment = NSTextAlignmentLeft;
-        button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
-        [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
         [button addTarget:self action:@selector(selectCharacter:) forControlEvents:UIControlEventTouchUpInside];
         [scroll addSubview:button];
     }
-    scroll.contentSize = CGSizeMake(cardWidth, 118);
+    scroll.contentSize = CGSizeMake(cardWidth, 156);
     [header addSubview:scroll];
     return header;
 }

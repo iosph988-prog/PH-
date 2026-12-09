@@ -9,6 +9,7 @@
 //
 
 #import <UIKit/UIKit.h>
+#import <PhotosUI/PhotosUI.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <objc/runtime.h>
 #import <sys/sysctl.h>
@@ -3449,7 +3450,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 
 @end
 
-@interface WQTextureGIFSettingsViewController : UITableViewController
+@interface WQTextureGIFSettingsViewController : UITableViewController <PHPickerViewControllerDelegate>
 @end
 
 @implementation WQTextureGIFSettingsViewController
@@ -3458,6 +3459,23 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     [super viewDidLoad];
     self.title = @"GIF da TEXTURA";
     wq_style_table(self.tableView);
+    self.tableView.tableHeaderView = [self galleryHeader];
+}
+- (UIView *)galleryHeader
+{
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 74)];
+    header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.frame = CGRectMake(18, 12, header.bounds.size.width - 36, 50);
+    button.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    button.backgroundColor = UIColor.systemBlueColor;
+    button.layer.cornerRadius = 12;
+    [button setTitle:@"Escolher GIF da galeria" forState:UIControlStateNormal];
+    [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
+    [button addTarget:self action:@selector(chooseGalleryGIF) forControlEvents:UIControlEventTouchUpInside];
+    [header addSubview:button];
+    return header;
 }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return (NSInteger)wq_texture_gif_options().count; }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -3480,7 +3498,69 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     [[NSNotificationCenter defaultCenter] postNotificationName:@"WQTextureGIFChanged" object:nil];
     [tableView reloadData];
 }
+- (void)chooseGalleryGIF
+{
+    PHPickerConfiguration *configuration = [[PHPickerConfiguration alloc] initWithPhotoLibrary:PHPhotoLibrary.sharedPhotoLibrary];
+    configuration.filter = [PHPickerFilter imagesFilter];
+    configuration.selectionLimit = 1;
+    PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:configuration];
+    picker.delegate = self;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results
+{
+    [picker dismissViewControllerAnimated:YES completion:nil];
+    NSItemProvider *provider = results.firstObject.itemProvider;
+    if (!provider) return;
+    NSString *type = [provider hasItemConformingToTypeIdentifier:UTType.gif.identifier] ? UTType.gif.identifier : UTType.image.identifier;
+    [provider loadFileRepresentationForTypeIdentifier:type completionHandler:^(NSURL *url, NSError *error) {
+        if (!url || error) return;
+        NSString *directory = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"TextureGIF"];
+        [[NSFileManager defaultManager] createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *destination = [directory stringByAppendingPathComponent:@"gallery.gif"];
+        [[NSFileManager defaultManager] removeItemAtPath:destination error:nil];
+        if (![[NSFileManager defaultManager] copyItemAtURL:url toURL:[NSURL fileURLWithPath:destination] error:nil]) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [NSUserDefaults.standardUserDefaults setObject:@"gallery" forKey:@"WQTextureGIFSelection"];
+            [[NSNotificationCenter defaultCenter] postNotificationName:@"WQTextureGIFChanged" object:nil];
+            [self.tableView reloadData];
+        });
+    }];
+}
 @end
+
+static UIView *wq_settings_info_row(NSString *title, NSString *value, NSString *detail)
+{
+    UIView *row = [[UIView alloc] initWithFrame:CGRectZero];
+    UILabel *name = [UILabel new];
+    name.text = title;
+    name.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+    name.textColor = UIColor.labelColor;
+    name.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *main = [UILabel new];
+    main.text = value;
+    main.font = [UIFont systemFontOfSize:14 weight:UIFontWeightBold];
+    main.textColor = UIColor.labelColor;
+    main.textAlignment = NSTextAlignmentRight;
+    main.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *sub = [UILabel new];
+    sub.text = detail;
+    sub.font = [UIFont systemFontOfSize:11 weight:UIFontWeightRegular];
+    sub.textColor = UIColor.secondaryLabelColor;
+    sub.textAlignment = NSTextAlignmentRight;
+    sub.translatesAutoresizingMaskIntoConstraints = NO;
+    [row addSubview:name]; [row addSubview:main]; [row addSubview:sub];
+    [NSLayoutConstraint activateConstraints:@[
+        [name.leadingAnchor constraintEqualToAnchor:row.leadingAnchor], [name.centerYAnchor constraintEqualToAnchor:row.centerYAnchor],
+        [main.trailingAnchor constraintEqualToAnchor:row.trailingAnchor], [main.topAnchor constraintEqualToAnchor:row.topAnchor],
+        [main.leadingAnchor constraintGreaterThanOrEqualToAnchor:name.trailingAnchor constant:12],
+        [sub.trailingAnchor constraintEqualToAnchor:row.trailingAnchor], [sub.bottomAnchor constraintEqualToAnchor:row.bottomAnchor],
+        [sub.leadingAnchor constraintGreaterThanOrEqualToAnchor:name.trailingAnchor constant:12],
+        [main.bottomAnchor constraintEqualToAnchor:sub.topAnchor constant:-1],
+        [row.heightAnchor constraintEqualToConstant:42]
+    ]];
+    return row;
+}
 
 // The settings that used to sit at the bottom of the start screen.
 @interface WQSettingsViewController : UITableViewController
@@ -3493,11 +3573,49 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 
+- (UIView *)settingsSummaryHeader
+{
+    CGFloat width = self.view.bounds.size.width;
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 246)];
+    header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    UILabel *section = [UILabel new];
+    section.text = @"Dispositivo e desempenho";
+    section.font = [UIFont systemFontOfSize:20 weight:UIFontWeightBold];
+    section.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:section];
+    NSTimeZone *zone = [NSTimeZone timeZoneWithName:@"America/Sao_Paulo"];
+    NSDateFormatter *clock = [NSDateFormatter new];
+    clock.dateFormat = @"HH:mm:ss"; clock.timeZone = zone;
+    NSString *expiryText = @"Não informada";
+    NSDate *expiry = wq_auth_expiry_date();
+    if (expiry) {
+        NSInteger seconds = MAX(0, (NSInteger)expiry.timeIntervalSinceNow);
+        expiryText = seconds ? [NSString stringWithFormat:@"%ldd %02ldh %02ldmin %02lds", (long)(seconds / 86400), (long)((seconds % 86400) / 3600), (long)((seconds % 3600) / 60), (long)(seconds % 60)] : @"Expirada";
+    }
+    NSString *device = [NSString stringWithFormat:@"%@ • %@", UIDevice.currentDevice.localizedModel, UIDevice.currentDevice.model];
+    NSString *status = wq_auth_status().length ? wq_auth_status() : @"Ativo";
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
+        wq_settings_info_row(@"FPS", @"60 FPS", @"Atualização em tempo real"),
+        wq_settings_info_row(@"Horário de Brasília", [clock stringFromDate:NSDate.date], @"America/Sao_Paulo"),
+        wq_settings_info_row(@"Perfil", status, @"Sessão da key"),
+        wq_settings_info_row(@"Validade da key", expiryText, @"Atualização em tempo real"),
+        wq_settings_info_row(@"Dispositivo", device, UIDevice.currentDevice.systemVersion)
+    ]];
+    stack.axis = UILayoutConstraintAxisVertical; stack.spacing = 2; stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [header addSubview:stack];
+    [NSLayoutConstraint activateConstraints:@[
+        [section.leadingAnchor constraintEqualToAnchor:header.leadingAnchor constant:18], [section.trailingAnchor constraintEqualToAnchor:header.trailingAnchor constant:-18], [section.topAnchor constraintEqualToAnchor:header.topAnchor constant:14],
+        [stack.leadingAnchor constraintEqualToAnchor:header.leadingAnchor constant:18], [stack.trailingAnchor constraintEqualToAnchor:header.trailingAnchor constant:-18], [stack.topAnchor constraintEqualToAnchor:section.bottomAnchor constant:8], [stack.bottomAnchor constraintEqualToAnchor:header.bottomAnchor constant:-6]
+    ]];
+    return header;
+}
+
 - (void)viewDidLoad
 {
     [super viewDidLoad];
     self.title = @"Configurações";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+    self.tableView.tableHeaderView = [self settingsSummaryHeader];
     _sections = @[
         @[wq_home_item(@"license_info", @"Licença", @"gift.fill", UIColor.systemBlueColor)],
         @[
@@ -3583,6 +3701,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     __weak typeof(self) weakSelf = self;
     _licenseTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(NSTimer *timer) {
         __strong typeof(weakSelf) self = weakSelf; if (!self) { [timer invalidate]; return; }
+        self.tableView.tableHeaderView = [self settingsSummaryHeader];
         NSIndexPath *path = [NSIndexPath indexPathForRow:0 inSection:0];
         if (self.tableView.numberOfSections && [self.tableView numberOfRowsInSection:0]) [self.tableView reloadRowsAtIndexPaths:@[path] withRowAnimation:UITableViewRowAnimationNone];
     }];
