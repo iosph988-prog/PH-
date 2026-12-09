@@ -3199,7 +3199,7 @@ static NSString *wq_texture_gif_html(void)
             NSString *path = wq_texture_gif_selected_option()[@"url"];
             NSString *preview = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"texture-gif-preview.html"];
             [wq_texture_gif_html() writeToFile:preview atomically:YES encoding:NSUTF8StringEncoding error:nil];
-            [gif loadFileURL:[NSURL fileURLWithPath:preview] allowingReadAccessTo:[NSURL fileURLWithPath:path.stringByDeletingLastPathComponent]];
+            [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL fileURLWithPath:path.stringByDeletingLastPathComponent isDirectory:YES]];
         } else {
             [gif loadHTMLString:wq_texture_gif_html() baseURL:[NSURL URLWithString:@"https://i.pinimg.com"]];
         }
