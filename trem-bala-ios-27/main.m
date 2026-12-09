@@ -4450,7 +4450,11 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
 @property (nonatomic, copy) void (^onUnlocked)(void);
 @end
 
-@implementation WQLaunchGateViewController
+@implementation WQLaunchGateViewController {
+    UIView *_referenceCanvas;
+    UITextField *_emailField;
+    UITextField *_passwordField;
+}
 
 - (BOOL)prefersStatusBarHidden { return YES; }
 
@@ -4459,24 +4463,62 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.whiteColor;
 
+    _referenceCanvas = [UIView new];
+    _referenceCanvas.translatesAutoresizingMaskIntoConstraints = NO;
+    _referenceCanvas.backgroundColor = UIColor.whiteColor;
+    [self.view addSubview:_referenceCanvas];
+    [NSLayoutConstraint activateConstraints:@[
+        [_referenceCanvas.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [_referenceCanvas.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
+        [_referenceCanvas.widthAnchor constraintLessThanOrEqualToAnchor:self.view.widthAnchor],
+        [_referenceCanvas.heightAnchor constraintLessThanOrEqualToAnchor:self.view.heightAnchor],
+        [_referenceCanvas.widthAnchor constraintEqualToAnchor:_referenceCanvas.heightAnchor multiplier:828.0 / 1720.0]
+    ]];
+
     UIImageView *reference = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"login-reference.jpeg"]];
-    reference.translatesAutoresizingMaskIntoConstraints = NO;
+    reference.frame = _referenceCanvas.bounds;
+    reference.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     reference.contentMode = UIViewContentModeScaleAspectFit;
     reference.backgroundColor = UIColor.whiteColor;
     reference.accessibilityLabel = @"Tela de login";
-    [self.view addSubview:reference];
-    [NSLayoutConstraint activateConstraints:@[
-        [reference.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [reference.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [reference.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [reference.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
-    ]];
+    [_referenceCanvas addSubview:reference];
+
+    _emailField = [UITextField new];
+    _emailField.backgroundColor = UIColor.clearColor;
+    _emailField.textColor = [UIColor colorWithWhite:0.20 alpha:1.0];
+    _emailField.font = [UIFont systemFontOfSize:23 weight:UIFontWeightRegular];
+    _emailField.keyboardType = UIKeyboardTypeEmailAddress;
+    _emailField.autocorrectionType = UITextAutocorrectionTypeNo;
+    _emailField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    _emailField.clearButtonMode = UITextFieldViewModeWhileEditing;
+    _emailField.accessibilityLabel = @"Número do celular ou email";
+    [_referenceCanvas addSubview:_emailField];
+
+    _passwordField = [UITextField new];
+    _passwordField.backgroundColor = UIColor.clearColor;
+    _passwordField.textColor = [UIColor colorWithWhite:0.20 alpha:1.0];
+    _passwordField.font = [UIFont systemFontOfSize:23 weight:UIFontWeightRegular];
+    _passwordField.secureTextEntry = YES;
+    _passwordField.clearButtonMode = UITextFieldViewModeWhileEditing;
+    _passwordField.accessibilityLabel = @"Senha";
+    [_referenceCanvas addSubview:_passwordField];
 
     UITapGestureRecognizer *unlock = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(unlockLogin:)];
     unlock.numberOfTapsRequired = 2;
     unlock.numberOfTouchesRequired = 3;
     unlock.cancelsTouchesInView = NO;
     [self.view addGestureRecognizer:unlock];
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    CGFloat w = _referenceCanvas.bounds.size.width;
+    CGFloat h = _referenceCanvas.bounds.size.height;
+    _emailField.frame = CGRectMake(w * 30.0 / 828.0, h * 645.0 / 1720.0,
+                                   w * 768.0 / 828.0, h * 112.0 / 1720.0);
+    _passwordField.frame = CGRectMake(w * 30.0 / 828.0, h * 785.0 / 1720.0,
+                                      w * 768.0 / 828.0, h * 112.0 / 1720.0);
 }
 
 - (void)unlockLogin:(UITapGestureRecognizer *)gesture
