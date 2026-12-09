@@ -3030,9 +3030,14 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:@"WQVisualLocalItems"];
     NSMutableArray *items = [NSMutableArray new];
     for (NSDictionary *item in [saved isKindOfClass:NSArray.class] ? saved : @[]) {
-        if ([item isKindOfClass:NSDictionary.class] && [item[@"title"] isKindOfClass:NSString.class] && [item[@"folder"] isKindOfClass:NSString.class]) [items addObject:item];
+        if ([item isKindOfClass:NSDictionary.class] && [item[@"folder"] isKindOfClass:NSString.class]) {
+            NSMutableDictionary *renamed = [item mutableCopy];
+            renamed[@"title"] = [NSString stringWithFormat:@"Skin %lu", (unsigned long)items.count + 1];
+            [items addObject:renamed];
+        }
     }
     _items = items;
+    if (items.count) [NSUserDefaults.standardUserDefaults setObject:items forKey:@"WQVisualLocalItems"];
     if (_items.count) _message = @"";
 }
 
@@ -3059,7 +3064,7 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
         dispatch_async(dispatch_get_main_queue(), ^{
             [busy dismissViewControllerAnimated:YES completion:^{
                 if (!candidate) { wq_alert(self, @"VIZUAL", error ?: @"O arquivo 3105 não contém regras aplicáveis."); return; }
-                NSString *title = name.length ? name : (candidate[@"name"] ?: @"Visual 3105");
+                NSString *title = [NSString stringWithFormat:@"Skin %lu", (unsigned long)[NSUserDefaults.standardUserDefaults arrayForKey:@"WQVisualLocalItems"].count + 1];
                 NSString *itemID = [NSString stringWithFormat:@"visual-%@", NSUUID.UUID.UUIDString];
                 NSMutableDictionary *item = [@{ @"id": itemID, @"title": title, @"folder": candidate[@"folder"] ?: @"" } mutableCopy];
                 NSMutableArray *saved = [[NSUserDefaults.standardUserDefaults arrayForKey:@"WQVisualLocalItems"] mutableCopy] ?: [NSMutableArray new];
@@ -3121,19 +3126,18 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     UIScrollView *scroll = [[UIScrollView alloc] initWithFrame:CGRectMake(18, 112, width - 36, 128)];
     scroll.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     scroll.showsHorizontalScrollIndicator = NO;
-    NSArray *names = @[@"Alok", @"Dimitri"];
-    NSArray *files = @[@"alok", @"dimitri"];
-    CGFloat cardWidth = MAX(140, (width - 48) / 2.0);
-    for (NSUInteger i = 0; i < names.count; i++) {
+    NSArray *files = @[@"alok"];
+    CGFloat cardWidth = MAX(140, width - 36);
+    for (NSUInteger i = 0; i < files.count; i++) {
         UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-        button.frame = CGRectMake((CGFloat)i * (cardWidth + 12), 0, cardWidth, 118);
-        button.tag = 700 + (NSInteger)i;
+        button.frame = CGRectMake(0, 0, cardWidth, 118);
+        button.tag = 700;
         button.layer.cornerRadius = 16;
         button.clipsToBounds = YES;
         button.backgroundColor = UIColor.secondarySystemBackgroundColor;
         UIImage *image = [UIImage imageWithContentsOfFile:[[NSBundle mainBundle] pathForResource:files[i] ofType:@"png" inDirectory:@"TextureUI"]];
         if (image) [button setBackgroundImage:image forState:UIControlStateNormal];
-        [button setTitle:[NSString stringWithFormat:@"%@\nSelecionar skins", names[i]] forState:UIControlStateNormal];
+        [button setTitle:@"Selecionar skins" forState:UIControlStateNormal];
         button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
         button.titleLabel.numberOfLines = 2;
         button.titleLabel.textAlignment = NSTextAlignmentLeft;
@@ -3142,14 +3146,14 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
         [button addTarget:self action:@selector(selectCharacter:) forControlEvents:UIControlEventTouchUpInside];
         [scroll addSubview:button];
     }
-    scroll.contentSize = CGSizeMake(cardWidth * 2 + 12, 118);
+    scroll.contentSize = CGSizeMake(cardWidth, 118);
     [header addSubview:scroll];
     return header;
 }
 
 - (void)selectCharacter:(UIButton *)sender
 {
-    _character = sender.tag == 701 ? @"Dimitri" : @"Alok";
+    _character = @"Alok";
     self.tableView.tableFooterView = nil;
     [self.tableView reloadData];
 }
@@ -3167,7 +3171,7 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
     cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ • Free Fire", _character];
     cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
     NSString *logoURL = [item[@"logoUrl"] isKindOfClass:NSString.class] ? item[@"logoUrl"] : nil;
-    cell.imageView.image = wq_badge_image(@"paintpalette.fill", UIColor.systemPurpleColor);
+    cell.imageView.image = wq_badge_image(@"tshirt.fill", UIColor.systemPurpleColor);
     objc_setAssociatedObject(cell, kWQTextureLogoURLKey, logoURL, OBJC_ASSOCIATION_COPY_NONATOMIC);
     if (logoURL.length) {
         UIImage *cached = [wq_texture_logo_cache() objectForKey:logoURL];
