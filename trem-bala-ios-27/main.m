@@ -3763,7 +3763,7 @@ static UIView *wq_settings_info_row(NSString *title, NSString *value, NSString *
 - (instancetype)init
 {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title = @"PH CHEATS";
+        self.title = @"FFH4X SKINS";
         [self rebuildLocations];
     }
     return self;
@@ -3874,7 +3874,7 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     UIFont *base = [UIFont systemFontOfSize:34 weight:UIFontWeightHeavy];
     UIFontDescriptor *rounded = [base.fontDescriptor fontDescriptorWithDesign:UIFontDescriptorSystemDesignRounded];
     title.font = rounded ? [UIFont fontWithDescriptor:rounded size:34] : base;
-    title.text = @"PH CHEATS";
+    title.text = @"FFH4X SKINS";
     title.textColor = UIColor.whiteColor;
     title.translatesAutoresizingMaskIntoConstraints = NO;
     [hero addSubview:title];

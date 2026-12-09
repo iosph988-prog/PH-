@@ -72,9 +72,6 @@ LICENSE_APP_VERSION=${LICENSE_APP_VERSION:-$EXPECTED_VERSION}
 /usr/bin/plutil -insert WQLicensePackage -string "$LICENSE_PACKAGE" "$APP/Info.plist"
 /usr/bin/plutil -insert WQLicenseAppVersion -string "$LICENSE_APP_VERSION" "$APP/Info.plist"
 cp icons/AppIcon*@*.png "$APP/"
-if [[ -f "$ROOT/Resources/FFH4X-SKINS-logo-optimized.png" ]]; then
-    cp "$ROOT/Resources/FFH4X-SKINS-logo-optimized.png" "$APP/"
-fi
 for lproj in "$ROOT"/*.lproj; do
     [[ -d "$lproj" ]] && cp -R "$lproj" "$APP/"
 done

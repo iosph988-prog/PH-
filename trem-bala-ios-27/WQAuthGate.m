@@ -542,7 +542,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 {
     [super viewDidLoad];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appDidBecomeActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
-    self.title = @"PH CHEATS";
+    self.title = @"FFH4X SKINS";
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
     self.view.tintColor = wq_accent_color();
     [self buildInterface];
