@@ -4460,7 +4460,7 @@ static void wq_check_for_update_announcement(UIViewController *host)
     [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     NSDictionary *body = @{ @"key": license, @"device_id": deviceID, @"package": package, @"app_version": version };
     request.HTTPBody = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
-    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *__unused response, NSError *error) {
         if (error || !data) return;
         NSDictionary *payload = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
         if (![payload isKindOfClass:NSDictionary.class]) return;
