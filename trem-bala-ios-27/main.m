@@ -4446,6 +4446,44 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
 
 #pragma mark - App
 
+static void wq_check_for_update_announcement(UIViewController *host)
+{
+    NSString *license = wq_auth_saved_license();
+    NSString *deviceID = wq_auth_hardware_id();
+    NSString *package = wq_auth_client_package();
+    NSString *version = wq_auth_client_version();
+    if (!license.length || !deviceID.length || !package.length || !version.length || !host) return;
+
+    NSURL *url = [NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/announcement"];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.HTTPMethod = @"POST";
+    [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    NSDictionary *body = @{ @"key": license, @"device_id": deviceID, @"package": package, @"app_version": version };
+    request.HTTPBody = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
+    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (error || !data) return;
+        NSDictionary *payload = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+        if (![payload isKindOfClass:NSDictionary.class]) return;
+        NSString *message = [payload[@"announcement"] isKindOfClass:NSString.class] ? payload[@"announcement"] : @"";
+        NSString *link = [payload[@"url"] isKindOfClass:NSString.class] ? payload[@"url"] : @"";
+        NSURL *updateURL = link.length ? [NSURL URLWithString:link] : nil;
+        if (!message.length && !updateURL) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!host.viewIfLoaded.window || host.presentedViewController) return;
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Atualização disponível"
+                                                                             message:message.length ? message : @"Uma nova atualização está disponível."
+                                                                      preferredStyle:UIAlertControllerStyleAlert];
+            if (updateURL && [updateURL.scheme.lowercaseString isEqualToString:@"https"]) {
+                [alert addAction:[UIAlertAction actionWithTitle:@"Abrir link" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+                    [UIApplication.sharedApplication openURL:updateURL options:@{} completionHandler:nil];
+                }]];
+            }
+            [alert addAction:[UIAlertAction actionWithTitle:@"Agora não" style:UIAlertActionStyleCancel handler:nil]];
+            [host presentViewController:alert animated:YES completion:nil];
+        });
+    }] resume];
+}
+
 @interface WQLaunchGateViewController : UIViewController
 @property (nonatomic, copy) void (^onUnlocked)(void);
 @end
@@ -4548,8 +4586,10 @@ static UIImage *wq_badge(NSString *symbol, UIColor *color)
     gate.onAuthenticated = ^(__unused NSURL *pendingURL) {
         WQSceneDelegate *strongSelf = weakSelf;
         if (!strongSelf.window) return;
-        strongSelf.window.rootViewController = [WQMainTabBarController new];
+        WQMainTabBarController *tabs = [WQMainTabBarController new];
+        strongSelf.window.rootViewController = tabs;
         wq_apply_appearance(strongSelf.window);
+        dispatch_async(dispatch_get_main_queue(), ^{ wq_check_for_update_announcement(tabs); });
     };
     gate.onAuthenticationExpired = ^{
         WQSceneDelegate *strongSelf = weakSelf;
