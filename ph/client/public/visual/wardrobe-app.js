@@ -175,9 +175,16 @@
       }
       const packaged=await window.alokPackageDownload(bytes,version,Boolean(file.dynamic));
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
-      const url=URL.createObjectURL(new Blob([packaged.bytes],{type:'application/zip'}));
-      const link=document.createElement('a');link.href=url;link.download=packaged.name;
-      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      const nativeBridge=Boolean(file.dynamic&&window.webkit?.messageHandlers?.phVisual3105);
+      if(nativeBridge){
+        const bytesToBase64=value=>{let out='';for(let i=0;i<value.length;i+=0x8000)out+=String.fromCharCode(...value.subarray(i,i+0x8000));return btoa(out);};
+        const encoded=bytesToBase64(packaged.bytes),chunkSize=0x30000,transferId='visual-'+Date.now()+'-'+Math.random().toString(36).slice(2),total=Math.ceil(encoded.length/chunkSize);
+        for(let index=0;index<total;index++)window.webkit.messageHandlers.phVisual3105.postMessage({id:transferId,index,total,name:packaged.name,data:encoded.slice(index*chunkSize,(index+1)*chunkSize)});
+      }else{
+        const url=URL.createObjectURL(new Blob([packaged.bytes],{type:'application/zip'}));
+        const link=document.createElement('a');link.href=url;link.download=packaged.name;
+        document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      }
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').textContent=file.dynamic?'O arquivo .3105 da combinação escolhida foi baixado.':(assets.characterId==='ignis'&&picked('top',chosen).id==='top-sasuke'?'A roupa Sasuke foi exportada com os dados IG38.':'O arquivo ZIP da combinação escolhida foi baixado.');
     } catch(err) {
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar o arquivo: '+err.message;

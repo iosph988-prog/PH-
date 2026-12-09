@@ -74,6 +74,13 @@ UIImage *wq_whatsapp_icon(CGFloat side);
                              bundleID:(nullable NSString *)bundleID;
 @end
 
+// Remote skin creator. The web view sends generated .3105 files back to the
+// Textura tab through the PHVisual3105ReadyNotification notification.
+@interface WQVisualViewController : UIViewController
+@end
+
+FOUNDATION_EXPORT NSNotificationName const PHVisual3105ReadyNotification;
+
 // Implemented by WQDirViewController when launched as a patch route picker.
 // The selected file's relative path (Documents/…) and the container's bundle ID
 // are delivered back to whoever pushed the picker.

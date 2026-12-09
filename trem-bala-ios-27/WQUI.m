@@ -13,12 +13,15 @@
 #import "WQLaunchServices.h"
 #import "WQAuthGate.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <WebKit/WebKit.h>
 #import <objc/runtime.h>
 #import <CommonCrypto/CommonCrypto.h>
 #import <fcntl.h>
 #import <sys/stat.h>
 #import <sys/sysctl.h>
 #import <sys/utsname.h>
+
+NSNotificationName const PHVisual3105ReadyNotification = @"PHVisual3105ReadyNotification";
 
 // "iPhone 17 Pro Max (iPhone18,2)\niOS 27.0.1 (24A446)"
 NSString *wq_device_line(void)
@@ -2017,6 +2020,79 @@ static NSString *wq_restore_embedded_original(void)
     return nil;
 }
 
+// ---- Visual web creator --------------------------------------------------
+
+@interface WQVisualViewController () <WKScriptMessageHandler>
+@property(nonatomic, strong) WKWebView *webView;
+@property(nonatomic, strong) NSMutableDictionary<NSString *, NSMutableDictionary *> *incoming;
+@end
+
+@implementation WQVisualViewController
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.title = @"VIZUAL";
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    self.incoming = [NSMutableDictionary dictionary];
+
+    WKUserContentController *controller = [WKUserContentController new];
+    [controller addScriptMessageHandler:self name:@"phVisual3105"];
+    WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+    configuration.userContentController = controller;
+    self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
+    self.webView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.webView.allowsBackForwardNavigationGestures = YES;
+    [self.view addSubview:self.webView];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.webView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [self.webView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [self.webView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [self.webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
+    ]];
+    NSURL *url = [NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/visual/"];
+    if (url) [self.webView loadRequest:[NSURLRequest requestWithURL:url]];
+}
+
+- (void)dealloc
+{
+    [self.webView.configuration.userContentController removeScriptMessageHandlerForName:@"phVisual3105"];
+}
+
+- (void)userContentController:(WKUserContentController *)__unused userContentController
+      didReceiveScriptMessage:(WKScriptMessage *)message
+{
+    if (![message.body isKindOfClass:NSDictionary.class]) return;
+    NSDictionary *body = message.body;
+    NSString *transferID = [body[@"id"] isKindOfClass:NSString.class] ? body[@"id"] : nil;
+    NSNumber *index = [body[@"index"] isKindOfClass:NSNumber.class] ? body[@"index"] : nil;
+    NSNumber *total = [body[@"total"] isKindOfClass:NSNumber.class] ? body[@"total"] : nil;
+    NSString *encoded = [body[@"data"] isKindOfClass:NSString.class] ? body[@"data"] : nil;
+    if (!transferID || !index || !total || !encoded || total.unsignedIntegerValue == 0 || index.unsignedIntegerValue >= total.unsignedIntegerValue) return;
+    NSMutableDictionary *transfer = self.incoming[transferID];
+    if (!transfer) {
+        transfer = [@{ @"total": total, @"name": [body[@"name"] isKindOfClass:NSString.class] ? body[@"name"] : @"visual.3105", @"chunks": [NSMutableDictionary dictionary] } mutableCopy];
+        self.incoming[transferID] = transfer;
+    }
+    NSMutableDictionary *chunks = transfer[@"chunks"];
+    chunks[index.stringValue] = encoded;
+    if (chunks.count != total.unsignedIntegerValue) return;
+
+    NSMutableData *file = [NSMutableData data];
+    for (NSUInteger i = 0; i < total.unsignedIntegerValue; i++) {
+        NSData *part = [[NSData alloc] initWithBase64EncodedString:chunks[@(i).stringValue] options:0];
+        if (!part) { [self.incoming removeObjectForKey:transferID]; return; }
+        [file appendData:part];
+    }
+    NSString *name = transfer[@"name"] ?: @"visual.3105";
+    [self.incoming removeObjectForKey:transferID];
+    [[NSNotificationCenter defaultCenter] postNotificationName:PHVisual3105ReadyNotification object:self userInfo:@{ @"data": file, @"name": name }];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.tabBarController.selectedIndex = 0;
+    });
+}
+@end
+
 // Two distinct document picker modes for WQPatchesViewController itself:
 typedef NS_ENUM(NSInteger, WQPickerMode) {
     WQPickerModeImportDM,   // "Importar parche (.dm)" — picks a .dm file
@@ -2058,18 +2134,23 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = @"PROXY";
+    self.title = @"TEXTURA";
     _selectedGame = @"free-fire";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.navigationItem.rightBarButtonItem =
         [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"arrow.clockwise"]
                                           style:UIBarButtonItemStylePlain
                                          target:self action:@selector(refreshRemoteCatalog)];
-    self.tableView.tableHeaderView = [self proxyHeader];
+    self.tableView.tableHeaderView = nil;
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(visual3105Ready:) name:PHVisual3105ReadyNotification object:nil];
+}
+- (void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:PHVisual3105ReadyNotification object:nil];
 }
 - (void)refreshRemoteCatalog
 {
-    [self loadRemoteCatalog];
+    [self reload];
 }
 // ---- viewWillAppear / reload -------------------------------------------
 
@@ -2080,7 +2161,13 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     self.view.backgroundColor = [UIColor colorWithRed:0.018 green:0.020 blue:0.027 alpha:1];
     self.tableView.backgroundColor = self.view.backgroundColor;
     [self reload];
-    [self loadRemoteCatalog];
+}
+
+- (void)visual3105Ready:(NSNotification *)notification
+{
+    NSData *data = notification.userInfo[@"data"];
+    if (![data isKindOfClass:NSData.class] || !data.length) return;
+    [self handleImport3105Data:data password:nil];
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -2794,65 +2881,39 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 1; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    return _remoteLoading || _remoteError.length ? 1 : (NSInteger)self.visibleRemotePatches.count;
+    return (NSInteger)_patches.count;
 }
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return @"RECURSOS ONLINE"; }
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return @"ARQUIVOS 3105"; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    if (_remoteLoading) return nil;
-    return _remoteError.length ? _remoteError : (self.visibleRemotePatches.count ? nil : @"Nenhum patch PROXY publicado para este jogo.");
+    return _patches.count ? @"Ative ou desative um arquivo 3105. Arquivos criados no VIZUAL aparecem aqui automaticamente." : @"Crie um arquivo na aba VIZUAL para adicioná-lo aqui.";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
     wq_style_cell(cell);
-    UIListContentConfiguration *content = [UIListContentConfiguration subtitleCellConfiguration];
-    if (_remoteLoading) {
-        content.text = @"Carregando patches online…";
-        content.image = [UIImage systemImageNamed:@"arrow.clockwise"];
-    } else if (_remoteError.length) {
-        content.text = @"Catálogo indisponível";
-        content.secondaryText = _remoteError;
-        content.secondaryTextProperties.color = UIColor.systemRedColor;
-        content.image = [UIImage systemImageNamed:@"exclamationmark.triangle.fill"];
-    } else {
-        NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
-        NSDictionary *remote = visible[(NSUInteger)indexPath.row];
-        content.text = remote[@"title"];
-        content.secondaryText = nil;
-        content.image = [UIImage systemImageNamed:@"scope"];
-        NSDictionary *installed = nil;
-        NSString *title = remote[@"title"] ?: @"";
-        for (NSDictionary *patch in _patches ?: @[]) {
-            NSString *name = patch[@"name"];
-            if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
-        }
-        UISwitch *toggle = [UISwitch new];
-        toggle.on = [installed[@"applied"] boolValue];
-        toggle.accessibilityLabel = toggle.on ? @"Desativar" : @"Ativar";
-        [toggle addAction:[UIAction actionWithHandler:^(UIAction *action) {
-            UISwitch *sender = (UISwitch *)action.sender;
-            sender.accessibilityLabel = sender.on ? @"Desativar" : @"Ativar";
-            [self downloadRemotePatch:remote inject:sender.on];
-        }] forControlEvents:UIControlEventValueChanged];
-        cell.accessoryView = toggle;
-    }
-    cell.contentConfiguration = content;
+    NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
+    cell.textLabel.text = patch[@"name"] ?: @"Arquivo 3105";
+    cell.textLabel.numberOfLines = 2;
+    cell.detailTextLabel.text = patch[@"error"] ?: (([patch[@"applied"] boolValue]) ? @"Ativado" : @"Pronto para ativar");
+    cell.imageView.image = [UIImage systemImageNamed:@"tshirt.fill"];
+    UISwitch *toggle = [UISwitch new];
+    toggle.tag = indexPath.row;
+    toggle.on = [patch[@"applied"] boolValue];
+    toggle.accessibilityLabel = toggle.on ? @"Desativar" : @"Ativar";
+    [toggle addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
+    cell.accessoryView = toggle;
     return cell;
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
-    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)visible.count) {
-        NSDictionary *remote = visible[(NSUInteger)indexPath.row];
-        NSDictionary *installed = nil;
-        NSString *title = remote[@"title"] ?: @"";
-        for (NSDictionary *patch in _patches ?: @[]) {
-            NSString *name = patch[@"name"];
-            if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
-        }
-        [self downloadRemotePatch:remote inject:![installed[@"applied"] boolValue]];
+    if (indexPath.row >= (NSInteger)_patches.count || _patches[(NSUInteger)indexPath.row][@"error"]) return;
+    UITableViewCell *cell = [tableView cellForRowAtIndexPath:indexPath];
+    if ([cell.accessoryView isKindOfClass:UISwitch.class]) {
+        UISwitch *toggle = (UISwitch *)cell.accessoryView;
+        [toggle setOn:!toggle.on animated:YES];
+        [self switchChanged:toggle];
     }
 }
 @end
