@@ -2921,10 +2921,10 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     self.incoming = [NSMutableDictionary dictionary];
     WKUserContentController *controller = [WKUserContentController new];
     [controller addScriptMessageHandler:self name:@"phVisual3105"];
-    NSString *logoPath = [[NSBundle mainBundle] pathForResource:@"FFH4X-SKINS-logo" ofType:@"png"];
+    NSString *logoPath = [[NSBundle mainBundle] pathForResource:@"FFH4X-SKINS-logo-optimized" ofType:@"png"];
     NSData *logoData = logoPath.length ? [NSData dataWithContentsOfFile:logoPath] : nil;
     NSString *logoURI = logoData.length ? [NSString stringWithFormat:@"data:image/png;base64,%@", [logoData base64EncodedStringWithOptions:0]] : @"";
-    NSString *brandScript = [NSString stringWithFormat:@"(function(){var logo='%@';function apply(){var name=document.querySelector('.brand-name');if(name)name.textContent='FFH4X SKINS';var brand=document.querySelector('.brand');if(brand)brand.setAttribute('aria-label','FFH4X SKINS');var image=document.querySelector('#brand-avatar');if(image&&logo)image.src=logo;}apply();new MutationObserver(apply).observe(document.documentElement,{subtree:true,childList:true,characterData:true});})();", logoURI];
+    NSString *brandScript = [NSString stringWithFormat:@"(function(){var logo='%@';var name=document.querySelector('.brand-name');if(name)name.textContent='FFH4X SKINS';var brand=document.querySelector('.brand');if(brand)brand.setAttribute('aria-label','FFH4X SKINS');var image=document.querySelector('#brand-avatar');if(image&&logo)image.src=logo;})();", logoURI];
     [controller addUserScript:[[WKUserScript alloc] initWithSource:brandScript injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
     configuration.userContentController = controller;
