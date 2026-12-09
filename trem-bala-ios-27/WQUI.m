@@ -3052,7 +3052,7 @@ static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage
             for (NSString *folderName in [NSFileManager.defaultManager contentsOfDirectoryAtPath:wq_patches_root() error:nil]) {
                 NSString *folder = [wq_patches_root() stringByAppendingPathComponent:folderName]; NSString *readError = nil;
                 NSDictionary *patch = wq_patch_read(folder, &readError);
-                if (patch && ([folderName isEqualToString:createdName] || [createdName hasPrefix:[folderName stringByAppendingString:@" ("])) ) { candidate = patch; break; }
+                if (patch && ([folderName isEqualToString:createdName] || [createdName hasPrefix:[folderName stringByAppendingString:@" ("]])) { candidate = patch; break; }
             }
             if (candidate) break;
         }
