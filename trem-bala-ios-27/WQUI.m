@@ -22,6 +22,8 @@
 #import <sys/utsname.h>
 
 NSNotificationName const PHVisual3105ReadyNotification = @"PHVisual3105ReadyNotification";
+static NSData *gPendingVisual3105Data;
+static NSString *gPendingVisual3105Name;
 
 // "iPhone 17 Pro Max (iPhone18,2)\niOS 27.0.1 (24A446)"
 NSString *wq_device_line(void)
@@ -1054,19 +1056,36 @@ static NSString *wq_patches_root(void)
     return dir;
 }
 
-static NSString *wq_remote_binding_folder(NSString *title)
+static NSString *wq_remote_identity(NSDictionary *item)
 {
+    NSString *slug = [item[@"slug"] isKindOfClass:NSString.class] ? item[@"slug"] : @"";
+    NSString *url = [item[@"downloadUrl"] isKindOfClass:NSString.class] ? item[@"downloadUrl"] : @"";
+    NSString *sha = [item[@"sha256"] isKindOfClass:NSString.class] ? item[@"sha256"] : @"";
+    NSString *title = [item[@"title"] isKindOfClass:NSString.class] ? item[@"title"] : @"";
+    NSString *canonical = [NSString stringWithFormat:@"%@\n%@\n%@\n%@", slug, url, sha, title];
+    NSData *data = [canonical dataUsingEncoding:NSUTF8StringEncoding];
+    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+    NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
+    for (NSUInteger i = 0; i < sizeof(digest); i++) [hex appendFormat:@"%02x", digest[i]];
+    return [NSString stringWithFormat:@"v2:%@", hex];
+}
+
+static NSString *wq_remote_binding_folder(NSDictionary *item)
+{
+    NSString *identity = wq_remote_identity(item);
     NSDictionary *bindings = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQRemotePatchBindings"];
-    NSString *folder = [bindings[title] isKindOfClass:NSString.class] ? bindings[title] : nil;
+    NSString *folder = [bindings[identity] isKindOfClass:NSString.class] ? bindings[identity] : nil;
     BOOL isDirectory = NO;
     return folder.length && [NSFileManager.defaultManager fileExistsAtPath:folder isDirectory:&isDirectory] && isDirectory ? folder : nil;
 }
 
-static void wq_save_remote_binding(NSString *title, NSString *folder)
+static void wq_save_remote_binding(NSDictionary *item, NSString *folder)
 {
-    if (!title.length || !folder.length) return;
+    NSString *identity = wq_remote_identity(item);
+    if (!identity.length || !folder.length) return;
     NSMutableDictionary *bindings = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQRemotePatchBindings"] mutableCopy] ?: [NSMutableDictionary new];
-    bindings[title] = folder;
+    bindings[identity] = folder;
     [NSUserDefaults.standardUserDefaults setObject:bindings forKey:@"WQRemotePatchBindings"];
 }
 
@@ -2020,79 +2039,6 @@ static NSString *wq_restore_embedded_original(void)
     return nil;
 }
 
-// ---- Visual web creator --------------------------------------------------
-
-@interface WQVisualViewController () <WKScriptMessageHandler>
-@property(nonatomic, strong) WKWebView *webView;
-@property(nonatomic, strong) NSMutableDictionary<NSString *, NSMutableDictionary *> *incoming;
-@end
-
-@implementation WQVisualViewController
-
-- (void)viewDidLoad
-{
-    [super viewDidLoad];
-    self.title = @"VIZUAL";
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
-    self.incoming = [NSMutableDictionary dictionary];
-
-    WKUserContentController *controller = [WKUserContentController new];
-    [controller addScriptMessageHandler:self name:@"phVisual3105"];
-    WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
-    configuration.userContentController = controller;
-    self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
-    self.webView.translatesAutoresizingMaskIntoConstraints = NO;
-    self.webView.allowsBackForwardNavigationGestures = YES;
-    [self.view addSubview:self.webView];
-    [NSLayoutConstraint activateConstraints:@[
-        [self.webView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [self.webView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [self.webView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [self.webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
-    ]];
-    NSURL *url = [NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/visual/"];
-    if (url) [self.webView loadRequest:[NSURLRequest requestWithURL:url]];
-}
-
-- (void)dealloc
-{
-    [self.webView.configuration.userContentController removeScriptMessageHandlerForName:@"phVisual3105"];
-}
-
-- (void)userContentController:(WKUserContentController *)__unused userContentController
-      didReceiveScriptMessage:(WKScriptMessage *)message
-{
-    if (![message.body isKindOfClass:NSDictionary.class]) return;
-    NSDictionary *body = message.body;
-    NSString *transferID = [body[@"id"] isKindOfClass:NSString.class] ? body[@"id"] : nil;
-    NSNumber *index = [body[@"index"] isKindOfClass:NSNumber.class] ? body[@"index"] : nil;
-    NSNumber *total = [body[@"total"] isKindOfClass:NSNumber.class] ? body[@"total"] : nil;
-    NSString *encoded = [body[@"data"] isKindOfClass:NSString.class] ? body[@"data"] : nil;
-    if (!transferID || !index || !total || !encoded || total.unsignedIntegerValue == 0 || index.unsignedIntegerValue >= total.unsignedIntegerValue) return;
-    NSMutableDictionary *transfer = self.incoming[transferID];
-    if (!transfer) {
-        transfer = [@{ @"total": total, @"name": [body[@"name"] isKindOfClass:NSString.class] ? body[@"name"] : @"visual.3105", @"chunks": [NSMutableDictionary dictionary] } mutableCopy];
-        self.incoming[transferID] = transfer;
-    }
-    NSMutableDictionary *chunks = transfer[@"chunks"];
-    chunks[index.stringValue] = encoded;
-    if (chunks.count != total.unsignedIntegerValue) return;
-
-    NSMutableData *file = [NSMutableData data];
-    for (NSUInteger i = 0; i < total.unsignedIntegerValue; i++) {
-        NSData *part = [[NSData alloc] initWithBase64EncodedString:chunks[@(i).stringValue] options:0];
-        if (!part) { [self.incoming removeObjectForKey:transferID]; return; }
-        [file appendData:part];
-    }
-    NSString *name = transfer[@"name"] ?: @"visual.3105";
-    [self.incoming removeObjectForKey:transferID];
-    [[NSNotificationCenter defaultCenter] postNotificationName:PHVisual3105ReadyNotification object:self userInfo:@{ @"data": file, @"name": name }];
-    dispatch_async(dispatch_get_main_queue(), ^{
-        self.tabBarController.selectedIndex = 0;
-    });
-}
-@end
-
 // Two distinct document picker modes for WQPatchesViewController itself:
 typedef NS_ENUM(NSInteger, WQPickerMode) {
     WQPickerModeImportDM,   // "Importar parche (.dm)" — picks a .dm file
@@ -2134,23 +2080,18 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = @"TEXTURA";
+    self.title = @"PROXY";
     _selectedGame = @"free-fire";
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.navigationItem.rightBarButtonItem =
         [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"arrow.clockwise"]
                                           style:UIBarButtonItemStylePlain
                                          target:self action:@selector(refreshRemoteCatalog)];
-    self.tableView.tableHeaderView = nil;
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(visual3105Ready:) name:PHVisual3105ReadyNotification object:nil];
-}
-- (void)dealloc
-{
-    [[NSNotificationCenter defaultCenter] removeObserver:self name:PHVisual3105ReadyNotification object:nil];
+    self.tableView.tableHeaderView = [self proxyHeader];
 }
 - (void)refreshRemoteCatalog
 {
-    [self reload];
+    [self loadRemoteCatalog];
 }
 // ---- viewWillAppear / reload -------------------------------------------
 
@@ -2161,13 +2102,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     self.view.backgroundColor = [UIColor colorWithRed:0.018 green:0.020 blue:0.027 alpha:1];
     self.tableView.backgroundColor = self.view.backgroundColor;
     [self reload];
-}
-
-- (void)visual3105Ready:(NSNotification *)notification
-{
-    NSData *data = notification.userInfo[@"data"];
-    if (![data isKindOfClass:NSData.class] || !data.length) return;
-    [self handleImport3105Data:data password:nil];
+    [self loadRemoteCatalog];
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -2287,7 +2222,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
 {
     NSString *title = item[@"title"] ?: @"";
     NSDictionary *installed = nil;
-    NSString *boundFolder = wq_remote_binding_folder(title);
+    NSString *boundFolder = wq_remote_binding_folder(item);
     if (boundFolder) {
         NSString *readError = nil;
         installed = wq_patch_read(boundFolder, &readError);
@@ -2297,7 +2232,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
         NSString *name = patch[@"name"];
         if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) {
             installed = patch;
-            wq_save_remote_binding(title, patch[@"folder"]);
+            wq_save_remote_binding(item, patch[@"folder"]);
             break;
         }
     }
@@ -2362,7 +2297,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                     if (!patch[@"error"] && (created.count == 0 || [created.firstObject localizedCaseInsensitiveContainsString:name] || [name localizedCaseInsensitiveContainsString:title])) { candidate = patch; break; }
                 }
                 if (!candidate) { [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", decodeError ?: @"Não foi possível preparar o patch embutido."); }]; return; }
-                wq_save_remote_binding(title, candidate[@"folder"]);
+                wq_save_remote_binding(item, candidate[@"folder"]);
                 dispatch_async(wq_io(), ^{
                     NSString *error = wq_patch_apply(candidate);
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -2394,7 +2329,12 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
         if (problem) { dispatch_async(dispatch_get_main_queue(), ^{ WQPatchesViewController *self = weakSelf; if (!self) return; [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(self, @"Injetar", problem); }]; }); return; }
         dispatch_async(wq_io(), ^{
             NSString *decodeError = nil; BOOL needsPassword = NO;
-            NSDictionary *package = wq_3105_decode(data, nil, &decodeError, &needsPassword);
+            NSDictionary *decoded = wq_3105_decode(data, nil, &decodeError, &needsPassword);
+            NSMutableDictionary *package = [decoded mutableCopy];
+            if (package) {
+                NSString *baseName = [package[@"name"] isKindOfClass:NSString.class] ? package[@"name"] : @"Parche 3105";
+                package[@"name"] = [NSString stringWithFormat:@"%@ • %@", baseName, wq_remote_identity(item)];
+            }
             NSArray<NSString *> *created = package ? wq_3105_install(package, &decodeError) : nil;
             __block NSDictionary *candidate = nil; NSString *applyError = decodeError;
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -2402,10 +2342,14 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
                 [self reload];
                 for (NSDictionary *patch in self->_patches) {
                     NSString *name = patch[@"name"];
-                    if (!patch[@"error"] && (created.count == 0 || [created.firstObject localizedCaseInsensitiveContainsString:name] || [name localizedCaseInsensitiveContainsString:title])) { candidate = patch; break; }
+                    BOOL exact = NO;
+                    for (NSString *createdName in created) {
+                        if ([createdName isEqualToString:name] || [createdName hasPrefix:[name stringByAppendingString:@" ("]]) { exact = YES; break; }
+                    }
+                    if (!patch[@"error"] && exact) { candidate = patch; break; }
                 }
                 if (candidate) {
-                    wq_save_remote_binding(title, candidate[@"folder"]);
+                    wq_save_remote_binding(item, candidate[@"folder"]);
                     dispatch_async(wq_io(), ^{
                         NSString *error = wq_patch_apply(candidate) ?: applyError;
                         dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{
@@ -2881,39 +2825,459 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 1; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    return (NSInteger)_patches.count;
+    return _remoteLoading || _remoteError.length ? 1 : (NSInteger)self.visibleRemotePatches.count;
 }
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return @"ARQUIVOS 3105"; }
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return @"RECURSOS ONLINE"; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    return _patches.count ? @"Ative ou desative um arquivo 3105. Arquivos criados no VIZUAL aparecem aqui automaticamente." : @"Crie um arquivo na aba VIZUAL para adicioná-lo aqui.";
+    if (_remoteLoading) return nil;
+    return _remoteError.length ? _remoteError : (self.visibleRemotePatches.count ? nil : @"Nenhum patch PROXY publicado para este jogo.");
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
     wq_style_cell(cell);
-    NSDictionary *patch = _patches[(NSUInteger)indexPath.row];
-    cell.textLabel.text = patch[@"name"] ?: @"Arquivo 3105";
-    cell.textLabel.numberOfLines = 2;
-    cell.detailTextLabel.text = patch[@"error"] ?: (([patch[@"applied"] boolValue]) ? @"Ativado" : @"Pronto para ativar");
-    cell.imageView.image = [UIImage systemImageNamed:@"tshirt.fill"];
-    UISwitch *toggle = [UISwitch new];
-    toggle.tag = indexPath.row;
-    toggle.on = [patch[@"applied"] boolValue];
-    toggle.accessibilityLabel = toggle.on ? @"Desativar" : @"Ativar";
-    [toggle addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
-    cell.accessoryView = toggle;
+    UIListContentConfiguration *content = [UIListContentConfiguration subtitleCellConfiguration];
+    if (_remoteLoading) {
+        content.text = @"Carregando patches online…";
+        content.image = [UIImage systemImageNamed:@"arrow.clockwise"];
+    } else if (_remoteError.length) {
+        content.text = @"Catálogo indisponível";
+        content.secondaryText = _remoteError;
+        content.secondaryTextProperties.color = UIColor.systemRedColor;
+        content.image = [UIImage systemImageNamed:@"exclamationmark.triangle.fill"];
+    } else {
+        NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
+        NSDictionary *remote = visible[(NSUInteger)indexPath.row];
+        content.text = remote[@"title"];
+        content.secondaryText = nil;
+        content.image = [UIImage systemImageNamed:@"scope"];
+        NSDictionary *installed = nil;
+        NSString *title = remote[@"title"] ?: @"";
+        for (NSDictionary *patch in _patches ?: @[]) {
+            NSString *name = patch[@"name"];
+            if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
+        }
+        UISwitch *toggle = [UISwitch new];
+        toggle.on = [installed[@"applied"] boolValue];
+        toggle.accessibilityLabel = toggle.on ? @"Desativar" : @"Ativar";
+        [toggle addAction:[UIAction actionWithHandler:^(UIAction *action) {
+            UISwitch *sender = (UISwitch *)action.sender;
+            sender.accessibilityLabel = sender.on ? @"Desativar" : @"Ativar";
+            [self downloadRemotePatch:remote inject:sender.on];
+        }] forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = toggle;
+    }
+    cell.contentConfiguration = content;
     return cell;
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    if (indexPath.row >= (NSInteger)_patches.count || _patches[(NSUInteger)indexPath.row][@"error"]) return;
-    UITableViewCell *cell = [tableView cellForRowAtIndexPath:indexPath];
-    if ([cell.accessoryView isKindOfClass:UISwitch.class]) {
-        UISwitch *toggle = (UISwitch *)cell.accessoryView;
-        [toggle setOn:!toggle.on animated:YES];
-        [self switchChanged:toggle];
+    NSArray<NSDictionary *> *visible = self.visibleRemotePatches;
+    if (!_remoteLoading && !_remoteError.length && indexPath.row < (NSInteger)visible.count) {
+        NSDictionary *remote = visible[(NSUInteger)indexPath.row];
+        NSDictionary *installed = nil;
+        NSString *title = remote[@"title"] ?: @"";
+        for (NSDictionary *patch in _patches ?: @[]) {
+            NSString *name = patch[@"name"];
+            if (!patch[@"error"] && ([name localizedCaseInsensitiveContainsString:title] || [title localizedCaseInsensitiveContainsString:name])) { installed = patch; break; }
+        }
+        [self downloadRemotePatch:remote inject:![installed[@"applied"] boolValue]];
     }
+}
+@end
+
+#pragma mark - VIZUAL remote creator
+
+@interface WQVisualViewController () <WKScriptMessageHandler>
+@property(nonatomic, strong) WKWebView *webView;
+@property(nonatomic, strong) NSMutableDictionary<NSString *, NSMutableDictionary *> *incoming;
+@end
+
+@implementation WQVisualViewController
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.title = @"VIZUAL";
+    self.incoming = [NSMutableDictionary dictionary];
+    WKUserContentController *controller = [WKUserContentController new];
+    [controller addScriptMessageHandler:self name:@"phVisual3105"];
+    WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+    configuration.userContentController = controller;
+    self.webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
+    self.webView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:self.webView];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.webView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [self.webView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [self.webView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [self.webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
+    ]];
+    NSURL *url = [NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/visual/"];
+    if (url) [self.webView loadRequest:[NSURLRequest requestWithURL:url]];
+}
+- (void)dealloc
+{
+    [self.webView.configuration.userContentController removeScriptMessageHandlerForName:@"phVisual3105"];
+}
+- (void)userContentController:(WKUserContentController *)__unused userContentController
+      didReceiveScriptMessage:(WKScriptMessage *)message
+{
+    if (![message.body isKindOfClass:NSDictionary.class]) return;
+    NSDictionary *body = message.body;
+    NSString *transferID = [body[@"id"] isKindOfClass:NSString.class] ? body[@"id"] : nil;
+    NSNumber *index = [body[@"index"] isKindOfClass:NSNumber.class] ? body[@"index"] : nil;
+    NSNumber *total = [body[@"total"] isKindOfClass:NSNumber.class] ? body[@"total"] : nil;
+    NSString *encoded = [body[@"data"] isKindOfClass:NSString.class] ? body[@"data"] : nil;
+    if (!transferID || !index || !total || !encoded || !total.unsignedIntegerValue || index.unsignedIntegerValue >= total.unsignedIntegerValue) return;
+    NSMutableDictionary *transfer = self.incoming[transferID];
+    if (!transfer) {
+        transfer = [@{ @"total": total, @"name": [body[@"name"] isKindOfClass:NSString.class] ? body[@"name"] : @"visual.3105", @"chunks": [NSMutableDictionary dictionary] } mutableCopy];
+        self.incoming[transferID] = transfer;
+    }
+    ((NSMutableDictionary *)transfer[@"chunks"])[index.stringValue] = encoded;
+    NSMutableDictionary *chunks = transfer[@"chunks"];
+    if (chunks.count != total.unsignedIntegerValue) return;
+    NSMutableData *file = [NSMutableData data];
+    for (NSUInteger i = 0; i < total.unsignedIntegerValue; i++) {
+        NSData *part = [[NSData alloc] initWithBase64EncodedString:chunks[@(i).stringValue] options:0];
+        if (!part) { [self.incoming removeObjectForKey:transferID]; return; }
+        [file appendData:part];
+    }
+    NSString *name = transfer[@"name"] ?: @"visual.3105";
+    [self.incoming removeObjectForKey:transferID];
+    gPendingVisual3105Data = file;
+    gPendingVisual3105Name = name;
+    [[NSNotificationCenter defaultCenter] postNotificationName:PHVisual3105ReadyNotification object:self userInfo:@{ @"data": file, @"name": name }];
+    dispatch_async(dispatch_get_main_queue(), ^{ self.tabBarController.selectedIndex = 1; });
+}
+@end
+
+#pragma mark - TEXTURA local
+
+static const void *kWQTextureLogoURLKey = &kWQTextureLogoURLKey;
+
+static NSCache<NSString *, UIImage *> *wq_texture_logo_cache(void)
+{
+    static NSCache<NSString *, UIImage *> *cache;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ cache = [NSCache new]; });
+    return cache;
+}
+
+static void wq_texture_load_logo(NSString *urlString, void (^completion)(UIImage *image))
+{
+    NSURL *url = [NSURL URLWithString:urlString];
+    if (!url || ![url.scheme.lowercaseString isEqualToString:@"https"]) {
+        completion(nil);
+        return;
+    }
+    UIImage *cached = [wq_texture_logo_cache() objectForKey:urlString];
+    if (cached) {
+        completion(cached);
+        return;
+    }
+    [[[NSURLSession sharedSession] dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *__unused error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        UIImage *image = (http.statusCode >= 200 && http.statusCode < 300 && data.length) ? [UIImage imageWithData:data] : nil;
+        if (image.CGImage) [wq_texture_logo_cache() setObject:image forKey:urlString];
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(image); });
+    }] resume];
+}
+
+@implementation WQTextureViewController {
+    NSArray<NSDictionary *> *_items;
+    NSString *_message;
+    NSString *_character;
+    NSDictionary *_selected;
+}
+
+- (instancetype)init
+{
+    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
+        self.title = nil;
+        _items = @[];
+        _message = @"Crie um arquivo na aba VIZUAL para adicioná-lo aqui.";
+        _character = @"Alok";
+    }
+    return self;
+}
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.tableView.rowHeight = 78;
+    self.tableView.tableHeaderView = [self textureHeader];
+    wq_style_table(self.tableView);
+    _message = @"Crie um arquivo na aba VIZUAL para adicioná-lo aqui.";
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(visual3105Ready:) name:PHVisual3105ReadyNotification object:nil];
+    [self loadLocalVisualItems];
+    if (gPendingVisual3105Data.length) {
+        [self visual3105Ready:[NSNotification notificationWithName:PHVisual3105ReadyNotification object:nil userInfo:@{ @"data": gPendingVisual3105Data, @"name": gPendingVisual3105Name ?: @"visual.3105" }]];
+        gPendingVisual3105Data = nil;
+        gPendingVisual3105Name = nil;
+    }
+}
+
+- (void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:PHVisual3105ReadyNotification object:nil];
+}
+
+- (void)loadLocalVisualItems
+{
+    NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:@"WQVisualLocalItems"];
+    NSMutableArray *items = [NSMutableArray new];
+    for (NSDictionary *item in [saved isKindOfClass:NSArray.class] ? saved : @[]) {
+        if ([item isKindOfClass:NSDictionary.class] && [item[@"title"] isKindOfClass:NSString.class] && [item[@"folder"] isKindOfClass:NSString.class]) [items addObject:item];
+    }
+    _items = items;
+    if (_items.count) _message = @"";
+}
+
+- (void)visual3105Ready:(NSNotification *)notification
+{
+    NSData *data = notification.userInfo[@"data"];
+    NSString *name = notification.userInfo[@"name"];
+    if (![data isKindOfClass:NSData.class] || !data.length) return;
+    UIAlertController *busy = wq_alert_controller(@"Importando visual…", nil, UIAlertControllerStyleAlert);
+    [self presentViewController:busy animated:YES completion:nil];
+    dispatch_async(wq_io(), ^{
+        NSString *error = nil; BOOL needsPassword = NO;
+        NSDictionary *decoded = wq_3105_decode(data, nil, &error, &needsPassword);
+        NSArray *created = decoded ? wq_3105_install(decoded, &error) : nil;
+        NSDictionary *candidate = nil;
+        for (NSString *createdName in created ?: @[]) {
+            for (NSString *folderName in [NSFileManager.defaultManager contentsOfDirectoryAtPath:wq_patches_root() error:nil]) {
+                NSString *folder = [wq_patches_root() stringByAppendingPathComponent:folderName]; NSString *readError = nil;
+                NSDictionary *patch = wq_patch_read(folder, &readError);
+                if (patch && ([folderName isEqualToString:createdName] || [createdName hasPrefix:[folderName stringByAppendingString:@" ("])) ) { candidate = patch; break; }
+            }
+            if (candidate) break;
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [busy dismissViewControllerAnimated:YES completion:^{
+                if (!candidate) { wq_alert(self, @"VIZUAL", error ?: @"O arquivo 3105 não contém regras aplicáveis."); return; }
+                NSString *title = name.length ? name : (candidate[@"name"] ?: @"Visual 3105");
+                NSString *itemID = [NSString stringWithFormat:@"visual-%@", NSUUID.UUID.UUIDString];
+                NSMutableDictionary *item = [@{ @"id": itemID, @"title": title, @"folder": candidate[@"folder"] ?: @"" } mutableCopy];
+                NSMutableArray *saved = [[NSUserDefaults.standardUserDefaults arrayForKey:@"WQVisualLocalItems"] mutableCopy] ?: [NSMutableArray new];
+                [saved addObject:item]; [NSUserDefaults.standardUserDefaults setObject:saved forKey:@"WQVisualLocalItems"];
+                [self loadLocalVisualItems]; self->_message = @""; [self.tableView reloadData];
+                wq_alert(self, @"VIZUAL", [NSString stringWithFormat:@"%@ foi enviado para TEXTURA.", title]);
+            }];
+        });
+    });
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear:animated];
+    self.navigationController.navigationBarHidden = YES;
+}
+
+- (void)viewWillDisappear:(BOOL)animated
+{
+    [super viewWillDisappear:animated];
+    self.navigationController.navigationBarHidden = NO;
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    UIView *header = self.tableView.tableHeaderView;
+    CGFloat width = CGRectGetWidth(self.view.bounds);
+    if (width < 320) width = CGRectGetWidth(UIScreen.mainScreen.bounds);
+    if (header && width > 0 && fabs(header.frame.size.width - width) > 0.5) {
+        self.tableView.tableHeaderView = [self textureHeader];
+    }
+}
+
+- (UIView *)textureHeader
+{
+    CGFloat width = CGRectGetWidth(self.view.bounds);
+    if (width < 320) width = CGRectGetWidth(UIScreen.mainScreen.bounds);
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 258)];
+    header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(18, 16, header.bounds.size.width - 36, 30)];
+    title.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    title.text = @"TEXTURA";
+    title.font = [UIFont systemFontOfSize:25 weight:UIFontWeightBlack];
+    title.textColor = UIColor.labelColor;
+    [header addSubview:title];
+    UILabel *subtitle = [[UILabel alloc] initWithFrame:CGRectMake(18, 49, header.bounds.size.width - 36, 22)];
+    subtitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    subtitle.text = @"SKINS E HOLOGRAMAS";
+    subtitle.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
+    subtitle.textColor = UIColor.secondaryLabelColor;
+    [header addSubview:subtitle];
+    UILabel *choose = [[UILabel alloc] initWithFrame:CGRectMake(18, 82, header.bounds.size.width - 36, 24)];
+    choose.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    choose.text = @"ESCOLHA SEU PERSONAGEM";
+    choose.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBlack];
+    choose.textColor = UIColor.labelColor;
+    [header addSubview:choose];
+    UIScrollView *scroll = [[UIScrollView alloc] initWithFrame:CGRectMake(18, 112, width - 36, 128)];
+    scroll.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    scroll.showsHorizontalScrollIndicator = NO;
+    NSArray *names = @[@"Alok", @"Dimitri"];
+    NSArray *files = @[@"alok", @"dimitri"];
+    CGFloat cardWidth = MAX(140, (width - 48) / 2.0);
+    for (NSUInteger i = 0; i < names.count; i++) {
+        UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+        button.frame = CGRectMake((CGFloat)i * (cardWidth + 12), 0, cardWidth, 118);
+        button.tag = 700 + (NSInteger)i;
+        button.layer.cornerRadius = 16;
+        button.clipsToBounds = YES;
+        button.backgroundColor = UIColor.secondarySystemBackgroundColor;
+        UIImage *image = [UIImage imageWithContentsOfFile:[[NSBundle mainBundle] pathForResource:files[i] ofType:@"png" inDirectory:@"TextureUI"]];
+        if (image) [button setBackgroundImage:image forState:UIControlStateNormal];
+        [button setTitle:[NSString stringWithFormat:@"%@\nSelecionar skins", names[i]] forState:UIControlStateNormal];
+        button.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
+        button.titleLabel.numberOfLines = 2;
+        button.titleLabel.textAlignment = NSTextAlignmentLeft;
+        button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+        [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+        [button addTarget:self action:@selector(selectCharacter:) forControlEvents:UIControlEventTouchUpInside];
+        [scroll addSubview:button];
+    }
+    scroll.contentSize = CGSizeMake(cardWidth * 2 + 12, 118);
+    [header addSubview:scroll];
+    return header;
+}
+
+- (void)selectCharacter:(UIButton *)sender
+{
+    _character = sender.tag == 701 ? @"Dimitri" : @"Alok";
+    self.tableView.tableFooterView = nil;
+    [self.tableView reloadData];
+}
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return _items.count; }
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section { return _message.length ? _message : [NSString stringWithFormat:@"%@ • %lu texturas disponíveis", _character, (unsigned long)_items.count]; }
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"texture"];
+    if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"texture"];
+    NSDictionary *item = _items[(NSUInteger)indexPath.row];
+    cell.textLabel.text = item[@"title"];
+    cell.textLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+    cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ • Free Fire", _character];
+    cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+    NSString *logoURL = [item[@"logoUrl"] isKindOfClass:NSString.class] ? item[@"logoUrl"] : nil;
+    cell.imageView.image = wq_badge_image(@"paintpalette.fill", UIColor.systemPurpleColor);
+    objc_setAssociatedObject(cell, kWQTextureLogoURLKey, logoURL, OBJC_ASSOCIATION_COPY_NONATOMIC);
+    if (logoURL.length) {
+        UIImage *cached = [wq_texture_logo_cache() objectForKey:logoURL];
+        if (cached) {
+            cell.imageView.image = cached;
+        } else {
+            __weak UITableViewCell *weakCell = cell;
+            wq_texture_load_logo(logoURL, ^(UIImage *image) {
+                UITableViewCell *strongCell = weakCell;
+                NSString *currentURL = objc_getAssociatedObject(strongCell, kWQTextureLogoURLKey);
+                if (image && strongCell && [currentURL isEqualToString:logoURL]) {
+                    strongCell.imageView.image = image;
+                    [strongCell setNeedsLayout];
+                }
+            });
+        }
+    }
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    wq_style_cell(cell);
+    return cell;
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    _selected = _items[(NSUInteger)indexPath.row];
+    NSString *title = _selected[@"title"] ?: @"Textura";
+    UIAlertController *sheet = wq_alert_controller(title, @"Escolha uma ação para esta textura.", UIAlertControllerStyleActionSheet);
+    __weak typeof(self) weakSelf = self;
+    [sheet addAction:wq_alert_action(@"Aplicar", UIAlertActionStyleDefault, ^(UIAlertAction *__unused action) { [weakSelf applySelected]; })];
+    [sheet addAction:wq_alert_action(@"Restaurar", UIAlertActionStyleDefault, ^(UIAlertAction *__unused action) { [weakSelf restoreSelected]; })];
+    [sheet addAction:wq_alert_action(@"Cancelar", UIAlertActionStyleCancel, nil)];
+    sheet.popoverPresentationController.sourceView = self.tableView;
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (NSString *)bindingKey { return [NSString stringWithFormat:@"%@", _selected[@"id"] ?: _selected[@"downloadUrl"] ?: _selected[@"title"] ?: @""]; }
+- (NSDictionary *)installedPatch
+{
+    NSDictionary *bindings = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQTextureBindings"];
+    NSString *folder = [_selected[@"folder"] isKindOfClass:NSString.class] ? _selected[@"folder"] : bindings[[self bindingKey]];
+    NSString *error = nil;
+    return folder.length ? wq_patch_read(folder, &error) : nil;
+}
+
+- (void)applySelected
+{
+    NSDictionary *item = _selected; if (!item) return;
+    NSDictionary *installed = [self installedPatch];
+    if (installed) { [self runPatch:installed title:item[@"title"] restore:NO]; return; }
+    NSString *localFolder = [item[@"folder"] isKindOfClass:NSString.class] ? item[@"folder"] : nil;
+    if (localFolder.length) {
+        NSString *readError = nil; NSDictionary *localPatch = wq_patch_read(localFolder, &readError);
+        if (!localPatch) { wq_alert(self, @"TEXTURA", readError ?: @"O arquivo 3105 não está mais disponível."); return; }
+        [self runPatch:localPatch title:item[@"title"] restore:NO];
+        return;
+    }
+    NSURL *url = [NSURL URLWithString:item[@"downloadUrl"]];
+    if (!url) { wq_alert(self, @"TEXTURA", @"Endereço de download inválido."); return; }
+    UIAlertController *busy = wq_alert_controller(@"Baixando textura…", nil, UIAlertControllerStyleAlert);
+    [self presentViewController:busy animated:YES completion:nil];
+    __weak typeof(self) weakSelf = self;
+    [[[NSURLSession sharedSession] dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        NSString *problem = error.localizedDescription;
+        NSString *expected = [item[@"sha256"] isKindOfClass:NSString.class] ? [item[@"sha256"] lowercaseString] : nil;
+        unsigned char digest[CC_SHA256_DIGEST_LENGTH] = {0}; if (data) CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+        NSMutableString *actual = [NSMutableString new]; for (NSUInteger i = 0; i < sizeof(digest); i++) [actual appendFormat:@"%02x", digest[i]];
+        if (!problem && (!http || http.statusCode < 200 || http.statusCode >= 300)) problem = @"Download da textura falhou.";
+        if (!problem && expected.length && ![expected isEqualToString:actual]) problem = @"A verificação SHA-256 da textura falhou.";
+        if (problem) { dispatch_async(dispatch_get_main_queue(), ^{ [busy dismissViewControllerAnimated:YES completion:^{ wq_alert(weakSelf, @"TEXTURA", problem); }]; }); return; }
+        dispatch_async(wq_io(), ^{
+            NSString *decodeError = nil; BOOL needsPassword = NO;
+            NSDictionary *decoded = wq_3105_decode(data, nil, &decodeError, &needsPassword);
+            NSArray *created = decoded ? wq_3105_install(decoded, &decodeError) : nil;
+            NSDictionary *candidate = nil;
+            for (NSString *createdName in created ?: @[]) {
+                for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:wq_patches_root() error:nil]) {
+                    NSString *folder = [wq_patches_root() stringByAppendingPathComponent:name]; NSString *readError = nil; NSDictionary *patch = wq_patch_read(folder, &readError);
+                    if (patch && ([name isEqualToString:createdName] || [createdName hasPrefix:[name stringByAppendingString:@" ("]])) { candidate = patch; break; }
+                }
+                if (candidate) break;
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [busy dismissViewControllerAnimated:YES completion:^{
+                    if (!candidate) { wq_alert(weakSelf, @"TEXTURA", decodeError ?: @"A textura não contém regras aplicáveis."); return; }
+                    [weakSelf runPatch:candidate title:item[@"title"] restore:NO];
+                }];
+            });
+        });
+    }] resume];
+}
+
+- (void)runPatch:(NSDictionary *)patch title:(NSString *)title restore:(BOOL)restore
+{
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(wq_io(), ^{
+        NSString *error = restore ? wq_patch_restore(patch) : wq_patch_apply(patch);
+        if (!error && !restore) {
+            NSMutableDictionary *bindings = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"WQTextureBindings"] mutableCopy] ?: [NSMutableDictionary new];
+            bindings[[weakSelf bindingKey]] = patch[@"folder"]; [NSUserDefaults.standardUserDefaults setObject:bindings forKey:@"WQTextureBindings"];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{ if (error) wq_alert(weakSelf, restore ? @"Restaurar" : @"Aplicar", error); else wq_alert(weakSelf, restore ? @"Restaurado" : @"Aplicado", [NSString stringWithFormat:@"%@ %@.", restore ? @"Textura restaurada" : @"Textura aplicada", title ?: @""]); });
+    });
+}
+
+- (void)restoreSelected
+{
+    NSDictionary *patch = [self installedPatch];
+    if (!patch) { wq_alert(self, @"Restaurar", @"Esta textura ainda não foi aplicada neste dispositivo."); return; }
+    [self runPatch:patch title:_selected[@"title"] restore:YES];
 }
 @end

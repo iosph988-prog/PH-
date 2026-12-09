@@ -73,9 +73,9 @@ UIImage *wq_whatsapp_icon(CGFloat side);
 - (instancetype)initWithPrefilledPath:(nullable NSString *)targetPath
                              bundleID:(nullable NSString *)bundleID;
 @end
+@interface WQTextureViewController : UITableViewController
+@end
 
-// Remote skin creator. The web view sends generated .3105 files back to the
-// Textura tab through the PHVisual3105ReadyNotification notification.
 @interface WQVisualViewController : UIViewController
 @end
 

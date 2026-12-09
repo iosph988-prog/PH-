@@ -79,6 +79,10 @@ if [[ -d "$ROOT/Resources/Preloaded" ]]; then
     mkdir -p "$APP/Preloaded"
     cp -R "$ROOT/Resources/Preloaded/." "$APP/Preloaded/"
 fi
+if [[ -d "$ROOT/Resources/TextureUI" ]]; then
+    mkdir -p "$APP/TextureUI"
+    cp -R "$ROOT/Resources/TextureUI/." "$APP/TextureUI/"
+fi
 plutil -convert binary1 "$APP/Info.plist"
 codesign -f -s - --entitlements entitlements.plist "$APP"
 

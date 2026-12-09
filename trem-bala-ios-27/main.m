@@ -3467,14 +3467,7 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     _sections = @[
         @[wq_home_item(@"license_info", @"Licença", @"gift.fill", UIColor.systemBlueColor)],
-        @[wq_home_item(@"s_delete", @"Allow Deleting", @"trash.slash.fill", UIColor.systemRedColor),
-          wq_home_item(@"s_counts", @"Show Item Counts", @"number.square.fill", UIColor.systemBlueColor),
-          wq_home_item(@"s_keep", @"Keep Data Before Restore", @"arrow.uturn.backward.circle.fill", UIColor.systemGreenColor),
-          wq_home_item(@"s_advanced", @"Show Advanced Folders", @"wrench.and.screwdriver.fill", UIColor.systemGrayColor)],
-        @[wq_home_item(@"appearance", @"Appearance", @"paintpalette.fill", UIColor.systemPinkColor),
-          wq_home_item(@"homelayout", @"Pantalla principal", @"rectangle.grid.2x2.fill", UIColor.systemIndigoColor),
-          wq_home_item(@"language", @"Language", @"globe", UIColor.systemBlueColor),
-          wq_home_item(@"about", @"About", @"info.circle.fill", UIColor.systemGrayColor)],
+        @[wq_home_item(@"appearance", @"Appearance", @"paintpalette.fill", UIColor.systemPinkColor)],
     ];
 }
 
@@ -3570,12 +3563,14 @@ static UIImage *wq_settings_badge(NSString *symbol, UIColor *color)
 {
     [super viewDidLoad];
     WQNavigationController *patches = [[WQNavigationController alloc] initWithRootViewController:[WQPatchesViewController new]];
-    patches.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"TEXTURA" image:[UIImage systemImageNamed:@"tshirt.fill"] tag:0];
+    patches.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Patches" image:[UIImage systemImageNamed:@"gamecontroller.fill"] tag:0];
+    WQNavigationController *texture = [[WQNavigationController alloc] initWithRootViewController:[WQTextureViewController new]];
+    texture.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"TEXTURA" image:[UIImage systemImageNamed:@"paintbrush.fill"] tag:1];
     WQNavigationController *visual = [[WQNavigationController alloc] initWithRootViewController:[WQVisualViewController new]];
-    visual.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"VIZUAL" image:[UIImage systemImageNamed:@"globe"] tag:1];
+    visual.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"VIZUAL" image:[UIImage systemImageNamed:@"globe"] tag:2];
     WQNavigationController *settings = [[WQNavigationController alloc] initWithRootViewController:[WQSettingsViewController new]];
-    settings.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Configurações" image:[UIImage systemImageNamed:@"gearshape.fill"] tag:2];
-    self.viewControllers = @[patches, visual, settings];
+    settings.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Configurações" image:[UIImage systemImageNamed:@"gearshape.fill"] tag:3];
+    self.viewControllers = @[patches, texture, visual, settings];
     self.tabBar.tintColor = UIColor.systemBlueColor;
     self.tabBar.unselectedItemTintColor = UIColor.secondaryLabelColor;
 }
