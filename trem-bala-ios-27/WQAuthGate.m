@@ -338,7 +338,7 @@ static BOOL wq_auth_url_is_trusted(NSURL *url)
 {
     NSNumber *port = url.port;
     return [url.scheme.lowercaseString isEqualToString:@"https"] &&
-        [url.host.lowercaseString isEqualToString:@"api-production-182c.up.railway.app"] && (!port || port.integerValue == 443);
+        [url.host.lowercaseString isEqualToString:@"ph-api-production-afdd7f09.up.railway.app"] && (!port || port.integerValue == 443);
 }
 
 @interface WQAuthRedirectDelegate : NSObject <NSURLSessionTaskDelegate>
