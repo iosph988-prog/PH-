@@ -63,7 +63,7 @@ xcrun --sdk iphoneos clang -fobjc-arc -fmodules -fmodules-cache-path="$OUT/Modul
     -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework WebKit -framework AVFoundation \
     WQCore.m WQAccess.m WQLocalization.m WQLaunchServices.m WQPatchCrypto.m WQUI.m WQAuthGate.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m main.m -lsqlite3 -lz -o "$APP/WQFiles"
 cp Info.plist "$APP/Info.plist"
-LICENSE_API_BASE_URL=${LICENSE_API_BASE_URL:-https://api-production-182c.up.railway.app/api/license/validate}
+LICENSE_API_BASE_URL=${LICENSE_API_BASE_URL:-https://ph-api-production-afdd7f09.up.railway.app/api/license/validate}
 LICENSE_PACKAGE=${LICENSE_PACKAGE:-$EXPECTED_BUNDLE_ID}
 LICENSE_APP_VERSION=${LICENSE_APP_VERSION:-$EXPECTED_VERSION}
 [[ -n "$LICENSE_API_BASE_URL" && -n "$LICENSE_PACKAGE" && -n "$LICENSE_APP_VERSION" ]] || \

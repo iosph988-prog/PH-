@@ -2175,7 +2175,7 @@ typedef NS_ENUM(NSInteger, WQPickerMode) {
     }
     NSDictionary *payload = @{@"key": wq_auth_saved_license() ?: @"", @"device_id": wq_auth_hardware_id() ?: @"",
                               @"package": wq_auth_client_package() ?: @"", @"app_version": wq_auth_client_version() ?: @""};
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/patches/catalog"]];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog"]];
     request.HTTPMethod = @"POST";
     request.timeoutInterval = 25;
     [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
@@ -2934,7 +2934,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         [self.webView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
         [self.webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
     ]];
-    NSURL *url = [NSURL URLWithString:@"https://api-production-182c.up.railway.app/api/visual/"];
+    NSURL *url = [NSURL URLWithString:@"https://ph-api-production-afdd7f09.up.railway.app/api/visual/"];
     if (url) [self.webView loadRequest:[NSURLRequest requestWithURL:url]];
 }
 - (void)dealloc
