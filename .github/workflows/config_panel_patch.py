@@ -3,10 +3,6 @@
 from pathlib import Path
 import re
 import sys
-import io
-import urllib.request
-import zipfile
-import uuid
 
 if len(sys.argv) != 2:
     raise SystemExit("usage: config_panel_patch.py <ThreeOneOSFive source directory>")
@@ -37,8 +33,6 @@ def add_app_storage(source: str, struct_name: str) -> str:
 
 
 swift = patch_file.read_text()
-if '.christmasTheme()' not in swift:
-    swift = swift.replace('.preferredColorScheme(.dark)', '.preferredColorScheme(.dark)\n        .christmasTheme()')
 if "import WebKit" not in swift:
     swift = swift.replace("import SwiftUI", "import SwiftUI\nimport WebKit", 1)
 if "import PhotosUI" not in swift:
@@ -84,87 +78,13 @@ swift = swift.replace('Image(systemName: "paintbrush.pointed.fill")', 'Image(sys
 patch_file.write_text(swift)
 
 texture = texture_file.read_text()
-if '.christmasTheme()' not in texture:
-    texture = texture.replace('.preferredColorScheme(.dark)', '.preferredColorScheme(.dark)\n        .christmasTheme()')
 texture = add_app_storage(texture, "TextureOnlineView")
-texture = texture.replace(
-    'struct TextureOnlineView: View {\n',
-    'struct TextureOnlineView: View {\n              @State private var localGeneratedTextures: [URL] = []\n',
-    1,
-)
-texture = texture.replace(
-    '                              Text(message).font(.caption).foregroundStyle(accentColor.opacity(0.72))\n',
-    '''                              Text(message).font(.caption).foregroundStyle(accentColor.opacity(0.72))
-                              if !localGeneratedTextures.isEmpty {
-                                  Text("MODS CRIADOS NO SITE DA SKIN").font(.headline).foregroundStyle(accentColor)
-                                  ForEach(localGeneratedTextures, id: \\.path) { url in
-                                      HStack(spacing: 10) {
-                                          Image(systemName: "doc.badge.gearshape").foregroundStyle(accentColor)
-                                          Text(url.lastPathComponent).font(.caption).lineLimit(2).foregroundStyle(accentColor)
-                                          Spacer()
-                                          Button("Aplicar") { Task { await applyLocalTexture(url) } }.buttonStyle(.borderedProminent).tint(accentColor)
-                                          if hasLocalReceipt(for: url) {
-                                              Button("Restaurar") { Task { await restoreLocalTexture(url) } }.buttonStyle(.bordered).tint(.orange)
-                                          }
-                                      }.padding(10).background(darkMode ? Color.white.opacity(0.07) : Color.black.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 12))
-                                  }
-                              }
-''',
-    1,
-)
-texture = texture.replace(
-    '                   .task { await load() }\n',
-    '                   .task { localGeneratedTextures = localTextureFiles(); message = UserDefaults.standard.string(forKey: "ph.texture.lastStatus") ?? message; await load() }\n                   .onReceive(NotificationCenter.default.publisher(for: Notification.Name("phvisual.texture.created"))) { _ in localGeneratedTextures = localTextureFiles(); message = "MOD convertido para .3105. Enviando para TEXTURA online..."; Task { await load() } }\n                   .onReceive(NotificationCenter.default.publisher(for: Notification.Name("phvisual.texture.remoteUploaded"))) { _ in message = "MOD enviado para TEXTURA online."; Task { await load() } }\n                   .onReceive(NotificationCenter.default.publisher(for: Notification.Name("phvisual.texture.failed"))) { note in message = "Falha no MOD: \(note.object as? String ?? "erro desconhecido")" }\n',
-    1,
-)
-texture = texture.replace(
-    '              private func load() async {\n',
-    '''              private func localTextureFiles() -> [URL] {
-                  let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("TextureCatalog", isDirectory: true)
-                  return (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]))?.filter { $0.pathExtension.lowercased() == "3105" }.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending } ?? []
-              }
-              private func receiptKey(for url: URL) -> String { "ph.texture.receipt." + url.lastPathComponent }
-              private func hasLocalReceipt(for url: URL) -> Bool {
-                  guard let value = UserDefaults.standard.string(forKey: receiptKey(for: url)), let projectID = UUID(uuidString: value) else { return false }
-                  return DevicePatchService.latestReceipt(projectID: projectID) != nil
-              }
-              private func applyLocalTexture(_ url: URL) async {
-                  do {
-                      let decoded = try PatchPackageCodec.decode(try Data(contentsOf: url), password: nil)
-                      let receipt = try DevicePatchService.apply(project: decoded.project)
-                      UserDefaults.standard.set(receipt.projectID.uuidString, forKey: receiptKey(for: url))
-                      await MainActor.run { message = "Aplicado: \\(url.lastPathComponent); backup criado para restauração." }
-                  } catch {
-                      await MainActor.run { message = "Não foi possível aplicar: \\(error.localizedDescription)" }
-                  }
-              }
-              private func restoreLocalTexture(_ url: URL) async {
-                  do {
-                      let value = UserDefaults.standard.string(forKey: receiptKey(for: url))
-                      guard let value, let projectID = UUID(uuidString: value), let receipt = DevicePatchService.latestReceipt(projectID: projectID) else { throw PatchPackageError.restoreFailed }
-                      try DevicePatchService.restore(receipt: receipt, allowChangedTargets: true)
-                      UserDefaults.standard.removeObject(forKey: receiptKey(for: url))
-                      await MainActor.run { message = "Restaurado: \\(url.lastPathComponent)" }
-                  } catch {
-                      await MainActor.run { message = "Não foi possível restaurar: \\(error.localizedDescription)" }
-                  }
-              }
-              private func load() async {
-''',
-    1,
-)
 texture_bg = "Color(red: 0.018, green: 0.020, blue: 0.027)"
 if texture.count(texture_bg) < 2:
     raise SystemExit("TEXTURA background anchors not found")
 texture = texture.replace(texture_bg, "configBackgroundColor(hex: globalAppBackgroundHex)")
 texture = texture.replace('Image(systemName: "paintbrush.pointed.fill")', 'Image(systemName: "paintpalette.fill")', 1)
 texture_file.write_text(texture)
-
-
-project_file = app.parent / "ThreeOneOSFive.xcodeproj/project.pbxproj"
-if not project_file.is_file():
-    raise SystemExit(f"Xcode project file missing: {project_file}")
-pbx = project_file.read_text()
 
 # Add AppSection.config and expose it in the generated ContentView navigation.
 nav = nav_file.read_text()
@@ -230,6 +150,8 @@ if 'case .config: return "Config"' not in content:
     content = content.replace('case .misc: return "MISC"', 'case .misc: return "MISC"\n        case .config: return "Config"', 1)
 if 'case .config: return "gearshape.fill"' not in content:
     content = content.replace('case .misc: return "eye.fill"', 'case .misc: return "eye.fill"\n        case .config: return "gearshape.fill"', 1)
+content = content.replace('title: language.text(section.titleKey)', 'title: section == .config ? "Config" : language.text(section.titleKey)')
+content = content.replace('Label(language.text(section.titleKey), systemImage: section.systemImage)', 'Label(section == .config ? "Config" : language.text(section.titleKey), systemImage: section.systemImage)')
 content = content.replace(
     'CompactTabLabel(title: "TEXTURA", systemImage: "paintbrush.fill")',
     'CompactTabLabel(title: "TEXTURA", systemImage: "paintpalette.fill")',
@@ -255,49 +177,6 @@ content = content.replace(old_tab_icon, new_tab_icon, 1)
 content_file.write_text(content)
 
 config_swift = r'''
-
-struct ChristmasThemeModifier: ViewModifier {
-    private let hollyRed = Color(red: 0.92, green: 0.12, blue: 0.16)
-    private let pineGreen = Color(red: 0.04, green: 0.34, blue: 0.21)
-    private let warmGold = Color(red: 1.0, green: 0.72, blue: 0.20)
-    private let snowflakes = [
-        (x: 0.08, y: 0.12, size: 12.0, opacity: 0.42),
-        (x: 0.23, y: 0.28, size: 8.0, opacity: 0.28),
-        (x: 0.42, y: 0.09, size: 10.0, opacity: 0.35),
-        (x: 0.63, y: 0.23, size: 9.0, opacity: 0.30),
-        (x: 0.82, y: 0.11, size: 13.0, opacity: 0.38),
-        (x: 0.94, y: 0.34, size: 8.0, opacity: 0.28),
-        (x: 0.14, y: 0.62, size: 9.0, opacity: 0.24),
-        (x: 0.76, y: 0.68, size: 11.0, opacity: 0.24)
-    ]
-
-    func body(content: Content) -> some View {
-        content
-            .tint(hollyRed)
-            .overlay {
-                GeometryReader { proxy in
-                    ZStack {
-                        LinearGradient(colors: [pineGreen.opacity(0.16), .clear, hollyRed.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                        ForEach(Array(snowflakes.enumerated()), id: \.offset) { _, flake in
-                            Text("✦")
-                                .font(.system(size: flake.size, weight: .bold))
-                                .foregroundStyle(Color.white.opacity(flake.opacity))
-                                .position(x: proxy.size.width * flake.x, y: proxy.size.height * flake.y)
-                        }
-                        VStack {
-                            Rectangle().fill(warmGold.opacity(0.72)).frame(height: 1)
-                            Spacer()
-                        }
-                    }
-                }
-                .allowsHitTesting(false)
-            }
-    }
-}
-
-extension View {
-    func christmasTheme() -> some View { modifier(ChristmasThemeModifier()) }
-}
 
 private struct ConfigBackgroundChoice: Identifiable {
     let title: String
@@ -509,7 +388,6 @@ struct ConfigPanelView: View {
         }
         .onDisappear { fpsMonitor.stop() }
         .preferredColorScheme(.dark)
-        .christmasTheme()
     }
 
     private var header: some View {
@@ -836,18 +714,3 @@ if "struct ConfigPanelView: View" not in patch_file.read_text():
 
 print("Config patch applied")
 print("views:", patch_file, texture_file, content_file, nav_file)
-if "import WebKit" not in patch_file.read_text():
-    current = patch_file.read_text()
-    if "import SwiftUI" in current:
-        current = current.replace("import SwiftUI", "import SwiftUI\nimport WebKit", 1)
-    else:
-        current = "import WebKit\n" + current
-    patch_file.write_text(current)
-
-if "import WebKit" not in patch_file.read_text():
-    current = patch_file.read_text()
-    if "import SwiftUI" in current:
-        current = current.replace("import SwiftUI", "import SwiftUI\nimport WebKit", 1)
-    else:
-        current = "import WebKit\n" + current
-    patch_file.write_text(current)
