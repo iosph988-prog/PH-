@@ -1,7 +1,7 @@
 # Documentação de integração — License Atelier API
 
 **Versão:** 1.0  
-**Base URL:** `https://keypanel-mefhz8pp.manus.space`  
+**Base URL:** `https://ph-api-production-afdd7f09.up.railway.app`  
 **Formato:** JSON em UTF-8  
 **Autenticação administrativa:** não é necessária nos endpoints públicos descritos neste documento.
 
@@ -11,9 +11,9 @@
 
 | Finalidade | Método | URL |
 |---|---:|---|
-| Validar licença | `POST` | `https://keypanel-mefhz8pp.manus.space/api/license/validate` |
-| Consultar catálogo autorizado | `POST` | `https://keypanel-mefhz8pp.manus.space/api/patches/catalog` |
-| Base da API | — | `https://keypanel-mefhz8pp.manus.space` |
+| Validar licença | `POST` | `https://ph-api-production-afdd7f09.up.railway.app/api/license/validate` |
+| Consultar catálogo autorizado | `POST` | `https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog` |
+| Base da API | — | `https://ph-api-production-afdd7f09.up.railway.app` |
 
 As rotas de validação e catálogo não são páginas HTML. Elas devem ser chamadas com `POST`, cabeçalho `Content-Type: application/json` e corpo JSON. A API aceita os campos com os nomes `key`, `device_id`, `package` e `app_version` [1] [2].
 
@@ -34,7 +34,7 @@ O catálogo retorna somente itens habilitados e compatíveis com o `package` inf
 
 ```http
 POST /api/license/validate HTTP/1.1
-Host: keypanel-mefhz8pp.manus.space
+Host: ph-api-production-afdd7f09.up.railway.app
 Content-Type: application/json
 Accept: application/json
 
@@ -52,7 +52,7 @@ Os quatro campos são obrigatórios e devem ser strings não vazias. Os limites 
 
 ```bash
 curl -sS -X POST \
-  'https://keypanel-mefhz8pp.manus.space/api/license/validate' \
+  'https://ph-api-production-afdd7f09.up.railway.app/api/license/validate' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   --data '{
@@ -110,7 +110,7 @@ O catálogo usa o mesmo corpo básico da validação, pois a API valida a licen�
 
 ```bash
 curl -sS -X POST \
-  'https://keypanel-mefhz8pp.manus.space/api/patches/catalog' \
+  'https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   --data '{
@@ -150,7 +150,7 @@ Quando a licença é válida, a resposta mantém os metadados da validação e a
       "sha256": "...",
       "sizeBytes": 123456,
       "publishedAt": "2026-09-01T12:00:00.000Z",
-      "downloadUrl": "https://keypanel-mefhz8pp.manus.space/api/patches/download?v=34&t=..."
+      "downloadUrl": "https://ph-api-production-afdd7f09.up.railway.app/api/patches/download?v=34&t=..."
     }
   ]
 }
@@ -218,7 +218,7 @@ enum LicenseAPIError: Error {
 }
 
 final class LicenseAPI {
-    private let baseURL = URL(string: "https://keypanel-mefhz8pp.manus.space")!
+    private let baseURL = URL(string: "https://ph-api-production-afdd7f09.up.railway.app")!
 
     func validate(_ request: LicenseRequest) async throws -> LicenseResponse {
         let response: LicenseResponse = try await post("/api/license/validate", body: request)
@@ -270,7 +270,7 @@ type LicenseRequest = {
   app_version: string;
 };
 
-const API_BASE = "https://keypanel-mefhz8pp.manus.space";
+const API_BASE = "https://ph-api-production-afdd7f09.up.railway.app";
 
 export async function validateLicense(input: LicenseRequest) {
   const response = await fetch(`${API_BASE}/api/license/validate`, {
@@ -319,7 +319,7 @@ Use primeiro uma chave inválida para confirmar o tratamento de erro:
 
 ```bash
 curl -i -X POST \
-  'https://keypanel-mefhz8pp.manus.space/api/license/validate' \
+  'https://ph-api-production-afdd7f09.up.railway.app/api/license/validate' \
   -H 'Content-Type: application/json' \
   --data '{"key":"NX-INVALIDA","device_id":"test-device","package":"com.seu.app","app_version":"1.0.0"}'
 ```
