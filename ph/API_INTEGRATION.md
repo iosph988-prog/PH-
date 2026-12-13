@@ -4,7 +4,7 @@
 
 この API はデバイスに紐づくライセンスを検証し、安定した JSON オブジェクトを返します。クライアントはフィールド `valid` が厳密に boolean の `true` である場合にのみフローを解放してください。その他の値はアクセス拒否または一時的なエラーとして扱う必要があります。
 
-> **現在の公開エンドポイント:** `https://api-production-182c.up.railway.app/api/license/validate`
+> **現在の公開エンドポイント:** `https://ph-api-production-afdd7f09.up.railway.app/api/license/validate`
 
 呼び出しは管理者トークンを必要としません。管理者用の資格情報をクライアントアプリに含めてはいけません。
 
@@ -172,7 +172,7 @@ func validateLicense(
         return
     }
 
-    guard let url = URL(string: "https://api-production-182c.up.railway.app/api/license/validate") else {
+    guard let url = URL(string: "https://ph-api-production-afdd7f09.up.railway.app/api/license/validate") else {
         completion(.failure(LicenseValidationError.invalidURL))
         return
     }
@@ -254,7 +254,7 @@ func validateLicense(
 
 ```bash
 curl -i -X POST \
-  'https://api-production-182c.up.railway.app/api/license/validate' \
+  'https://ph-api-production-afdd7f09.up.railway.app/api/license/validate' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   --data '{

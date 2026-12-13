@@ -16,7 +16,7 @@ static NSString *const kWQAuthValidatedKey = @"WQKeyAuthLicenseValidated";
 static NSString *const kWQAuthStatusKey = @"WQKeyAuthLicenseStatus";
 static NSString *const kWQAuthMessageKey = @"WQKeyAuthLicenseMessage";
 static NSString *const kWQAuthExpiryKey = @"WQKeyAuthLicenseExpiry";
-static NSString *const kWQAuthBaseURL = @"https://api-production-182c.up.railway.app/api/license/validate";
+static NSString *const kWQAuthBaseURL = @"https://ph-api-production-afdd7f09.up.railway.app/api/license/validate";
 static const NSTimeInterval kWQAuthRecentValidationAge = 24 * 60 * 60;
 static const NSTimeInterval kWQAuthRevalidationInterval = 5 * 60;
 static NSString *wq_auth_ephemeral_license;
@@ -338,7 +338,7 @@ static BOOL wq_auth_url_is_trusted(NSURL *url)
 {
     NSNumber *port = url.port;
     return [url.scheme.lowercaseString isEqualToString:@"https"] &&
-        [url.host.lowercaseString isEqualToString:@"api-production-182c.up.railway.app"] && (!port || port.integerValue == 443);
+        [url.host.lowercaseString isEqualToString:@"ph-api-production-afdd7f09.up.railway.app"] && (!port || port.integerValue == 443);
 }
 
 @interface WQAuthRedirectDelegate : NSObject <NSURLSessionTaskDelegate>

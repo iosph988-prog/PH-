@@ -100,7 +100,7 @@ class StagedBuildTests(unittest.TestCase):
         environment["PATH"] = f"{fake_bin}:{environment['PATH']}"
         environment["FAKE_SDK"] = str(fake_sdk)
         environment["WQ_SKIP_PREFLIGHT"] = "1"
-        environment["LICENSE_API_BASE_URL"] = "https://api-production-182c.up.railway.app/api/license/validate"
+        environment["LICENSE_API_BASE_URL"] = "https://ph-api-production-afdd7f09.up.railway.app/api/license/validate"
         environment["LICENSE_PACKAGE"] = "fixture.package"
         environment["LICENSE_APP_VERSION"] = "1.2.3"
         return environment
@@ -148,7 +148,7 @@ class StagedBuildTests(unittest.TestCase):
                 self.assertIn("Payload/WQFiles.app/WQFiles", archive.namelist())
                 self.assertIn("Payload/WQFiles.app/Info.plist", archive.namelist())
                 info = plistlib.loads(archive.read("Payload/WQFiles.app/Info.plist"))
-                self.assertEqual(info["WQLicenseAPIBase"], "https://api-production-182c.up.railway.app/api/license/validate")
+                self.assertEqual(info["WQLicenseAPIBase"], "https://ph-api-production-afdd7f09.up.railway.app/api/license/validate")
                 self.assertEqual(info["WQLicensePackage"], "fixture.package")
                 self.assertEqual(info["WQLicenseAppVersion"], "1.2.3")
 

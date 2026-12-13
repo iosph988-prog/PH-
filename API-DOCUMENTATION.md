@@ -7,7 +7,7 @@
 現在の公開 API の URL:
 
 ```text
-https://api-production-182c.up.railway.app
+https://ph-api-production-afdd7f09.up.railway.app
 ```
 
 ソースコードはリポジトリ [PH-]() にあります。バックエンドは `ph/` ディレクトリに配置されています。
@@ -152,7 +152,7 @@ External にパッチが表示されない場合は、公開が有効である�
 
 [2]: /blob/main/.github/workflows/ios-kyojinx.yml "IPA ビルドのワークフロー"
 
-[3]: https://api-production-182c.up.railway.app "公開 API のデプロイ先"
+[3]: https://ph-api-production-afdd7f09.up.railway.app "公開 API のデプロイ先"
 
 [4]: /blob/main/ph/server/_core/index.ts "API の HTTP ルート"
 
@@ -203,7 +203,7 @@ struct LicenseRequest: Encodable {
     let app_version: String
 }
 
-var request = URLRequest(url: URL(string: "https://api-production-182c.up.railway.app/api/patches/catalog")!)
+var request = URLRequest(url: URL(string: "https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog")!)
 request.httpMethod = "POST"
 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 request.setValue("<token-do-cliente>", forHTTPHeaderField: "X-PH-IOS-Token")

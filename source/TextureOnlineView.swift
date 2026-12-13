@@ -356,7 +356,7 @@ struct TextureOnlineView: View {
     private func load() async {
         guard let key = LicenseStore.storedKey else { message = "Faça login para carregar as texturas."; return }
         do {
-            let endpoint = URL(string: "https://api-production-182c.up.railway.app/api/patches/catalog")!
+            let endpoint = URL(string: "https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog")!
             var request = URLRequest(url: endpoint); request.httpMethod = "POST"; request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: ["key": key, "device_id": UIDevice.current.identifierForVendor?.uuidString ?? "texture-device", "package": Bundle.main.bundleIdentifier ?? "unknown.bundle", "app_version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0", "section": "texture"])
             let (data, response) = try await URLSession.shared.data(for: request)

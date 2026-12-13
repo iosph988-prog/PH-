@@ -5,7 +5,7 @@
 このパネルを公開したら、Railway により割り当てられた HTTPS URL をベースとして使用してください。公開検証エンドポイントは次のとおりです:
 
 ```text
-https://api-production-182c.up.railway.app/api/license/validate
+https://ph-api-production-afdd7f09.up.railway.app/api/license/validate
 ```
 
 アプリは `Content-Type: application/json` の `POST` リクエストを送信し、ボディは次のとおりにしてください:

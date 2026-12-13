@@ -3,7 +3,7 @@
 ## ベースURL
 
 ```text
-https://api-production-182c.up.railway.app
+https://ph-api-production-afdd7f09.up.railway.app
 ```
 
 ## キーについての重要な注意
@@ -23,7 +23,7 @@ POST /api/license/validate
 cURL例:
 
 ```bash
-curl -X POST "https://api-production-182c.up.railway.app/api/license/validate" \
+curl -X POST "https://ph-api-production-afdd7f09.up.railway.app/api/license/validate" \
   -H "Content-Type: application/json" \
   -d '{
     "key": "COLE_A_CHAVE_GERADA_AQUI",
@@ -56,7 +56,7 @@ POST /api/patches/catalog
 例:
 
 ```bash
-curl -X POST "https://api-production-182c.up.railway.app/api/patches/catalog" \
+curl -X POST "https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog" \
   -H "Content-Type: application/json" \
   -d '{
     "key": "COLE_A_CHAVE_GERADA_AQUI",
@@ -102,7 +102,7 @@ URLは署名付きの一時的なものです。ライセンス、デバイス�
 ## JavaScript の例
 
 ```js
-const API_BASE = "https://api-production-182c.up.railway.app";
+const API_BASE = "https://ph-api-production-afdd7f09.up.railway.app";
 
 const payload = {
   key: licenseKey,
@@ -168,4 +168,4 @@ for (const patch of catalog.patches ?? []) {
 
 [1]:  "Repositório do projeto PH-"
 
-[2]: https://api-production-182c.up.railway.app "公開 API"
+[2]: https://ph-api-production-afdd7f09.up.railway.app "公開 API"
