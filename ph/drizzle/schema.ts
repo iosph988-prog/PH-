@@ -139,3 +139,18 @@ export const remotePatchVersions = mysqlTable("remote_patch_versions", {
 
 export type RemotePatch = typeof remotePatches.$inferSelect;
 export type RemotePatchVersion = typeof remotePatchVersions.$inferSelect;
+
+export const downloads = mysqlTable("downloads", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 160 }).notNull(),
+  url: varchar("url", { length: 2048 }).notNull(),
+  status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  statusIdx: index("downloads_status_idx").on(table.status),
+  updatedIdx: index("downloads_updated_idx").on(table.updatedAt),
+}));
+
+export type Download = typeof downloads.$inferSelect;

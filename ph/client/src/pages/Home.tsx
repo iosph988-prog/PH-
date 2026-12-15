@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { calculateRemainingLicenseTime } from "../../../shared/license-time";
 import {
   Copy,
+  Download,
   ExternalLink,
   Eye,
   FileUp,
@@ -107,7 +108,7 @@ export function RemainingTime({ row }: { row: any }) {
 function AdminPanel() {
   const { user } = useAuth();
   const [activeView, setActiveView] = useState<
-    "home" | "generate" | "keys" | "patches" | "external" | "texture" | "misc"
+    "home" | "generate" | "keys" | "downloads" | "patches" | "external" | "texture" | "misc"
   >("home");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -127,6 +128,7 @@ function AdminPanel() {
   const utils = trpc.useUtils();
   const licenses = trpc.licenses.list.useQuery({ search: search || undefined });
   const announcementCurrent = trpc.announcement.get.useQuery();
+  const downloads = trpc.downloads.list.useQuery();
   const events = trpc.licenses.events.useQuery();
   const details = trpc.licenses.details.useQuery(
     { id: selectedId ?? 0 },
@@ -160,6 +162,49 @@ function AdminPanel() {
   const [announcementUrl, setAnnouncementUrl] = useState("");
   const [textureBannerUrl, setTextureBannerUrl] = useState("");
   const [announcementTarget, setAnnouncementTarget] = useState("");
+  const [downloadTitle, setDownloadTitle] = useState("");
+  const [downloadUrl, setDownloadUrl] = useState("");
+  const [editingDownloadId, setEditingDownloadId] = useState<number | null>(null);
+  const [editingDownloadTitle, setEditingDownloadTitle] = useState("");
+  const [editingDownloadUrl, setEditingDownloadUrl] = useState("");
+  const createDownload = trpc.downloads.create.useMutation({
+    onSuccess: () => {
+      toast.success("Link de download criado como rascunho");
+      setDownloadTitle("");
+      setDownloadUrl("");
+      void downloads.refetch();
+    },
+    onError: error => toast.error(error.message),
+  });
+  const editDownload = trpc.downloads.edit.useMutation({
+    onSuccess: () => {
+      toast.success("Link de download atualizado");
+      setEditingDownloadId(null);
+      void downloads.refetch();
+    },
+    onError: error => toast.error(error.message),
+  });
+  const publishDownload = trpc.downloads.publish.useMutation({
+    onSuccess: () => {
+      toast.success("Download publicado");
+      void downloads.refetch();
+    },
+    onError: error => toast.error(error.message),
+  });
+  const unpublishDownload = trpc.downloads.unpublish.useMutation({
+    onSuccess: () => {
+      toast.success("Download ocultado");
+      void downloads.refetch();
+    },
+    onError: error => toast.error(error.message),
+  });
+  const deleteDownload = trpc.downloads.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Download apagado");
+      void downloads.refetch();
+    },
+    onError: error => toast.error(error.message),
+  });
   const create = trpc.licenses.create.useMutation({
     onSuccess: result => {
       setCreatedKeys(result.keys.map(item => item.key));
@@ -465,6 +510,17 @@ function AdminPanel() {
             >
               <Plus className="mr-2 h-4 w-4" />
               Gerar key
+            </Button>
+            <Button
+              variant="ghost"
+              className={`w-full justify-start ${activeView === "downloads" ? "bg-[#3a1329] text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
+              onClick={() => {
+                setActiveView("downloads");
+                setSidebarOpen(false);
+              }}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Downloads
             </Button>
             <Button
               variant="ghost"
@@ -1093,6 +1149,55 @@ function AdminPanel() {
           {user?.role === "admin" && activeView === "misc" && (
             <RemotePatchesPanel section="misc" />
           )}
+          {activeView === "downloads" && (
+            <DownloadsPanel
+              canManage={user?.role === "admin"}
+              rows={downloads.data ?? []}
+              isLoading={downloads.isLoading}
+              title={downloadTitle}
+              url={downloadUrl}
+              onTitleChange={setDownloadTitle}
+              onUrlChange={setDownloadUrl}
+              onCreate={() => {
+                if (!downloadTitle.trim() || !downloadUrl.trim()) {
+                  toast.error("Informe o nome e o link do download");
+                  return;
+                }
+                createDownload.mutate({
+                  title: downloadTitle.trim(),
+                  url: downloadUrl.trim(),
+                  published: false,
+                });
+              }}
+              createPending={createDownload.isPending}
+              editingId={editingDownloadId}
+              editingTitle={editingDownloadTitle}
+              editingUrl={editingDownloadUrl}
+              onStartEdit={row => {
+                setEditingDownloadId(row.id);
+                setEditingDownloadTitle(row.title);
+                setEditingDownloadUrl(row.url);
+              }}
+              onCancelEdit={() => setEditingDownloadId(null)}
+              onEditingTitleChange={setEditingDownloadTitle}
+              onEditingUrlChange={setEditingDownloadUrl}
+              onSaveEdit={() => {
+                if (!editingDownloadId) return;
+                editDownload.mutate({
+                  id: editingDownloadId,
+                  title: editingDownloadTitle.trim(),
+                  url: editingDownloadUrl.trim(),
+                });
+              }}
+              editPending={editDownload.isPending}
+              onPublish={id => publishDownload.mutate({ id })}
+              onUnpublish={id => unpublishDownload.mutate({ id })}
+              onDelete={id => {
+                if (window.confirm("Apagar este link de download?"))
+                  deleteDownload.mutate({ id });
+              }}
+            />
+          )}
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <Card
               className={
@@ -1559,6 +1664,173 @@ EXTERNAL-..."
         </main>
       </div>
     </div>
+  );
+}
+
+type DownloadRow = {
+  id: number;
+  title: string;
+  url: string;
+  status: "draft" | "published";
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
+function DownloadsPanel({
+  canManage,
+  rows,
+  isLoading,
+  title,
+  url,
+  onTitleChange,
+  onUrlChange,
+  onCreate,
+  createPending,
+  editingId,
+  editingTitle,
+  editingUrl,
+  onStartEdit,
+  onCancelEdit,
+  onEditingTitleChange,
+  onEditingUrlChange,
+  onSaveEdit,
+  editPending,
+  onPublish,
+  onUnpublish,
+  onDelete,
+}: {
+  canManage: boolean;
+  rows: DownloadRow[];
+  isLoading: boolean;
+  title: string;
+  url: string;
+  onTitleChange: (value: string) => void;
+  onUrlChange: (value: string) => void;
+  onCreate: () => void;
+  createPending: boolean;
+  editingId: number | null;
+  editingTitle: string;
+  editingUrl: string;
+  onStartEdit: (row: DownloadRow) => void;
+  onCancelEdit: () => void;
+  onEditingTitleChange: (value: string) => void;
+  onEditingUrlChange: (value: string) => void;
+  onSaveEdit: () => void;
+  editPending: boolean;
+  onPublish: (id: number) => void;
+  onUnpublish: (id: number) => void;
+  onDelete: (id: number) => void;
+}) {
+  return (
+    <Card className="border border-white/10 bg-[#0b0d18] text-white shadow-2xl shadow-black/20">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-xl">
+          <Download className="h-5 w-5 text-[#ef3c75]" />
+          Downloads
+        </CardTitle>
+        <p className="text-sm text-slate-400">
+          {canManage
+            ? "Cadastre links do MediaFire, publique para os subrevendedores e gerencie tudo por aqui."
+            : "Baixe os arquivos publicados pelo administrador."
+          }
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {canManage && (
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/20 p-4">
+            <p className="mb-3 text-sm font-semibold text-emerald-200">Novo link de download</p>
+            <div className="grid gap-3 md:grid-cols-[0.8fr_1.6fr_auto] md:items-end">
+              <div>
+                <Label className="text-slate-300">Nome do arquivo</Label>
+                <Input
+                  value={title}
+                  onChange={event => onTitleChange(event.target.value)}
+                  placeholder="FFH4X Android"
+                  className="mt-2 border-white/10 bg-white/5 text-white"
+                />
+              </div>
+              <div>
+                <Label className="text-slate-300">Link MediaFire</Label>
+                <Input
+                  value={url}
+                  onChange={event => onUrlChange(event.target.value)}
+                  placeholder="https://www.mediafire.com/file/..."
+                  type="url"
+                  className="mt-2 border-white/10 bg-white/5 text-white"
+                />
+              </div>
+              <Button
+                className="bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                disabled={createPending}
+                onClick={onCreate}
+              >
+                {createPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                Criar link
+              </Button>
+            </div>
+            <p className="mt-2 text-xs text-slate-400">O link começa oculto. Use Publicar para liberar para administrador e subrevendedores.</p>
+          </div>
+        )}
+        {isLoading ? (
+          <div className="flex justify-center py-12"><Loader2 className="animate-spin text-emerald-400" /></div>
+        ) : rows.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-500">
+            {canManage ? "Nenhum link cadastrado." : "Nenhum download publicado ainda."}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {rows.map(row => (
+              <div key={row.id} className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                {editingId === row.id && canManage ? (
+                  <div className="grid gap-3 md:grid-cols-[0.8fr_1.6fr_auto_auto] md:items-end">
+                    <div>
+                      <Label className="text-slate-300">Nome</Label>
+                      <Input value={editingTitle} onChange={event => onEditingTitleChange(event.target.value)} className="mt-2 border-white/10 bg-white/5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-slate-300">Link</Label>
+                      <Input value={editingUrl} onChange={event => onEditingUrlChange(event.target.value)} type="url" className="mt-2 border-white/10 bg-white/5 text-white" />
+                    </div>
+                    <Button disabled={editPending} onClick={onSaveEdit}><Pencil className="h-4 w-4" />Salvar</Button>
+                    <Button variant="outline" onClick={onCancelEdit}>Cancelar</Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-white">{row.title}</p>
+                        <Badge variant={row.status === "published" ? "default" : "secondary"}>
+                          {row.status === "published" ? "Publicado" : "Rascunho"}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 max-w-2xl truncate text-xs text-slate-400">{row.url}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {row.status === "published" && (
+                        <Button size="sm" className="bg-emerald-500 text-slate-950 hover:bg-emerald-400" onClick={() => window.open(row.url, "_blank", "noopener,noreferrer")}>
+                          <Download className="h-4 w-4" />Baixar
+                        </Button>
+                      )}
+                      {canManage && (
+                        <>
+                          <Button size="sm" variant="outline" onClick={() => onStartEdit(row)}><Pencil className="h-4 w-4" />Editar</Button>
+                          {row.status === "published" ? (
+                            <Button size="sm" variant="outline" onClick={() => onUnpublish(row.id)}><PowerOff className="h-4 w-4" />Ocultar</Button>
+                          ) : (
+                            <Button size="sm" variant="outline" onClick={() => onPublish(row.id)}><Power className="h-4 w-4" />Publicar</Button>
+                          )}
+                          <Button size="sm" variant="outline" className="border-rose-400/40 text-rose-300" onClick={() => onDelete(row.id)}><Trash2 className="h-4 w-4" />Apagar</Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

@@ -45,6 +45,13 @@ import {
 } from "./remotePatches";
 import { getAnnouncement, setAnnouncementEnabled, updateAnnouncement } from "./announcements";
 import { createLocalReseller, logoutLocal } from "./_core/localAuth";
+import {
+  createDownload,
+  deleteDownload,
+  listDownloads,
+  setDownloadStatus,
+  updateDownload,
+} from "./downloads";
 
 const licenseInput = z.object({
   key: z.string().trim().min(8).max(200),
@@ -73,6 +80,49 @@ export const appRouter = router({
     setEnabled: adminProcedure
       .input(z.object({ enabled: z.boolean() }))
       .mutation(({ input }) => setAnnouncementEnabled(input.enabled)),
+  }),
+  downloads: router({
+    list: staffProcedure.query(({ ctx }) =>
+      listDownloads(ctx.user.role === "admin")
+    ),
+    create: adminProcedure
+      .input(
+        z.object({
+          title: z.string().trim().min(1).max(160),
+          url: z.string().trim().url().max(2048),
+          published: z.boolean().default(false),
+        })
+      )
+      .mutation(({ input, ctx }) =>
+        createDownload({
+          title: input.title,
+          url: input.url,
+          createdBy: ctx.user.id,
+          status: input.published ? "published" : "draft",
+        })
+      ),
+    edit: adminProcedure
+      .input(
+        z.object({
+          id: z.number().int().positive(),
+          title: z.string().trim().min(1).max(160),
+          url: z.string().trim().url().max(2048),
+        })
+      )
+      .mutation(({ input }) => updateDownload(input)),
+    publish: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(({ input }) =>
+        setDownloadStatus({ id: input.id, status: "published" })
+      ),
+    unpublish: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(({ input }) =>
+        setDownloadStatus({ id: input.id, status: "draft" })
+      ),
+    delete: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(({ input }) => deleteDownload(input.id)),
   }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
