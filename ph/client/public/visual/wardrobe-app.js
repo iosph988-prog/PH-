@@ -12,6 +12,20 @@
   const selection = () => Object.fromEntries(fields.map(k => [k, Number($(k).value)]));
   const picked = (field, s=selection()) => assets.itemCatalog[field][s[field]];
   let downloading = false,exportAbort;
+  function addPhXiterPreview(){
+    if(assets.__phXiterPreviewAdded||!assets.meshes?.['assets/meshes/top-0.json'])return;
+    const texture='assets/textures/ph-xiter-top.png',mesh='assets/meshes/ph-xiter-top.json';
+    assets.images[texture]='./assets/generated/ph-xiter-top-uv.png';
+    const customMesh=JSON.parse(JSON.stringify(assets.meshes['assets/meshes/top-0.json']));
+    customMesh.submeshes=customMesh.submeshes.map(submesh=>({...submesh,texture}));
+    assets.meshes[mesh]=customMesh;
+    assets.itemCatalog.top.push({id:'top-ph-xiter',name:'PH XITER (prévia)',mesh,previewOnly:true});
+    for(const version of Object.keys(assets.versionInventory||{})){
+      const list=assets.versionInventory[version].top||[];
+      if(!list.includes('top-ph-xiter'))list.push('top-ph-xiter');
+    }
+    assets.__phXiterPreviewAdded=true;
+  }
   function reportMod(p,step){const n=Math.max(Number($('mod-progress-bar').value)||0,Math.min(100,Math.floor(p)));$('mod-progress-bar').value=n;$('mod-progress-percent').textContent=n+'%';$('mod-progress-step').textContent=step;}
   function startMod(){exportAbort=new AbortController();$('mod-progress-bar').value=0;$('mod-progress-percent').textContent='0%';$('mod-progress').hidden=false;$('mod-cancel').disabled=false;reportMod(0,'Verificando autorização do mod…');}
   function checkCancelled(){if(exportAbort.signal.aborted)throw new DOMException('Criação do arquivo cancelada','AbortError');}
@@ -22,6 +36,7 @@
   const storageKey = () => 'wardrobe-selection-'+assets.characterId+'-' + getVersion();
   function fileForSelection(s=selection()) {
 
+    if(picked('top',s).previewOnly) return {previewOnly:true};
     if((!assets.voiceProfile?.enabled||getVoice()==='alok') && fields.every(k=>picked(k,s).default)) return assets.originals[getVersion()];
     return {dynamic:true, url:'alok-phoi-cheo-'+getVersion()+'.zip'};
   }
@@ -87,20 +102,23 @@
     $('selection-summary').textContent=fields.map(k=>captions[k]+': '+picked(k,s).name).join(' · ');
     if(assets.characterId==='alok')$('selection-summary').textContent+=' · Direitos autorais PH CHEATS';
     try { localStorage.setItem(storageKey(),JSON.stringify(Object.fromEntries(fields.map(k=>[k,picked(k,s).id])))); } catch {}
-    $('download').disabled = downloading || !file;
-    $('download-all').disabled = downloading || !file;
+    $('download').disabled = downloading || !file || file.previewOnly;
+    $('download-all').disabled = downloading || !file || file.previewOnly;
     $('download-all-label').textContent = downloading ? 'Preparando arquivo…' : 'Criar 2 versões iOS';
-    $('download-label').textContent = downloading ? 'Preparando arquivo…' : file
+    $('download-label').textContent = downloading ? 'Preparando arquivo…' : file?.previewOnly ? 'Prévia PH XITER — exportação em preparação' : file
       ? (file.dynamic ? 'Criar arquivo mod · '+(assets.mixEngine.bases[getVersion()].physicalSize/1048576).toFixed(2)+' MB' : (assets.characterId==='ignis'?'Baixar arquivo · ':'Baixar '+assets.characterName+' original · ')+(file.bytes/1048576).toFixed(2)+' MB')
       : 'Esta combinação não tem dados suficientes para exportação';
     $('status').classList.remove('error');
-    $('status').textContent = file
+    $('status').textContent = file?.previewOnly
+      ? 'PH XITER está disponível no preview. A exportação .3105 será liberada após o vínculo do objeto Unity.'
+      : file
       ? (fields.every(k=>picked(k,s).default) ? 'Arquivo original da versão escolhida.' : '')
       : assets.mixExportDeferred.includes(getVersion())
         ? 'A exportação para esta versão será liberada quando houver mais dados.'
         : 'Esta combinação não tem dados suficientes para exportação.';
     window.dispatchEvent(new CustomEvent('wardrobe-change',{detail:s}));
   }
+  addPhXiterPreview();
   window.alokWardrobe={get assets(){return assets;},selection,getVersion,getVoice,picked,fileForSelection,ready:Promise.resolve(assets.manifest)};
   function updateCharacterLabels(){
     document.querySelector('.character-name').textContent=assets.characterName.toUpperCase();
