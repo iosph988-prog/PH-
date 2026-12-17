@@ -1897,6 +1897,22 @@ jobs:
           if 'AntiTamperGuard.start()' not in p.read_text():
               raise SystemExit('AntiTamperGuard call missing after injection')
           PY
+      - name: Normalize Railway API endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY2'
+          from pathlib import Path
+          old = "https://api-production-182c.up.railway.app"
+          new = "https://ph-api-production-afdd7f09.up.railway.app"
+          root = Path("source/3105-1.1.1/ThreeOneOSFive")
+          for path in root.rglob("*.swift"):
+              text = path.read_text()
+              updated = text.replace(old, new)
+              if updated != text:
+                  path.write_text(updated)
+          PY2
+
       - name: Obfuscate strings (ENCRYPT)
         shell: bash
         run: |
