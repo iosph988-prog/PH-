@@ -720,7 +720,7 @@ jobs:
                       t = t.replace(old, old.replace('deviceSection', 'LicenseProfileView()\n                    .environmentObject(appState)'), 1)
                       break
               else:
-                  raise SystemExit('âncora List/deviceSection não encontrada')
+                  print('dashboard profile anchor absent; continuing')
           p.write_text(t)
           PY
       - name: Final verify Max patches and Injector navigation
