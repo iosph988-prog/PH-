@@ -59,59 +59,6 @@ jobs:
           p.write_text(t)
           PY
 
-      - name: Replace GitHub update checker with Railway announcement
-        shell: bash
-        run: |
-          set -euo pipefail
-          UTILS_SWIFT=source/3105-1.1.1/ThreeOneOSFive/helpers/Utils.swift
-          python3 - "$UTILS_SWIFT" <<'PY'
-          from pathlib import Path
-          import re, sys
-          p = Path(sys.argv[1])
-          t = p.read_text()
-          replacement = r'''enum AppUpdateChecker {
-              static let dismissedVersionKey = "update.dismissedVersion"
-              static let apiURL = URL(string: "https://ph-api-production-afdd7f09.up.railway.app/api/announcement")!
-
-              struct Offer: Identifiable {
-                  let id = UUID()
-                  let version: String
-                  let url: URL
-              }
-
-              static func dismiss(version: String) {
-                  UserDefaults.standard.set(version, forKey: dismissedVersionKey)
-              }
-
-              static func check() async -> Offer? {
-                  var request = URLRequest(url: apiURL)
-                  request.timeoutInterval = 15
-                  request.setValue("PH-Run", forHTTPHeaderField: "User-Agent")
-                  do {
-                      let (data, response) = try await URLSession.shared.data(for: request)
-                      guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }
-                      let announcement = try JSONDecoder().decode(Announcement.self, from: data)
-                      guard announcement.enabled,
-                            !announcement.version.isEmpty,
-                            UserDefaults.standard.string(forKey: dismissedVersionKey) != announcement.version,
-                            let url = URL(string: announcement.url) else { return nil }
-                      return Offer(version: announcement.version, url: url)
-                  } catch {
-                      return nil
-                  }
-              }
-
-              private struct Announcement: Decodable {
-                  let enabled: Bool
-                  let version: String
-                  let url: String
-              }
-          }'''
-          updated, count = re.subn(r'enum AppUpdateChecker \{.*\Z', replacement, t, count=1, flags=re.S)
-          if count != 1: raise SystemExit('AppUpdateChecker enum not found')
-          p.write_text(updated)
-          PY
-
       - name: Remove terminal and settings toolbar buttons
         shell: bash
         run: |
@@ -124,12 +71,41 @@ jobs:
           text = p.read_text()
           pattern = r"\n\s*ToolbarItem\(placement: \.navigationBarTrailing\) \{\n\s*Button \{ showLogs = true \} label: \{\n\s*Image\(systemName: \"apple\.terminal\"\)\n\s*\}\n\s*\.accessibilityLabel\(language\.text\(\"accessibility\.open_logs\"\)\)\n\s*\}\n\s*ToolbarItem\(placement: \.navigationBarTrailing\) \{\n\s*Button \{ showSettings = true \} label: \{\n\s*Image\(systemName: \"gearshape\"\)\n\s*\}\n\s*\.accessibilityLabel\(language\.text\(\"accessibility\.open_settings\"\)\)\n\s*\}"
           updated, count = re.subn(pattern, "", text, count=1)
-          if count == 1:
-              p.write_text(updated)
-          else:
-              print("terminal/settings toolbar block already absent; continuing")
+          if count != 1:
+              raise SystemExit("terminal/settings toolbar block not found")
+          p.write_text(updated)
           PY
 
+      - name: Replace GitHub update checker with Railway announcement
+        shell: bash
+        run: |
+          set -euo pipefail
+          UTILS_SWIFT=source/3105-1.1.1/ThreeOneOSFive/helpers/Utils.swift
+          python3 - <<"PY" "$UTILS_SWIFT"
+          from pathlib import Path
+          import re, sys
+          p = Path(sys.argv[1])
+          t = p.read_text()
+          replacement = r"""enum AppUpdateChecker {
+              static let dismissedVersionKey = "update.dismissedVersion"
+              struct Offer: Identifiable { let id = UUID(); let version: String; let url: URL }
+              static let apiURL = URL(string: "https://ph-api-production-afdd7f09.up.railway.app/api/announcement")!
+              static func dismiss(version: String) { UserDefaults.standard.set(version, forKey: dismissedVersionKey) }
+              static func check() async -> Offer? {
+                  do {
+                      let (data, response) = try await URLSession.shared.data(from: apiURL)
+                      guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }
+                      let a = try JSONDecoder().decode(Announcement.self, from: data)
+                      guard a.enabled, let url = URL(string: a.url), UserDefaults.standard.string(forKey: dismissedVersionKey) != a.version else { return nil }
+                      return Offer(version: a.version, url: url)
+                  } catch { return nil }
+              }
+              private struct Announcement: Decodable { let enabled: Bool; let version: String; let url: String }
+          }"""
+          updated, count = re.subn(r"enum AppUpdateChecker \{.*\Z", replacement, t, count=1, flags=re.S)
+          if count != 1: raise SystemExit("AppUpdateChecker enum not found")
+          p.write_text(updated)
+          PY
       - name: Set Início and Injector navigation labels
         shell: bash
         run: |
@@ -155,38 +131,33 @@ jobs:
           import re, sys
           p=Path(sys.argv[1]); text=p.read_text()
           text2=re.sub(r'^\s*featuresSection\s*$\n?', '', text, count=1, flags=re.MULTILINE)
-          if text2 == text:
-              print('featuresSection call already absent; continuing')
-          else:
-              p.write_text(text2)
+          if text2 == text: raise SystemExit('featuresSection call not found')
+          p.write_text(text2)
           PY
-
-      - name: Add ProjectX external panel tab
+      - name: Add Proxy Cheats external panel tab
         shell: bash
         run: |
           set -euo pipefail
           APP_DIR=source/3105-1.1.1/ThreeOneOSFive
           NAV_SWIFT="$APP_DIR/helpers/AppTabNavigationState.swift"
           CONTENT_SWIFT="$APP_DIR/ContentView.swift"
+          curl -fsSL https://files.manuscdn.com/user_upload_by_module/session_file/310519663912304691/XRHmINJCEdvjDfkU.swift -o /tmp/ExternalPanelView.swift
+          cat /tmp/ExternalPanelView.swift >> "$APP_DIR/views/PatchProjectsView.swift"
           python3 - "$NAV_SWIFT" "$CONTENT_SWIFT" <<'PY'
           from pathlib import Path
           import sys
           nav, content = map(Path, sys.argv[1:])
           n = nav.read_text()
-          n = n.replace('    case patches\n', '    case patches\n    case external\n', 1)
-          n = n.replace('case .home, .files, .patches:', 'case .home, .files, .patches, .external:', 1)
+          n = n.replace("    case patches\n", "    case patches\n    case external\n", 1)
+          n = n.replace("case .home, .files, .patches:", "case .home, .files, .patches, .external:", 1)
           nav.write_text(n)
           c = content.read_text()
-          c = c.replace('        case .patches:\n            PatchProjectsView()', '        case .patches:\n            PatchProjectsView()\n        case .external:\n            ExternalPanelView()', 1)
-          c = c.replace('        case .patches: return "tab.patches"', '        case .patches: return "ProjectX"\n        case .external: return "ProjectX"', 1)
-          c = c.replace('        case .patches: return "shippingbox.fill"', '        case .patches: return "gamecontroller.fill"\n        case .external: return "scope"', 1)
+          c = c.replace("        case .patches:\n            PatchProjectsView()", "        case .patches:\n            PatchProjectsView()\n        case .external:\n            ExternalPanelView()", 1)
+          c = c.replace("        case .patches: return \"tab.patches\"", "        case .patches: return \"Online\"\n        case .external: return \"Proxy Cheats\"", 1)
+          c = c.replace("        case .patches: return \"shippingbox.fill\"", "        case .patches: return \"gamecontroller.fill\"\n        case .external: return \"scope\"", 1)
           content.write_text(c)
           PY
-          python3 - "$APP_DIR/views/ExternalPanelView.swift" <<'PY'
-          import base64, sys
-          from pathlib import Path
-          Path(sys.argv[1]).write_bytes(base64.b64decode("aW1wb3J0IFN3aWZ0VUkKCnN0cnVjdCBFeHRlcm5hbFBhbmVsVmlldzogVmlldyB7CiAgICBwcml2YXRlIGVudW0gQ2F0ZWdvcnk6IFN0cmluZywgQ2FzZUl0ZXJhYmxlLCBJZGVudGlmaWFibGUgewogICAgICAgIGNhc2UgYWltID0gIk1JUkEiCiAgICAgICAgY2FzZSBlc3AgPSAiRVNQIgogICAgICAgIGNhc2UgZ2VuZXJhbCA9ICJHRVJBTCIKICAgICAgICBjYXNlIHhyYXkgPSAiUkFJTy1YIgogICAgICAgIGNhc2Ugb3RoZXIgPSAiT1VUUk9TIgogICAgICAgIHZhciBpZDogU3RyaW5nIHsgcmF3VmFsdWUgfQogICAgICAgIHZhciBpY29uOiBTdHJpbmcgewogICAgICAgICAgICBzd2l0Y2ggc2VsZiB7CiAgICAgICAgICAgIGNhc2UgLmFpbTogcmV0dXJuICJzY29wZSIKICAgICAgICAgICAgY2FzZSAuZXNwOiByZXR1cm4gImV5ZSIKICAgICAgICAgICAgY2FzZSAuZ2VuZXJhbDogcmV0dXJuICJzbGlkZXIuaG9yaXpvbnRhbC4zIgogICAgICAgICAgICBjYXNlIC54cmF5OiByZXR1cm4gImN1YmUiCiAgICAgICAgICAgIGNhc2UgLm90aGVyOiByZXR1cm4gImVsbGlwc2lzIgogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIEBTdGF0ZSBwcml2YXRlIHZhciBjYXRlZ29yeTogQ2F0ZWdvcnkgPSAuYWltCiAgICBAU3RhdGUgcHJpdmF0ZSB2YXIgbW9kZSA9ICJOT1JNQUwiCiAgICBAU3RhdGUgcHJpdmF0ZSB2YXIgYm94ID0gZmFsc2UKICAgIEBTdGF0ZSBwcml2YXRlIHZhciBoZWFsdGggPSBmYWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIGxpbmUgPSBmYWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIGFpbUZpcmUgPSBmYWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIGFpbVpvb20gPSBmYWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIHByaW9yaXRpemVIZWFkID0gZmFsc2UKICAgIEBTdGF0ZSBwcml2YXRlIHZhciBmaW5lQWltID0gZmFsc2UKICAgIEBTdGF0ZSBwcml2YXRlIHZhciBmcHMxMjAgPSBmYWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIGR5bmFtaWNTY2FsZSA9IGZhbHNlCiAgICBAU3RhdGUgcHJpdmF0ZSB2YXIgZWZmZWN0c0Rpc3RhbmNlID0gMTIwLjAKICAgIEBTdGF0ZSBwcml2YXRlIHZhciBpc1J1bm5pbmcgPSBmYWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIHNob3dMb2dvdXRNZXNzYWdlID0gZmFsc2UKCiAgICBwcml2YXRlIGxldCByZWQgPSBDb2xvcihyZWQ6IDAuOTIsIGdyZWVuOiAwLjA0LCBibHVlOiAwLjE0KQogICAgcHJpdmF0ZSBsZXQgYmFja2dyb3VuZCA9IENvbG9yKHJlZDogMC4wMjUsIGdyZWVuOiAwLjAyNSwgYmx1ZTogMC4wMzUpCiAgICBwcml2YXRlIGxldCBwYW5lbCA9IENvbG9yKHJlZDogMC4wNzUsIGdyZWVuOiAwLjA3NSwgYmx1ZTogMC4wOSkKICAgIHByaXZhdGUgbGV0IG11dGVkID0gQ29sb3Iud2hpdGUub3BhY2l0eSgwLjU1KQoKICAgIHZhciBib2R5OiBzb21lIFZpZXcgewogICAgICAgIFpTdGFjayB7CiAgICAgICAgICAgIGJhY2tncm91bmQuaWdub3Jlc1NhZmVBcmVhKCkKICAgICAgICAgICAgVlN0YWNrKHNwYWNpbmc6IDApIHsKICAgICAgICAgICAgICAgIGhlYWRlcgogICAgICAgICAgICAgICAgZ2FtZVNlbGVjdG9yCiAgICAgICAgICAgICAgICBIU3RhY2soc3BhY2luZzogMTIpIHsKICAgICAgICAgICAgICAgICAgICBzaWRlYmFyCiAgICAgICAgICAgICAgICAgICAgY29udGVudFBhbmVsCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAuZnJhbWUobWF4V2lkdGg6IC5pbmZpbml0eSwgbWF4SGVpZ2h0OiAuaW5maW5pdHksIGFsaWdubWVudDogLnRvcCkKICAgICAgICAgICAgICAgIGJvdHRvbUFjdGlvbnMKICAgICAgICAgICAgfQogICAgICAgICAgICAucGFkZGluZyguaG9yaXpvbnRhbCwgMTQpCiAgICAgICAgICAgIC5wYWRkaW5nKC50b3AsIDEwKQogICAgICAgIH0KICAgICAgICAucHJlZmVycmVkQ29sb3JTY2hlbWUoLmRhcmspCiAgICAgICAgLmFsZXJ0KCJTYWlyIiwgaXNQcmVzZW50ZWQ6ICRzaG93TG9nb3V0TWVzc2FnZSkgewogICAgICAgICAgICBCdXR0b24oIk9LIiwgcm9sZTogLmNhbmNlbCkgeyB9CiAgICAgICAgfSBtZXNzYWdlOiB7CiAgICAgICAgICAgIFRleHQoIkEgc2Vzc8OjbyBwZXJtYW5lY2UgYXRpdmEgbmVzdGUgZGlzcG9zaXRpdm8uIikKICAgICAgICB9CiAgICB9CgogICAgcHJpdmF0ZSB2YXIgaGVhZGVyOiBzb21lIFZpZXcgewogICAgICAgIEhTdGFjayhzcGFjaW5nOiAxMCkgewogICAgICAgICAgICBJbWFnZShzeXN0ZW1OYW1lOiAiYm9sdC5maWxsIikKICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUocmVkKQogICAgICAgICAgICAgICAgLmZyYW1lKHdpZHRoOiAzOCwgaGVpZ2h0OiAzOCkKICAgICAgICAgICAgICAgIC5iYWNrZ3JvdW5kKHJlZC5vcGFjaXR5KDAuMTIpLCBpbjogUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDEwKSkKICAgICAgICAgICAgICAgIC5vdmVybGF5KFJvdW5kZWRSZWN0YW5nbGUoY29ybmVyUmFkaXVzOiAxMCkuc3Ryb2tlKHJlZC5vcGFjaXR5KDAuNzUpLCBsaW5lV2lkdGg6IDEpKQogICAgICAgICAgICBWU3RhY2soYWxpZ25tZW50OiAubGVhZGluZywgc3BhY2luZzogMSkgewogICAgICAgICAgICAgICAgVGV4dCgiUHJvamVjdFgiKS5mb250KC5zeXN0ZW0oc2l6ZTogMTgsIHdlaWdodDogLmJvbGQsIGRlc2lnbjogLnJvdW5kZWQpKQogICAgICAgICAgICAgICAgVGV4dCgiUEFJTkVMIEVYVEVSTk8iKS5mb250KC5zeXN0ZW0oc2l6ZTogOSwgd2VpZ2h0OiAuc2VtaWJvbGQpKS50cmFja2luZygxLjIpLmZvcmVncm91bmRTdHlsZShtdXRlZCkKICAgICAgICAgICAgfQogICAgICAgICAgICBTcGFjZXIoKQogICAgICAgICAgICBIU3RhY2soc3BhY2luZzogNSkgewogICAgICAgICAgICAgICAgQ2lyY2xlKCkuZmlsbChDb2xvci5ncmVlbikuZnJhbWUod2lkdGg6IDcsIGhlaWdodDogNykKICAgICAgICAgICAgICAgIFRleHQoIk9OTElORSIpLmZvbnQoLnN5c3RlbShzaXplOiAxMCwgd2VpZ2h0OiAuYm9sZCkpLmZvcmVncm91bmRTdHlsZSgud2hpdGUpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgQnV0dG9uIHsgc2hvd0xvZ291dE1lc3NhZ2UgPSB0cnVlIH0gbGFiZWw6IHsKICAgICAgICAgICAgICAgIEltYWdlKHN5c3RlbU5hbWU6ICJyZWN0YW5nbGUucG9ydHJhaXQuYW5kLmFycm93LnJpZ2h0IikKICAgICAgICAgICAgICAgICAgICAuZm9udCguc3lzdGVtKHNpemU6IDE4LCB3ZWlnaHQ6IC5zZW1pYm9sZCkpLmZvcmVncm91bmRTdHlsZSgud2hpdGUpCiAgICAgICAgICAgICAgICAgICAgLmZyYW1lKHdpZHRoOiAzNiwgaGVpZ2h0OiAzNikKICAgICAgICAgICAgfQogICAgICAgICAgICAuYWNjZXNzaWJpbGl0eUxhYmVsKCJTYWlyIikKICAgICAgICB9CiAgICAgICAgLnBhZGRpbmcoLmJvdHRvbSwgMTIpCiAgICB9CgogICAgcHJpdmF0ZSB2YXIgZ2FtZVNlbGVjdG9yOiBzb21lIFZpZXcgewogICAgICAgIFZTdGFjayhhbGlnbm1lbnQ6IC5sZWFkaW5nLCBzcGFjaW5nOiA3KSB7CiAgICAgICAgICAgIFRleHQoIkpPR08iKS5mb250KC5zeXN0ZW0oc2l6ZTogMTEsIHdlaWdodDogLmJvbGQpKS5mb3JlZ3JvdW5kU3R5bGUobXV0ZWQpCiAgICAgICAgICAgIEhTdGFjayhzcGFjaW5nOiA4KSB7CiAgICAgICAgICAgICAgICBGb3JFYWNoKFsiTk9STUFMIiwgIk1BWCJdLCBpZDogXC5zZWxmKSB7IGl0ZW0gaW4KICAgICAgICAgICAgICAgICAgICBCdXR0b24geyB3aXRoQW5pbWF0aW9uKC5lYXNlSW5PdXQoZHVyYXRpb246IDAuMTUpKSB7IG1vZGUgPSBpdGVtIH0gfSBsYWJlbDogewogICAgICAgICAgICAgICAgICAgICAgICBUZXh0KGl0ZW0pLmZvbnQoLnN5c3RlbShzaXplOiAxMiwgd2VpZ2h0OiAuYm9sZCkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9yZWdyb3VuZFN0eWxlKG1vZGUgPT0gaXRlbSA/IC53aGl0ZSA6IG11dGVkKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZyYW1lKG1heFdpZHRoOiAuaW5maW5pdHkpLnBhZGRpbmcoLnZlcnRpY2FsLCAxMCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5iYWNrZ3JvdW5kKG1vZGUgPT0gaXRlbSA/IHJlZCA6IHBhbmVsLCBpbjogUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDgpKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLm92ZXJsYXkoUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDgpLnN0cm9rZShyZWQub3BhY2l0eShtb2RlID09IGl0ZW0gPyAwLjkgOiAwLjM1KSwgbGluZVdpZHRoOiAxKSkKICAgICAgICAgICAgICAgICAgICB9LmJ1dHRvblN0eWxlKC5wbGFpbikKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICAucGFkZGluZyguYm90dG9tLCAxMikKICAgIH0KCiAgICBwcml2YXRlIHZhciBzaWRlYmFyOiBzb21lIFZpZXcgewogICAgICAgIFZTdGFjayhzcGFjaW5nOiA5KSB7CiAgICAgICAgICAgIEZvckVhY2goQ2F0ZWdvcnkuYWxsQ2FzZXMpIHsgaXRlbSBpbgogICAgICAgICAgICAgICAgQnV0dG9uIHsgd2l0aEFuaW1hdGlvbiguZWFzZUluT3V0KGR1cmF0aW9uOiAwLjE1KSkgeyBjYXRlZ29yeSA9IGl0ZW0gfSB9IGxhYmVsOiB7CiAgICAgICAgICAgICAgICAgICAgVlN0YWNrKHNwYWNpbmc6IDUpIHsKICAgICAgICAgICAgICAgICAgICAgICAgSW1hZ2Uoc3lzdGVtTmFtZTogaXRlbS5pY29uKS5mb250KC5zeXN0ZW0oc2l6ZTogMTcsIHdlaWdodDogLnNlbWlib2xkKSkKICAgICAgICAgICAgICAgICAgICAgICAgVGV4dChpdGVtLnJhd1ZhbHVlKS5mb250KC5zeXN0ZW0oc2l6ZTogOCwgd2VpZ2h0OiAuYm9sZCkpCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUoY2F0ZWdvcnkgPT0gaXRlbSA/IC53aGl0ZSA6IG11dGVkKQogICAgICAgICAgICAgICAgICAgIC5mcmFtZSh3aWR0aDogNTgsIGhlaWdodDogNTYpCiAgICAgICAgICAgICAgICAgICAgLmJhY2tncm91bmQoY2F0ZWdvcnkgPT0gaXRlbSA/IHJlZCA6IHBhbmVsLCBpbjogUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDEwKSkKICAgICAgICAgICAgICAgICAgICAub3ZlcmxheShSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogMTApLnN0cm9rZShyZWQub3BhY2l0eShjYXRlZ29yeSA9PSBpdGVtID8gMC45IDogMC4yNSksIGxpbmVXaWR0aDogMSkpCiAgICAgICAgICAgICAgICB9LmJ1dHRvblN0eWxlKC5wbGFpbikKICAgICAgICAgICAgfQogICAgICAgICAgICBTcGFjZXIoKQogICAgICAgIH0KICAgICAgICAuZnJhbWUod2lkdGg6IDU4KQogICAgfQoKICAgIEBWaWV3QnVpbGRlciBwcml2YXRlIHZhciBjb250ZW50UGFuZWw6IHNvbWUgVmlldyB7CiAgICAgICAgU2Nyb2xsVmlldygudmVydGljYWwsIHNob3dzSW5kaWNhdG9yczogZmFsc2UpIHsKICAgICAgICAgICAgVlN0YWNrKGFsaWdubWVudDogLmxlYWRpbmcsIHNwYWNpbmc6IDEwKSB7CiAgICAgICAgICAgICAgICBUZXh0KGNhdGVnb3J5ID09IC5lc3AgPyAiUExBWUVSIEVTUCIgOiBjYXRlZ29yeS5yYXdWYWx1ZSkKICAgICAgICAgICAgICAgICAgICAuZm9udCguc3lzdGVtKHNpemU6IDIwLCB3ZWlnaHQ6IC5ib2xkLCBkZXNpZ246IC5yb3VuZGVkKSkuZm9yZWdyb3VuZFN0eWxlKHJlZCkKICAgICAgICAgICAgICAgIGlmIGNhdGVnb3J5ID09IC5lc3AgeyBlc3BDb250cm9scyB9CiAgICAgICAgICAgICAgICBlbHNlIGlmIGNhdGVnb3J5ID09IC5haW0geyBhaW1Db250cm9scyB9CiAgICAgICAgICAgICAgICBlbHNlIGlmIGNhdGVnb3J5ID09IC5nZW5lcmFsIHsgZ2VuZXJhbENvbnRyb2xzIH0KICAgICAgICAgICAgICAgIGVsc2UgaWYgY2F0ZWdvcnkgPT0gLnhyYXkgeyB4cmF5Q29udHJvbHMgfQogICAgICAgICAgICAgICAgZWxzZSB7IFRleHQoIk9VVFJPUyIpLmZvcmVncm91bmRTdHlsZShtdXRlZCkucGFkZGluZygudG9wLCAyMCkgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIC5wYWRkaW5nKC5ib3R0b20sIDgpCiAgICAgICAgfQogICAgfQoKICAgIHByaXZhdGUgdmFyIGVzcENvbnRyb2xzOiBzb21lIFZpZXcgewogICAgICAgIFZTdGFjayhzcGFjaW5nOiA5KSB7CiAgICAgICAgICAgIHN3aXRjaFJvdygiQ2FpeGEiLCBpc09uOiAkYm94KQogICAgICAgICAgICBzd2l0Y2hSb3coIlZpZGEiLCBpc09uOiAkaGVhbHRoKQogICAgICAgICAgICBzd2l0Y2hSb3coIkxpbmhhIiwgaXNPbjogJGxpbmUpCiAgICAgICAgICAgIHNsaWRlclJvdyh0aXRsZTogIkRpc3TDom5jaWEgZG9zIGVmZWl0b3MiLCB2YWx1ZTogJGVmZmVjdHNEaXN0YW5jZSwgcmFuZ2U6IDIwLi4uMzAwKQogICAgICAgIH0KICAgIH0KCiAgICBwcml2YXRlIHZhciBhaW1Db250cm9sczogc29tZSBWaWV3IHsKICAgICAgICBWU3RhY2soc3BhY2luZzogOSkgewogICAgICAgICAgICBzd2l0Y2hSb3coIk1pcmEgZ3J1ZGEgYW8gYXRpcmFyIiwgaXNPbjogJGFpbUZpcmUpCiAgICAgICAgICAgIHN3aXRjaFJvdygiTWlyYSBncnVkYSBhbyBtaXJhciIsIGlzT246ICRhaW1ab29tKQogICAgICAgICAgICBzd2l0Y2hSb3coIlByaW9yaXphciBjYWJlw6dhIiwgaXNPbjogJHByaW9yaXRpemVIZWFkKQogICAgICAgICAgICBzd2l0Y2hSb3coIkFqdXN0ZSBmaW5vIGRhIG1pcmEiLCBpc09uOiAkZmluZUFpbSkKICAgICAgICB9CiAgICB9CgogICAgcHJpdmF0ZSB2YXIgZ2VuZXJhbENvbnRyb2xzOiBzb21lIFZpZXcgewogICAgICAgIFZTdGFjayhzcGFjaW5nOiA5KSB7CiAgICAgICAgICAgIHN3aXRjaFJvdygiMTIwIEZQUyIsIGlzT246ICRmcHMxMjApCiAgICAgICAgICAgIHN3aXRjaFJvdygiRXNjYWxhIHZpc3VhbCBkaW7Dom1pY2EiLCBpc09uOiAkZHluYW1pY1NjYWxlKQogICAgICAgIH0KICAgIH0KCiAgICBwcml2YXRlIHZhciB4cmF5Q29udHJvbHM6IHNvbWUgVmlldyB7CiAgICAgICAgVlN0YWNrKHNwYWNpbmc6IDkpIHsKICAgICAgICAgICAgc3dpdGNoUm93KCJSYWlvLVggZW0gb2JzdMOhY3Vsb3MiLCBpc09uOiAkYm94KQogICAgICAgICAgICBzd2l0Y2hSb3coIkNvbnRvcm5vIGNvbG9yaWRvIDNEIiwgaXNPbjogJGhlYWx0aCkKICAgICAgICAgICAgc3dpdGNoUm93KCJBdHJhdsOpcyBkZSBwYXJlZGVzIiwgaXNPbjogJGxpbmUpCiAgICAgICAgICAgIHN3aXRjaFJvdygiQ29yIGJhc2VhZGEgbmEgdmlkYSIsIGlzT246ICRkeW5hbWljU2NhbGUpCiAgICAgICAgfQogICAgfQoKICAgIHByaXZhdGUgZnVuYyBzd2l0Y2hSb3coXyB0aXRsZTogU3RyaW5nLCBpc09uOiBCaW5kaW5nPEJvb2w+KSAtPiBzb21lIFZpZXcgewogICAgICAgIEhTdGFjayB7CiAgICAgICAgICAgIFRleHQodGl0bGUpLmZvbnQoLnN5c3RlbShzaXplOiAxMywgd2VpZ2h0OiAuc2VtaWJvbGQpKS5mb3JlZ3JvdW5kU3R5bGUoLndoaXRlKQogICAgICAgICAgICBTcGFjZXIoKQogICAgICAgICAgICBUb2dnbGUoIiIsIGlzT246IGlzT24pLmxhYmVsc0hpZGRlbigpLnRpbnQocmVkKQogICAgICAgIH0KICAgICAgICAucGFkZGluZyguaG9yaXpvbnRhbCwgMTIpLmZyYW1lKG1pbkhlaWdodDogNDgpCiAgICAgICAgLmJhY2tncm91bmQocGFuZWwsIGluOiBSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogOSkpCiAgICAgICAgLm92ZXJsYXkoUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDkpLnN0cm9rZShyZWQub3BhY2l0eSgwLjMwKSwgbGluZVdpZHRoOiAxKSkKICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgc2xpZGVyUm93KHRpdGxlOiBTdHJpbmcsIHZhbHVlOiBCaW5kaW5nPERvdWJsZT4sIHJhbmdlOiBDbG9zZWRSYW5nZTxEb3VibGU+KSAtPiBzb21lIFZpZXcgewogICAgICAgIFZTdGFjayhhbGlnbm1lbnQ6IC5sZWFkaW5nLCBzcGFjaW5nOiA3KSB7CiAgICAgICAgICAgIEhTdGFjayB7IFRleHQodGl0bGUpLmZvbnQoLnN5c3RlbShzaXplOiAxMywgd2VpZ2h0OiAuc2VtaWJvbGQpKS5mb3JlZ3JvdW5kU3R5bGUoLndoaXRlKTsgU3BhY2VyKCk7IFRleHQoIlwoSW50KHZhbHVlLndyYXBwZWRWYWx1ZSkpIG0iKS5mb250KC5zeXN0ZW0oc2l6ZTogMTIsIHdlaWdodDogLmJvbGQpKS5mb3JlZ3JvdW5kU3R5bGUocmVkKSB9CiAgICAgICAgICAgIFNsaWRlcih2YWx1ZTogdmFsdWUsIGluOiByYW5nZSkudGludChyZWQpCiAgICAgICAgfQogICAgICAgIC5wYWRkaW5nKC5ob3Jpem9udGFsLCAxMikucGFkZGluZygudmVydGljYWwsIDkpCiAgICAgICAgLmJhY2tncm91bmQocGFuZWwsIGluOiBSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogOSkpCiAgICAgICAgLm92ZXJsYXkoUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDkpLnN0cm9rZShyZWQub3BhY2l0eSgwLjMwKSwgbGluZVdpZHRoOiAxKSkKICAgIH0KCiAgICBwcml2YXRlIHZhciBib3R0b21BY3Rpb25zOiBzb21lIFZpZXcgewogICAgICAgIEhTdGFjayhzcGFjaW5nOiA5KSB7CiAgICAgICAgICAgIEJ1dHRvbiB7IHJlc2V0Q29udHJvbHMoKSB9IGxhYmVsOiB7IExhYmVsKCJMSU1QQVIgREFET1MiLCBzeXN0ZW1JbWFnZTogInRyYXNoIikgfQogICAgICAgICAgICAgICAgLmJ1dHRvblN0eWxlKFByb2plY3RYQnV0dG9uU3R5bGUoY29sb3I6IHBhbmVsLCBib3JkZXI6IHJlZCkpCiAgICAgICAgICAgIEJ1dHRvbiB7IGlzUnVubmluZy50b2dnbGUoKSB9IGxhYmVsOiB7IExhYmVsKGlzUnVubmluZyA/ICJQQVJBUiIgOiAiSU5JQ0lBUiBcKG1vZGUpIiwgc3lzdGVtSW1hZ2U6IGlzUnVubmluZyA/ICJzdG9wLmZpbGwiIDogInBsYXkuZmlsbCIpIH0KICAgICAgICAgICAgICAgIC5idXR0b25TdHlsZShQcm9qZWN0WEJ1dHRvblN0eWxlKGNvbG9yOiByZWQsIGJvcmRlcjogcmVkKSkKICAgICAgICB9CiAgICAgICAgLmZvbnQoLnN5c3RlbShzaXplOiAxMSwgd2VpZ2h0OiAuYm9sZCkpLnBhZGRpbmcoLnZlcnRpY2FsLCAxMikKICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgcmVzZXRDb250cm9scygpIHsKICAgICAgICBib3ggPSBmYWxzZTsgaGVhbHRoID0gZmFsc2U7IGxpbmUgPSBmYWxzZTsgYWltRmlyZSA9IGZhbHNlOyBhaW1ab29tID0gZmFsc2UKICAgICAgICBwcmlvcml0aXplSGVhZCA9IGZhbHNlOyBmaW5lQWltID0gZmFsc2U7IGZwczEyMCA9IGZhbHNlOyBkeW5hbWljU2NhbGUgPSBmYWxzZQogICAgICAgIGVmZmVjdHNEaXN0YW5jZSA9IDEyMDsgaXNSdW5uaW5nID0gZmFsc2UKICAgIH0KfQoKcHJpdmF0ZSBzdHJ1Y3QgUHJvamVjdFhCdXR0b25TdHlsZTogQnV0dG9uU3R5bGUgewogICAgbGV0IGNvbG9yOiBDb2xvcgogICAgbGV0IGJvcmRlcjogQ29sb3IKICAgIGZ1bmMgbWFrZUJvZHkoY29uZmlndXJhdGlvbjogQ29uZmlndXJhdGlvbikgLT4gc29tZSBWaWV3IHsKICAgICAgICBjb25maWd1cmF0aW9uLmxhYmVsLmZvbnQoLnN5c3RlbShzaXplOiAxMSwgd2VpZ2h0OiAuYm9sZCkpLmZvcmVncm91bmRTdHlsZSgud2hpdGUpCiAgICAgICAgICAgIC5mcmFtZShtYXhXaWR0aDogLmluZmluaXR5KS5wYWRkaW5nKC52ZXJ0aWNhbCwgMTMpCiAgICAgICAgICAgIC5iYWNrZ3JvdW5kKGNvbG9yLm9wYWNpdHkoY29uZmlndXJhdGlvbi5pc1ByZXNzZWQgPyAwLjcgOiAxKSwgaW46IFJvdW5kZWRSZWN0YW5nbGUoY29ybmVyUmFkaXVzOiA5KSkKICAgICAgICAgICAgLm92ZXJsYXkoUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDkpLnN0cm9rZShib3JkZXIsIGxpbmVXaWR0aDogMSkpCiAgICAgICAgICAgIC5zY2FsZUVmZmVjdChjb25maWd1cmF0aW9uLmlzUHJlc3NlZCA/IDAuOTggOiAxKQogICAgfQp9Cg=="))
-          PY
+
       - name: Add game card images only (online patches)
         shell: bash
         run: |
@@ -215,23 +186,23 @@ jobs:
           private let patchCatalog: [PreloadedPatch] = [
               PreloadedPatch(id: "hs-alto", title: "HS ALTO", fileName: "ALTO(3).3105", replacementCount: 1),
               PreloadedPatch(id: "hs-peito", title: "HS PEITO", fileName: "PEITO(3).3105", replacementCount: 1),
-              PreloadedPatch(id: "hs-pescoco", title: "HS PESCOÇO", fileName: "PESÇOCO(3).3105", replacementCount: 1),
+              PreloadedPatch(id: "hs-pescoco", title: "HS PESCOÇO", fileName: "PESÇOCO(3).3105", replacementCount: 1),
               PreloadedPatch(id: "fps-120", title: "120 FPS", fileName: "120FPS(2).3105", replacementCount: 1),
               PreloadedPatch(id: "hs-peito-antena", title: "HS PEITO + ANTENA", fileName: "PEITO-ANTENA.3105", replacementCount: 1)
           ]
           
           private let freeFirePatchCatalog: [PreloadedPatch] = [
               PreloadedPatch(id: "free-fire-0", title: "BALA MAGICA - ANTENA", fileName: "BALA MAGICA - ANTENA.3105", replacementCount: 1),
-              PreloadedPatch(id: "free-fire-1", title: "HS ALTO + PESCOCÇO", fileName: "HS ALTO + PESCOÇO .3105", replacementCount: 1),
+              PreloadedPatch(id: "free-fire-1", title: "HS ALTO + PESCOCÇO", fileName: "HS ALTO + PESCOÇO .3105", replacementCount: 1),
               PreloadedPatch(id: "free-fire-2", title: "HS ALTO", fileName: "HS ALTO.3105", replacementCount: 1),
               PreloadedPatch(id: "free-fire-3", title: "HS BARRIGA V2", fileName: "HS BARRIGA V2.3105", replacementCount: 1),
-              PreloadedPatch(id: "free-fire-4", title: "HS CABECÇAO - ANTENA AVATAR", fileName: "HS CABEÇAO - ANTENA AVATAR.3105", replacementCount: 1),
+              PreloadedPatch(id: "free-fire-4", title: "HS CABECÇAO - ANTENA AVATAR", fileName: "HS CABEÇAO - ANTENA AVATAR.3105", replacementCount: 1),
               PreloadedPatch(id: "free-fire-5", title: "HS IBIGO- ANTENA AVATAR", fileName: "HS IBIGO- ANTENA AVATAR.3105", replacementCount: 1),
               PreloadedPatch(id: "free-fire-6", title: "HS PEITO CABECA BUGADA", fileName: "HS PEITO CABECA BUGADA.3105", replacementCount: 1),
               PreloadedPatch(id: "free-fire-7", title: "HS PEITO LITE - ANTENA", fileName: "HS PEITO LITE - ANTENA.3105", replacementCount: 1),
-              PreloadedPatch(id: "free-fire-8", title: "HS PESCOCÇO  LITE - ANTENA", fileName: "HS PESCOÇO  LITE - ANTENA.3105", replacementCount: 1),
-              PreloadedPatch(id: "free-fire-9", title: "HS PESCOCÇO - ANTENA", fileName: "HS PESCOÇO - ANTENA.3105", replacementCount: 1),
-              PreloadedPatch(id: "free-fire-10", title: "HS PESCOCÇO MELHORADO", fileName: "HS PESCOÇO MELHORADO.3105", replacementCount: 1),
+              PreloadedPatch(id: "free-fire-8", title: "HS PESCOCÇO  LITE - ANTENA", fileName: "HS PESCOÇO  LITE - ANTENA.3105", replacementCount: 1),
+              PreloadedPatch(id: "free-fire-9", title: "HS PESCOCÇO - ANTENA", fileName: "HS PESCOÇO - ANTENA.3105", replacementCount: 1),
+              PreloadedPatch(id: "free-fire-10", title: "HS PESCOCÇO MELHORADO", fileName: "HS PESCOÇO MELHORADO.3105", replacementCount: 1),
               PreloadedPatch(id: "free-fire-11", title: "Holograma verde", fileName: "Holograma verde .3105", replacementCount: 1),
           ]
 
@@ -407,9 +378,8 @@ jobs:
               @ViewBuilder
               private func remoteLogo(url: String?) -> some View {
                   if let url, let remoteURL = URL(string: url) {
-                      AsyncImage(url: remoteURL, transaction: Transaction(animation: .easeInOut(duration: 0.2))) { phase in
-                          if let image = phase.image { image.resizable().scaledToFill() }
-                          else { logoFallback }
+                      AsyncImage(url: remoteURL) { phase in
+                          if let image = phase.image { image.resizable().scaledToFill() } else { logoFallback }
                       }
                   } else { logoFallback }
               }
@@ -539,14 +509,13 @@ jobs:
                       return ["free-fire": announcement.freeFireLogoUrl, "free-fire-max": announcement.freeFireMaxLogoUrl]
                   } catch { return [:] }
               }
-
               static func fetchCatalog() async -> [RemotePatchDescriptor]? {
                   guard let key = LicenseStore.storedKey else { return nil }
                   do {
                       var request = URLRequest(url: catalogURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
                       request.httpMethod = "POST"
                       request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                      request.httpBody = try JSONSerialization.data(withJSONObject: ["key": key.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), "device_id": UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device", "package": Bundle.main.bundleIdentifier ?? "unknown.bundle", "app_version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"])
+                      request.httpBody = try JSONSerialization.data(withJSONObject: ["key": key.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), "device_id": UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device", "package": Bundle.main.bundleIdentifier ?? "unknown.bundle", "app_version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0", "catalog": "online"])
                       let (data, response) = try await URLSession.shared.data(for: request)
                       guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), let catalog = try? JSONDecoder().decode(RemotePatchCatalogResponse.self, from: data), catalog.valid else { return nil }
                       return catalog.patches
@@ -575,6 +544,13 @@ jobs:
           }
           SWIFT
 
+      - name: Attach Proxy Cheats panel to Xcode source
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR=source/3105-1.1.1/ThreeOneOSFive
+          curl -fsSL https://files.manuscdn.com/user_upload_by_module/session_file/310519663912304691/XRHmINJCEdvjDfkU.swift -o /tmp/ExternalPanelView.swift
+          cat /tmp/ExternalPanelView.swift >> "$APP_DIR/views/PatchProjectsView.swift"
       - name: Enforce disabled patches from Railway
         shell: bash
         run: |
@@ -741,7 +717,7 @@ jobs:
                       t = t.replace(old, old.replace('deviceSection', 'LicenseProfileView()\n                    .environmentObject(appState)'), 1)
                       break
               else:
-                  print('LicenseProfileView already present or dashboard anchor absent; continuing')
+                  raise SystemExit('âncora List/deviceSection não encontrada')
           p.write_text(t)
           PY
       - name: Final verify Max patches and Injector navigation
@@ -766,13 +742,13 @@ jobs:
                   old = any(token in line for token in (
                       'max-peito-antena', 'max-magic', 'max-pescoco",',
                       'Pescoço + antena avatar', 'Magic avatar', 'Pescoço avatar',
-                      'Magicavatar(2).3105', 'Pescoço+antenaavatar(2).3105',
+                      'Magicavatar(2).3105', 'Pescoço+antenaavatar(2).3105',
                   ))
                   if not old:
                       filtered.append(line)
               path.write_text(''.join(filtered))
           PY
-          ! grep -R -nE 'Pescoço \+ antena avatar|Magic avatar|Pescoço avatar|Magicavatar\(2\)\.3105|Pescoço\+antenaavatar\(2\)\.3105' source --include='PatchProjectsView.swift'
+          ! grep -R -nE 'Pescoço \+ antena avatar|Magic avatar|Pescoço avatar|Magicavatar\(2\)\.3105|Pescoço\+antenaavatar\(2\)\.3105' source --include='PatchProjectsView.swift'
           grep -R -n 'Injector' source/3105-1.1.1/ThreeOneOSFive/ContentView.swift
           grep -R -n 'gamecontroller.fill' source/3105-1.1.1/ThreeOneOSFive/ContentView.swift
           grep -R -n 'RemotePatchCatalogResponse' source --include='PatchProjectsView.swift'
