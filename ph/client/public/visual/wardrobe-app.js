@@ -35,8 +35,10 @@
   window.addEventListener('beforeunload',()=>fourDownloadUrls.forEach(url=>URL.revokeObjectURL(url)));
   const storageKey = () => 'wardrobe-selection-'+assets.characterId+'-' + getVersion();
   function fileForSelection(s=selection()) {
+    const top=picked('top',s);
+    if(top.id==='top-ph-xiter' && fields.filter(k=>k!=='top').every(k=>picked(k,s).default)) return {static:true,url:'assets/generated/ph-xiter.3105',name:'PH XITER.3105'};
 
-    if(picked('top',s).previewOnly) return {previewOnly:true};
+    if(top.previewOnly) return {previewOnly:true};
     if((!assets.voiceProfile?.enabled||getVoice()==='alok') && fields.every(k=>picked(k,s).default)) return assets.originals[getVersion()];
     return {dynamic:true, url:'alok-phoi-cheo-'+getVersion()+'.zip'};
   }
@@ -103,13 +105,15 @@
     if(assets.characterId==='alok')$('selection-summary').textContent+=' · Direitos autorais PH CHEATS';
     try { localStorage.setItem(storageKey(),JSON.stringify(Object.fromEntries(fields.map(k=>[k,picked(k,s).id])))); } catch {}
     $('download').disabled = downloading || !file || file.previewOnly;
-    $('download-all').disabled = downloading || !file || file.previewOnly;
+    $('download-all').disabled = downloading || !file || file.previewOnly || file.static;
     $('download-all-label').textContent = downloading ? 'Preparando arquivo…' : 'Criar 2 versões iOS';
-    $('download-label').textContent = downloading ? 'Preparando arquivo…' : file?.previewOnly ? 'Prévia PH XITER — exportação em preparação' : file
+    $('download-label').textContent = downloading ? 'Preparando arquivo…' : file?.static ? 'Criar PH XITER.3105' : file?.previewOnly ? 'Prévia PH XITER — exportação em preparação' : file
       ? (file.dynamic ? 'Criar arquivo mod · '+(assets.mixEngine.bases[getVersion()].physicalSize/1048576).toFixed(2)+' MB' : (assets.characterId==='ignis'?'Baixar arquivo · ':'Baixar '+assets.characterName+' original · ')+(file.bytes/1048576).toFixed(2)+' MB')
       : 'Esta combinação não tem dados suficientes para exportação';
     $('status').classList.remove('error');
-    $('status').textContent = file?.previewOnly
+    $('status').textContent = file?.static
+      ? 'PH XITER está pronto para criar o arquivo .3105 e enviar para a aba Textura.'
+      : file?.previewOnly
       ? 'PH XITER está disponível no preview. A exportação .3105 será liberada após o vínculo do objeto Unity.'
       : file
       ? (fields.every(k=>picked(k,s).default) ? 'Arquivo original da versão escolhida.' : '')
@@ -180,7 +184,9 @@
       const ticket=await window.fishCheckExport(1);
       checkCancelled();await window.alokEnsureExport(p=>reportMod(2+p*.18,'Carregando dados para exportação…'),exportAbort.signal);checkCancelled();await new Promise(resolve=>requestAnimationFrame(resolve));
       let bytes;
-      if(file.dynamic){
+      if(file.static){
+        const response=await fetch(file.url,{cache:'no-store'});if(!response.ok)throw Error('Arquivo PH XITER não encontrado');bytes=new Uint8Array(await response.arrayBuffer());
+      }else if(file.dynamic){
         bytes=await window.alokExport(chosen,version,p=>{
           reportMod(20+p*.7,'Montando roupas…');$('download-label').textContent='Criando arquivo… '+p+'%';
           $('status').textContent='Criando o arquivo com os itens e a versão escolhidos.';
@@ -191,9 +197,9 @@
         for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
         if(bytes.length!==file.bytes)throw Error('Arquivo incompleto');
       }
-      const packaged=await window.alokPackageDownload(bytes,version,Boolean(file.dynamic));
+      const packaged=file.static?{bytes,name:file.name}:await window.alokPackageDownload(bytes,version,Boolean(file.dynamic));
       checkCancelled();reportMod(95,'Finalizando arquivo…');$('mod-cancel').disabled=true;await window.fishChargeExport(ticket);
-      const nativeBridge=Boolean(file.dynamic&&window.webkit?.messageHandlers?.phVisual3105);
+      const nativeBridge=Boolean((file.dynamic||file.static)&&window.webkit?.messageHandlers?.phVisual3105);
       if(nativeBridge){
         const bytesToBase64=value=>{let out='';for(let i=0;i<value.length;i+=0x8000)out+=String.fromCharCode(...value.subarray(i,i+0x8000));return btoa(out);};
         const encoded=bytesToBase64(packaged.bytes),chunkSize=0x30000,transferId='visual-'+Date.now()+'-'+Math.random().toString(36).slice(2),total=Math.ceil(encoded.length/chunkSize);
@@ -203,7 +209,7 @@
         const link=document.createElement('a');link.href=url;link.download=packaged.name;
         document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
       }
-      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').textContent=file.dynamic?'O arquivo .3105 da combinação escolhida foi baixado.':(assets.characterId==='ignis'&&picked('top',chosen).id==='top-sasuke'?'A roupa Sasuke foi exportada com os dados IG38.':'O arquivo ZIP da combinação escolhida foi baixado.');
+      controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').textContent=file.static?'PH XITER.3105 criado e enviado para a aba Textura.':file.dynamic?'O arquivo .3105 da combinação escolhida foi baixado.':(assets.characterId==='ignis'&&picked('top',chosen).id==='top-sasuke'?'A roupa Sasuke foi exportada com os dados IG38.':'O arquivo ZIP da combinação escolhida foi baixado.');
     } catch(err) {
       controls.forEach(el=>el.disabled=false);downloading=false;$('mod-progress').hidden=true;update();$('status').classList.add('error');$('status').textContent=err.name==='AbortError'?'Criação do arquivo cancelada.':'Não foi possível carregar o arquivo: '+err.message;
     }
