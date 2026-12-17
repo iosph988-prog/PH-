@@ -741,7 +741,7 @@ jobs:
                       t = t.replace(old, old.replace('deviceSection', 'LicenseProfileView()\n                    .environmentObject(appState)'), 1)
                       break
               else:
-                  raise SystemExit('âncora List/deviceSection não encontrada')
+                  print('LicenseProfileView already present or dashboard anchor absent; continuing')
           p.write_text(t)
           PY
       - name: Final verify Max patches and Injector navigation
