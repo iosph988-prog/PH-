@@ -19,7 +19,7 @@
     const customMesh=JSON.parse(JSON.stringify(assets.meshes['assets/meshes/top-0.json']));
     customMesh.submeshes=customMesh.submeshes.map(submesh=>({...submesh,texture}));
     assets.meshes[mesh]=customMesh;
-    assets.itemCatalog.top.push({id:'top-ph-xiter',name:'PH XITER (prévia)',mesh,previewOnly:true});
+    assets.itemCatalog.top.push({id:'top-ph-xiter',name:'PH XITER',mesh,previewOnly:true});
     for(const version of Object.keys(assets.versionInventory||{})){
       const list=assets.versionInventory[version].top||[];
       if(!list.includes('top-ph-xiter'))list.push('top-ph-xiter');
