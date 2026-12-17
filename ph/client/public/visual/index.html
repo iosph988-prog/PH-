@@ -490,7 +490,7 @@ function loadWardrobeScript(src){return new Promise((resolve,reject)=>{const scr
 window.alokBoot=(async()=>{
  const assets=await window.alokLoadPayload('./wardrobe-b6178fca57b6.gz?v=ptbr-20261130',5789396,p=>{document.getElementById('preview-message').textContent='Carregando roupas… '+p+'%';});
  window.__alokPackedAssets=assets;
- await loadWardrobeScript('./wardrobe-app.js');
+	 await loadWardrobeScript('./wardrobe-app.js?v=20261217-ph-xiter');
  if(!window.alokWardrobe)throw new Error('Não foi possível iniciar os dados das roupas.');
  await window.alokWardrobe.ready;
  await loadWardrobeScript('./wardrobe-preview-fixed.js?v=20261013-2');
