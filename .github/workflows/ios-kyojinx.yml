@@ -2654,6 +2654,22 @@ jobs:
           p.write_text(text[:start] + "\n" + web)
           print("CONFIG reference layout applied")
           PY
+      - name: Keep bottom PROXY SKINS PROFILE CONFIG tabs neutral black
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          text = text.replace(".compositingGroup().colorMultiply(themeColor)", "")
+          text = text.replace(".foregroundStyle(themeColor).tint(themeColor)", ".foregroundStyle(.white).tint(.white)")
+          text = text.replace(".foregroundStyle(themeColor)\n", ".foregroundStyle(.white)\n")
+          p.write_text(text)
+          print("Bottom navigation kept neutral")
+          PY
       - name: Build original archive and IPA
         shell: bash
         run: |
