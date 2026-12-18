@@ -1695,6 +1695,10 @@ jobs:
           import sys
           app = Path(sys.argv[1])
           replacements = {
+              "https://api-production-182c.up.railway.app/api/license/validate": 'PHEncryptedString.decrypt("validation")',
+              "https://api-production-182c.up.railway.app/api/patches/catalog": 'PHEncryptedString.decrypt("catalog")',
+              "https://api-production-182c.up.railway.app/api/patches/external/catalog": 'PHEncryptedString.decrypt("external")',
+              "https://api-production-182c.up.railway.app/api/announcement": 'PHEncryptedString.decrypt("announcement")',
               "https://ph-api-production-afdd7f09.up.railway.app/api/license/validate": 'PHEncryptedString.decrypt("validation")',
               "https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog": 'PHEncryptedString.decrypt("catalog")',
               "https://ph-api-production-afdd7f09.up.railway.app/api/patches/external/catalog": 'PHEncryptedString.decrypt("external")',
