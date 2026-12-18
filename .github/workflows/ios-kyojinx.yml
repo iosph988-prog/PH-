@@ -2578,7 +2578,30 @@ jobs:
           start = text.find(marker)
           if start < 0:
               raise SystemExit("ProxyConfigView not found")
-          replacement = r'''private struct ProxyConfigView: View {
+          text = text.replace("PlexusBackground()", "ProxyPlexusBackground()")
+          web = r'''private struct ProxyPlexusBackground: View {
+              @AppStorage("proxyAccentHue") private var webHue = 0.60
+              @AppStorage("proxyRGBEnabled") private var webRGB = false
+              var body: some View {
+                  TimelineView(.animation(minimumInterval: 0.08)) { timeline in
+                      Canvas { context, size in
+                          let time = timeline.date.timeIntervalSinceReferenceDate
+                          let hue = webRGB ? (time / 7.0).truncatingRemainder(dividingBy: 1.0) : webHue
+                          let color = Color(hue: hue, saturation: 0.86, brightness: 1.0)
+                          for index in 0..<10 {
+                              let x = CGFloat(index) / 9.0 * size.width
+                              var path = Path(); path.move(to: CGPoint(x: x, y: 0)); path.addLine(to: CGPoint(x: size.width - x, y: size.height))
+                              context.stroke(path, with: .color(color.opacity(0.16)), lineWidth: 0.8)
+                          }
+                          for index in 0..<12 {
+                              let point = CGPoint(x: CGFloat((index * 83) % 100) / 100.0 * size.width, y: CGFloat((index * 47) % 100) / 100.0 * size.height)
+                              context.fill(Path(ellipseIn: CGRect(x: point.x - 2, y: point.y - 2, width: 4, height: 4)), with: .color(color.opacity(0.72)))
+                          }
+                      }
+                  }
+              }
+          }
+          ''' + r'''private struct ProxyConfigView: View {
               @Binding var hue: Double
               @AppStorage("proxyAccentHue") private var storedHue = 0.60
               @AppStorage("proxyRGBEnabled") private var rgbEnabled = false
@@ -2628,7 +2651,7 @@ jobs:
               }
           }
           '''
-          p.write_text(text[:start] + replacement)
+          p.write_text(text[:start] + web)
           print("CONFIG reference layout applied")
           PY
       - name: Build original archive and IPA
