@@ -2723,6 +2723,24 @@ jobs:
           p.write_text(text)
           print("All bottom tab theme references neutralized")
           PY
+      - name: Restore original fixed blue theme
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          text = text.replace("Color(hue: proxyRGBEnabled ? liveHue : proxyHue, saturation: 0.85, brightness: 1.0)", "Color.blue")
+          text = text.replace("Color(hue: proxyWebRGB ? (time / 7.0).truncatingRemainder(dividingBy: 1.0) : proxyWebHue, saturation: 0.86, brightness: 1.0)", "Color.blue")
+          text = text.replace("Color(hue: hue, saturation: 0.85, brightness: 1.0)", "Color.blue")
+          text = text.replace("private var proxyRGBEnabled = false", "private var proxyRGBEnabled = false")
+          text = text.replace(".background(selectedColor, in: RoundedRectangle(cornerRadius: 16))", ".background(Color.blue, in: RoundedRectangle(cornerRadius: 16))")
+          p.write_text(text)
+          print("Original fixed blue theme restored")
+          PY
       - name: Build original archive and IPA
         shell: bash
         run: |
