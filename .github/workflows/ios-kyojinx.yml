@@ -2401,6 +2401,37 @@ jobs:
               exploit.write_text(source)
           PYFIX
 
+      - name: Remove TEXTURA External and MISC tabs
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR=source/3105-1.1.1/ThreeOneOSFive
+          NAV_SWIFT="$APP_DIR/helpers/AppTabNavigationState.swift"
+          CONTENT_SWIFT="$APP_DIR/ContentView.swift"
+          python3 - "$NAV_SWIFT" "$CONTENT_SWIFT" <<'PYREMOVE'
+          from pathlib import Path
+          import re, sys
+          nav, content = map(Path, sys.argv[1:])
+          n = nav.read_text()
+          n = re.sub(r'return \[[^\]]*\]\.filter\(isVisible\)', 'return [.patches].filter(isVisible)', n)
+          nav.write_text(n)
+          c = content.read_text()
+          compact = '''    private var compactLayout: some View {
+              TabView(selection: tabSelection) {
+                  sectionContent(.patches)
+                      .tabItem { CompactTabLabel(title: "PROXY", systemImage: "scope") }
+                      .tag(AppSection.patches.rawValue)
+              }
+          }
+          '''
+          c, count = re.subn(r'(?s)    private var compactLayout: some View \{.*?    private var regularLayout', compact + '    private var regularLayout', c, count=1)
+          if count == 0:
+              raise SystemExit('compact layout not found')
+          c = re.sub(r'ForEach\(\[AppSection\.patches,?[^\]]*\]', 'ForEach([AppSection.patches]', c)
+          c = c.replace('[.patches, .external, .texture, .misc]', '[.patches]')
+          c = c.replace('[.patches, .external, .texture]', '[.patches]')
+          content.write_text(c)
+          PYREMOVE
       - name: Build original archive and IPA
         shell: bash
         run: |
