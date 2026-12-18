@@ -2536,7 +2536,9 @@ jobs:
           start = text.find("private struct PlexusBackground: View {")
           if start < 0:
               raise SystemExit("PlexusBackground not found")
-          end = text.find("\nprivate struct", start + 1)
+          end = text.find("\nprivate struct ProxyConfigView", start + 1)
+          if end < 0:
+              end = text.find("\nstruct ", start + 1)
           if end < 0:
               end = len(text)
           if end < 0:
