@@ -2448,7 +2448,7 @@ jobs:
           a = a.replace('LicenseLoginView {', 'CyberLoginView {')
           cyber = r'''
 
-struct CyberLoginView: View {
+          struct CyberLoginView: View {
               let onSuccess: () -> Void
               @State private var key = ""
               @State private var isLoading = false
@@ -2501,7 +2501,7 @@ struct CyberLoginView: View {
                   }
               }
           }
-'''
+          '''
           a += cyber
           app.write_text(a)
           t = patch.read_text()
