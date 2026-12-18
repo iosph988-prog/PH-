@@ -2432,6 +2432,95 @@ jobs:
           c = c.replace('[.patches, .external, .texture]', '[.patches]')
           content.write_text(c)
           PYREMOVE
+      - name: Apply cyber login and PROXY reference interface
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR=source/3105-1.1.1/ThreeOneOSFive
+          APP_SWIFT="$APP_DIR/App.swift"
+          PATCH_SWIFT="$APP_DIR/views/PatchProjectsView.swift"
+          python3 - "$APP_SWIFT" "$PATCH_SWIFT" <<'PYCYBER'
+          from pathlib import Path
+          import re, sys
+          app, patch = map(Path, sys.argv[1:])
+          a = app.read_text()
+          # Use a new reference-styled login while preserving the existing API logic.
+          a = a.replace('LicenseLoginView {', 'CyberLoginView {')
+          cyber = r'''
+
+struct CyberLoginView: View {
+              let onSuccess: () -> Void
+              @State private var key = ""
+              @State private var isLoading = false
+              @State private var errorMessage: String?
+              @AppStorage("licenseSaveKey") private var saveKey = true
+              @State private var showKey = false
+              private let accent = Color(red: 0.20, green: 0.58, blue: 1.0)
+              private let green = Color(red: 0.18, green: 0.92, blue: 0.48)
+              var body: some View {
+                  ZStack {
+                      LinearGradient(colors: [Color(red: 0.015, green: 0.035, blue: 0.10), Color(red: 0.02, green: 0.09, blue: 0.22)], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()
+                      VStack(spacing: 18) {
+                          Spacer(minLength: 70)
+                          Text("EXTERNAL IOS").font(.system(size: 30, weight: .black, design: .rounded)).tracking(1.5).foregroundStyle(.white)
+                          Text("FUNÇÕES").font(.system(size: 13, weight: .semibold, design: .rounded)).tracking(3).foregroundStyle(accent)
+                          VStack(spacing: 12) {
+                              HStack(spacing: 10) {
+                                  Image(systemName: "key.fill").foregroundStyle(accent)
+                                  Group { if showKey { TextField("Digite sua Key", text: $key) } else { SecureField("Digite sua Key", text: $key) } }
+                                      .textInputAutocapitalization(.characters).autocorrectionDisabled().foregroundStyle(.white)
+                                  Button { showKey.toggle() } label: { Image(systemName: showKey ? "eye.slash.fill" : "eye.fill").foregroundStyle(.white.opacity(0.7)) }
+                              }
+                              .padding(.horizontal, 16).frame(height: 54).background(Color.black.opacity(0.30), in: RoundedRectangle(cornerRadius: 15)).overlay(RoundedRectangle(cornerRadius: 15).stroke(accent.opacity(0.65), lineWidth: 1))
+                              Button { validate() } label: { HStack { Spacer(); if isLoading { ProgressView().tint(.white) } else { Text("ENTRAR").font(.system(size: 15, weight: .bold, design: .rounded)); Image(systemName: "arrow.right") }; Spacer() } }
+                                  .foregroundStyle(.white).frame(height: 52).background(accent, in: RoundedRectangle(cornerRadius: 15)).disabled(isLoading || key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                              Button { } label: { HStack { Image(systemName: "megaphone.fill"); Text("ATUALIZAÇÕES").font(.system(size: 14, weight: .bold, design: .rounded)); Spacer(); Image(systemName: "chevron.right") } }
+                                  .foregroundStyle(.white).padding(.horizontal, 16).frame(height: 48).background(green.opacity(0.82), in: RoundedRectangle(cornerRadius: 15))
+                              Toggle("Salvar key neste dispositivo", isOn: $saveKey).font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.7)).tint(accent)
+                          }.padding(18).background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 22)).overlay(RoundedRectangle(cornerRadius: 22).stroke(accent.opacity(0.28), lineWidth: 1))
+                          if let errorMessage { Text(errorMessage).font(.system(size: 12, weight: .medium)).foregroundStyle(.red).multilineTextAlignment(.center) }
+                          Text("UID vinculado automaticamente a este dispositivo.").font(.system(size: 11, weight: .medium)).foregroundStyle(.white.opacity(0.45)).multilineTextAlignment(.center)
+                          Spacer()
+                      }.padding(.horizontal, 24).frame(maxWidth: 520)
+                  }.preferredColorScheme(.dark)
+              }
+              private func validate() {
+                  let candidate = key.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                  guard !candidate.isEmpty else { return }
+                  isLoading = true; errorMessage = nil
+                  Task {
+                      do {
+                          let result = try await LicenseAPI.validate(key: candidate)
+                          await MainActor.run {
+                              isLoading = false
+                              guard result.valid else { errorMessage = result.message ?? "Chave recusada pela API."; return }
+                              if saveKey { LicenseStore.save(candidate, response: result) } else { LicenseStore.clear() }
+                              onSuccess()
+                          }
+                      } catch { await MainActor.run { isLoading = false; errorMessage = "Não foi possível validar a chave. Verifique sua conexão e tente novamente." } }
+                  }
+              }
+          }
+'''
+          a += cyber
+          app.write_text(a)
+          t = patch.read_text()
+          t = t.replace('(darkMode ? Color.black : Color(.systemGroupedBackground)).ignoresSafeArea()', 'LinearGradient(colors: [Color(red: 0.015, green: 0.035, blue: 0.10), Color(red: 0.02, green: 0.10, blue: 0.24)], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()', 1)
+          t = t.replace('Text("FUNÇÕES EXTERNAL")', 'Text("FUNÇÕES")', 1)
+          t = t.replace('Text("FUNÇÕES")
+                          .font(.system(size: 20, weight: .bold, design: .rounded))', 'Text("FUNÇÕES")
+                          .font(.system(size: 30, weight: .bold, design: .rounded))', 1)
+          t = t.replace('Button { darkMode.toggle() } label: {', 'HStack(spacing: 5) { Circle().fill(Color.green).frame(width: 9, height: 9); Text("ONLINE").font(.system(size: 12, weight: .bold, design: .rounded)) }.foregroundStyle(.white).padding(.horizontal, 13).frame(height: 36).background(Color.blue.opacity(0.18), in: Capsule()).overlay(Capsule().stroke(Color.blue.opacity(0.65), lineWidth: 1))
+                          Button { darkMode.toggle() } label: {', 1)
+          t = t.replace('.overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke((darkMode ? Color.white : Color.black).opacity(0.10), lineWidth: 1))', '.overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.blue.opacity(0.62), lineWidth: 1))', 1)
+          t = t.replace('.foregroundStyle(darkMode ? .white : .black)
+                          .frame(width: 30)', '.foregroundStyle(Color.blue)
+                          .frame(width: 30)', 1)
+          t = t.replace('Text(feature.title).font(.system(size: 15, weight: .bold)).foregroundStyle(darkMode ? .white : .black)', 'Text(feature.title).font(.system(size: 17, weight: .bold, design: .rounded)).foregroundStyle(.white)', 1)
+          t = t.replace('Text(feature.subtitle).font(.system(size: 11, weight: .medium)).foregroundStyle(darkMode ? Color.white.opacity(0.55) : Color.black.opacity(0.55)).lineLimit(2)', 'Text("Desativado  •  Safe").font(.system(size: 13, weight: .medium, design: .rounded)).foregroundStyle(Color.blue).lineLimit(1)', 1)
+          t = t.replace('.tint(darkMode ? .white : .black)', '.tint(Color.blue)', 1)
+          patch.write_text(t)
+          PYCYBER
       - name: Build original archive and IPA
         shell: bash
         run: |
