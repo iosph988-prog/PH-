@@ -2590,8 +2590,10 @@ jobs:
                           let color = Color(hue: hue, saturation: 0.86, brightness: 1.0)
                           let anchors: [(CGFloat, CGFloat)] = [(0.08,0.18),(0.28,0.12),(0.52,0.22),(0.80,0.14),(0.16,0.44),(0.42,0.38),(0.68,0.48),(0.92,0.40),(0.08,0.76),(0.34,0.68),(0.60,0.80),(0.86,0.70)]
                           let points = anchors.enumerated().map { index, anchor in
-                              CGPoint(x: anchor.0 * size.width + CGFloat(sin(time * 0.55 + Double(index))) * 9,
-                                      y: anchor.1 * size.height + CGFloat(cos(time * 0.42 + Double(index) * 0.7)) * 9)
+                              let phase = Double(index) * 1.37
+                              let driftX = sin(time * (0.16 + Double(index % 3) * 0.025) + phase) * 24 + cos(time * 0.11 + phase * 0.6) * 11
+                              let driftY = cos(time * (0.13 + Double(index % 4) * 0.018) + phase * 0.8) * 26 + sin(time * 0.09 + phase) * 10
+                              return CGPoint(x: anchor.0 * size.width + CGFloat(driftX), y: anchor.1 * size.height + CGFloat(driftY))
                           }
                           for i in points.indices {
                               for j in (i + 1)..<points.count {
