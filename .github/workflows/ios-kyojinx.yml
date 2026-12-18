@@ -2651,7 +2651,7 @@ jobs:
               }
           }
           '''
-          p.write_text(text[:start] + web)
+          p.write_text(text[:start] + "\n" + web)
           print("CONFIG reference layout applied")
           PY
       - name: Build original archive and IPA
