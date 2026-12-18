@@ -2699,6 +2699,30 @@ jobs:
           p.write_text(text)
           print("Bottom tab bar background fixed to black")
           PY
+      - name: Force all bottom tabs to ignore dynamic theme
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          start = text.find("private var bottomNav: some View")
+          if start >= 0:
+              end = text.find("private func navItem", start)
+              if end < 0:
+                  end = len(text)
+              section = text[start:end]
+              section = section.replace("themeColor", "Color.white")
+              section = section.replace("colorMultiply(Color.white)", "")
+              section = section.replace(".background(Color.white", ".background(Color.black")
+              section = section.replace(".tint(Color.white)", ".tint(.white)")
+              text = text[:start] + section + text[end:]
+          p.write_text(text)
+          print("All bottom tab theme references neutralized")
+          PY
       - name: Build original archive and IPA
         shell: bash
         run: |
