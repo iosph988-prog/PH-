@@ -2684,6 +2684,21 @@ jobs:
           p.write_text(text)
           print("Bottom navigation kept neutral")
           PY
+      - name: Fix bottom tab bar background to black
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          text = text.replace(".background(Color(red: 0.015, green: 0.025, blue: 0.07).opacity(0.97))", ".background(Color.black.opacity(0.97))")
+          text = text.replace(".overlay(Rectangle().fill(Color.blue.opacity(0.14)).frame(height: 1), alignment: .top)", ".overlay(Rectangle().fill(Color.black.opacity(0.90)).frame(height: 1), alignment: .top)")
+          p.write_text(text)
+          print("Bottom tab bar background fixed to black")
+          PY
       - name: Build original archive and IPA
         shell: bash
         run: |
