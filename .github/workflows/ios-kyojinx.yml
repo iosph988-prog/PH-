@@ -2588,14 +2588,26 @@ jobs:
                           let time = timeline.date.timeIntervalSinceReferenceDate
                           let hue = webRGB ? (time / 7.0).truncatingRemainder(dividingBy: 1.0) : webHue
                           let color = Color(hue: hue, saturation: 0.86, brightness: 1.0)
-                          for index in 0..<10 {
-                              let x = CGFloat(index) / 9.0 * size.width
-                              var path = Path(); path.move(to: CGPoint(x: x, y: 0)); path.addLine(to: CGPoint(x: size.width - x, y: size.height))
-                              context.stroke(path, with: .color(color.opacity(0.16)), lineWidth: 0.8)
+                          let anchors: [(CGFloat, CGFloat)] = [(0.08,0.18),(0.28,0.12),(0.52,0.22),(0.80,0.14),(0.16,0.44),(0.42,0.38),(0.68,0.48),(0.92,0.40),(0.08,0.76),(0.34,0.68),(0.60,0.80),(0.86,0.70)]
+                          let points = anchors.enumerated().map { index, anchor in
+                              CGPoint(x: anchor.0 * size.width + CGFloat(sin(time * 0.55 + Double(index))) * 9,
+                                      y: anchor.1 * size.height + CGFloat(cos(time * 0.42 + Double(index) * 0.7)) * 9)
                           }
-                          for index in 0..<12 {
-                              let point = CGPoint(x: CGFloat((index * 83) % 100) / 100.0 * size.width, y: CGFloat((index * 47) % 100) / 100.0 * size.height)
-                              context.fill(Path(ellipseIn: CGRect(x: point.x - 2, y: point.y - 2, width: 4, height: 4)), with: .color(color.opacity(0.72)))
+                          for i in points.indices {
+                              for j in (i + 1)..<points.count {
+                                  let dx = points[i].x - points[j].x
+                                  let dy = points[i].y - points[j].y
+                                  let distance = sqrt(dx * dx + dy * dy)
+                                  if distance < 210 {
+                                      var path = Path(); path.move(to: points[i]); path.addLine(to: points[j])
+                                      let alpha = max(0.035, 0.24 - distance / 900)
+                                      context.stroke(path, with: .color(color.opacity(alpha)), lineWidth: 0.8)
+                                  }
+                              }
+                          }
+                          for (index, point) in points.enumerated() {
+                              let pulse = 2.0 + CGFloat((sin(time * 1.6 + Double(index)) + 1) * 0.7)
+                              context.fill(Path(ellipseIn: CGRect(x: point.x - pulse, y: point.y - pulse, width: pulse * 2, height: pulse * 2)), with: .color(color.opacity(0.78)))
                           }
                       }
                   }
