@@ -1905,10 +1905,18 @@ jobs:
           from pathlib import Path
           old = "https://api-production-182c.up.railway.app"
           new = "https://ph-api-production-afdd7f09.up.railway.app"
+          old_alt = "https://api-key-external.up.railway.app"
+          replacements = {
+              old: new,
+              old_alt: new,
+              "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBw": "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcA==",
+          }
           root = Path("source/3105-1.1.1/ThreeOneOSFive")
           for path in root.rglob("*.swift"):
               text = path.read_text()
-              updated = text.replace(old, new)
+              updated = text
+              for source, target in replacements.items():
+                  updated = updated.replace(source, target)
               if updated != text:
                   path.write_text(updated)
           PY2
