@@ -837,6 +837,41 @@ jobs:
               }
           }
           SWIFT
+      - name: Refresh remote 3105 catalog on app resume
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY2'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          if '@Environment(\\.scenePhase) private var scenePhase' not in text:
+              text = text.replace('          struct PatchProjectsView: View {\n', '          struct PatchProjectsView: View {\n              @Environment(\\.scenePhase) private var scenePhase\n', 1)
+          marker = """                  .task {
+                      async let catalog = RemotePatchAPI.fetchCatalog()
+                      async let logos = RemotePatchAPI.fetchLogos()
+                      remoteCatalog = await catalog
+                      logoURLs = await logos
+                      logoURLs[\"free-fire\"] = \"https://www.mediafire.com/convkey/ac33/8hej9hlezr3bgjm5g.jpg\"
+                      logoURLs[\"free-fire-max\"] = \"https://www.mediafire.com/convkey/8df6/7ecmqoxldlbnh85g.jpg\"
+                  }
+"""
+          replacement = marker + """                  .onChange(of: scenePhase) { phase in
+                      guard phase == .active else { return }
+                      Task { @MainActor in
+                          remoteCatalog = await RemotePatchAPI.fetchCatalog()
+                      }
+                  }
+"""
+          if '.onChange(of: scenePhase)' not in text:
+              if marker not in text:
+                  raise SystemExit('PatchProjectsView task marker not found')
+              text = text.replace(marker, replacement, 1)
+          p.write_text(text)
+          PY2
+          grep -q 'scenePhase' "$PATCH_SWIFT"
           cat > /tmp/external-panel.b64 <<'B64'
           aW1wb3J0IFN3aWZ0VUkKaW1wb3J0IFVJS2l0Cgpwcml2YXRlIGZpbmFsIGNsYXNzIEV4dGVybmFs
           RlBTTW9uaXRvcjogTlNPYmplY3QsIE9ic2VydmFibGVPYmplY3QgewogICAgQFB1Ymxpc2hlZCB2
