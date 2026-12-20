@@ -2757,67 +2757,67 @@ jobs:
           if "SafariPairingCard()" not in text:
               text = text.replace(marker, marker + '\n                              SafariPairingCard()', 1)
           helper = r'''
-
-private struct SafariPairingResponse: Decodable {
-    let code: String
-    let expiresAt: Double
-}
-
-private struct SafariPairingCard: View {
-    @State private var code: String?
-    @State private var expiresAt: Date?
-    @State private var isLoading = false
-    @State private var message: String?
-
-    private let endpoint = URL(string: "https://control-3105-production.up.railway.app/api/trpc/pairing.createCode")!
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Image(systemName: "safari.fill")
-                Text("CONECTAR AO SAFARI").font(.system(size: 16, weight: .bold, design: .rounded))
-                Spacer()
-            }.foregroundStyle(Color.blue)
-            Text(code == nil ? "Gere um código temporário para liberar este dispositivo no painel Safari." : "Informe este código no painel do Safari. Ele expira em poucos minutos.")
-                .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.62)).lineSpacing(2)
-            if let code {
-                Text(code).font(.system(size: 30, weight: .black, design: .monospaced)).tracking(3).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 12).background(Color.blue.opacity(0.18), in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.blue.opacity(0.7), lineWidth: 1))
-            }
-            if let message { Text(message).font(.system(size: 11, weight: .medium)).foregroundStyle(.white.opacity(0.62)) }
-            Button { generate() } label: {
-                HStack { if isLoading { ProgressView().tint(.white) }; Image(systemName: "link"); Text(code == nil ? "GERAR CÓDIGO" : "GERAR NOVO CÓDIGO") }
-                    .font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 46).background(Color.blue, in: RoundedRectangle(cornerRadius: 12))
-            }.disabled(isLoading)
-        }.padding(15).background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.blue.opacity(0.42), lineWidth: 1))
-    }
-
-    private func generate() {
-        guard let key = LicenseStore.storedKey, !isLoading else { message = "Valide a chave antes de parear."; return }
-        isLoading = true; message = nil
-        let device = UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device"
-        let package = Bundle.main.bundleIdentifier ?? "unknown.bundle"
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let input: [String: Any] = ["json": ["key": key, "deviceId": device, "packageName": package, "appVersion": version]]
-        var request = URLRequest(url: endpoint); request.httpMethod = "POST"; request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: input)
-        URLSession.shared.dataTask(with: request) { data, response, error in
-            DispatchQueue.main.async {
-                defer { isLoading = false }
-                guard let data, let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), error == nil else { message = "Não foi possível gerar o código. Verifique a conexão."; return }
-                do {
-                    let envelope = try JSONDecoder().decode(TRPCEnvelope<SafariPairingResponse>.self, from: data)
-                    code = envelope.result.data.json.code; expiresAt = Date(timeIntervalSince1970: envelope.result.data.json.expiresAt / 1000); message = "Código pronto para informar no Safari."
-                } catch { message = "A API respondeu em formato inválido." }
-            }
-        }.resume()
-    }
-}
-
-private struct TRPCEnvelope<T: Decodable>: Decodable {
-    struct Result: Decodable { struct DataValue: Decodable { let json: T }; let data: DataValue }
-    let result: Result
-}
-'''
+          
+          private struct SafariPairingResponse: Decodable {
+              let code: String
+              let expiresAt: Double
+          }
+          
+          private struct SafariPairingCard: View {
+              @State private var code: String?
+              @State private var expiresAt: Date?
+              @State private var isLoading = false
+              @State private var message: String?
+          
+              private let endpoint = URL(string: "https://control-3105-production.up.railway.app/api/trpc/pairing.createCode")!
+          
+              var body: some View {
+                  VStack(alignment: .leading, spacing: 10) {
+                      HStack {
+                          Image(systemName: "safari.fill")
+                          Text("CONECTAR AO SAFARI").font(.system(size: 16, weight: .bold, design: .rounded))
+                          Spacer()
+                      }.foregroundStyle(Color.blue)
+                      Text(code == nil ? "Gere um código temporário para liberar este dispositivo no painel Safari." : "Informe este código no painel do Safari. Ele expira em poucos minutos.")
+                          .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.62)).lineSpacing(2)
+                      if let code {
+                          Text(code).font(.system(size: 30, weight: .black, design: .monospaced)).tracking(3).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 12).background(Color.blue.opacity(0.18), in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.blue.opacity(0.7), lineWidth: 1))
+                      }
+                      if let message { Text(message).font(.system(size: 11, weight: .medium)).foregroundStyle(.white.opacity(0.62)) }
+                      Button { generate() } label: {
+                          HStack { if isLoading { ProgressView().tint(.white) }; Image(systemName: "link"); Text(code == nil ? "GERAR CÓDIGO" : "GERAR NOVO CÓDIGO") }
+                              .font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 46).background(Color.blue, in: RoundedRectangle(cornerRadius: 12))
+                      }.disabled(isLoading)
+                  }.padding(15).background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.blue.opacity(0.42), lineWidth: 1))
+              }
+          
+              private func generate() {
+                  guard let key = LicenseStore.storedKey, !isLoading else { message = "Valide a chave antes de parear."; return }
+                  isLoading = true; message = nil
+                  let device = UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device"
+                  let package = Bundle.main.bundleIdentifier ?? "unknown.bundle"
+                  let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+                  let input: [String: Any] = ["json": ["key": key, "deviceId": device, "packageName": package, "appVersion": version]]
+                  var request = URLRequest(url: endpoint); request.httpMethod = "POST"; request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                  request.httpBody = try? JSONSerialization.data(withJSONObject: input)
+                  URLSession.shared.dataTask(with: request) { data, response, error in
+                      DispatchQueue.main.async {
+                          defer { isLoading = false }
+                          guard let data, let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), error == nil else { message = "Não foi possível gerar o código. Verifique a conexão."; return }
+                          do {
+                              let envelope = try JSONDecoder().decode(TRPCEnvelope<SafariPairingResponse>.self, from: data)
+                              code = envelope.result.data.json.code; expiresAt = Date(timeIntervalSince1970: envelope.result.data.json.expiresAt / 1000); message = "Código pronto para informar no Safari."
+                          } catch { message = "A API respondeu em formato inválido." }
+                      }
+                  }.resume()
+              }
+          }
+          
+          private struct TRPCEnvelope<T: Decodable>: Decodable {
+              struct Result: Decodable { struct DataValue: Decodable { let json: T }; let data: DataValue }
+              let result: Result
+          }
+          '''
           if "private struct SafariPairingCard" not in text:
               text += helper
           p.write_text(text)
