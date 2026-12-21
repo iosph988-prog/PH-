@@ -2751,7 +2751,7 @@ jobs:
           import sys
           p = Path(sys.argv[1])
           text = p.read_text()
-          marker = '                      logoURLs["free-fire-max"] = "https://www.mediafire.com/convkey/8df6/7ecmqoxldlbnhm85g.jpg"'
+          marker = 'logoURLs["free-fire-max"] = "https://www.mediafire.com/convkey/8df6/7ecmqoxldlbnhm85g.jpg"'
           if marker not in text:
               raise SystemExit("catalog task marker not found")
           addition = '''
