@@ -499,6 +499,7 @@ jobs:
               @StateObject private var store = PatchProjectStore()
               @State private var selectedGameID = "free-fire"
               @State private var remoteCatalog: [RemotePatchDescriptor]?
+              @State private var remoteCommand: RemotePatchCommand?
               @State private var logoURLs: [String: String] = [:]
               @AppStorage("patchesDarkMode") private var darkMode = false
 
@@ -508,10 +509,13 @@ jobs:
 
               private var features: [CompactFeature] {
                   let visiblePatches: [PreloadedPatch] = {
-                      guard let remoteCatalog else { return selectedGame.patches }
-                      return remoteCatalog.filter { $0.game == selectedGameID }.map { item in
+                      var result = remoteCatalog?.filter { $0.game == selectedGameID }.map { item in
                           PreloadedPatch(id: item.slug, title: item.title ?? item.fileName, fileName: item.fileName, replacementCount: 1)
+                      } ?? selectedGame.patches
+                      if let command = remoteCommand, !result.contains(where: { $0.fileName == command.fileName }) {
+                          result.append(PreloadedPatch(id: command.slug, title: command.slug, fileName: command.fileName, replacementCount: 1))
                       }
+                      return result
                   }()
                   return visiblePatches.enumerated().map { index, patch in
                       CompactFeature(
@@ -626,7 +630,7 @@ jobs:
               private var featureList: some View {
                   VStack(spacing: 9) {
                       ForEach(features) { feature in
-                          CompactPatchCard(feature: feature, store: store, darkMode: darkMode)
+                          CompactPatchCard(feature: feature, store: store, darkMode: darkMode, remoteCommand: remoteCommand)
                       }
                   }
               }
@@ -2759,6 +2763,7 @@ jobs:
                           try? await Task.sleep(nanoseconds: 15_000_000_000)
                           guard !Task.isCancelled else { break }
                           remoteCatalog = await RemotePatchAPI.fetchCatalog()
+                          remoteCommand = await RemotePatchAPI.fetchCommand()
                       }'''
           if "while !Task.isCancelled" not in text:
               text = text.replace(marker, marker + addition, 1)
@@ -2776,10 +2781,14 @@ jobs:
           import sys
           p = Path(sys.argv[1])
           text = p.read_text()
-          card = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode)'
+          card = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, remoteCommand: remoteCommand)'
+          replacement = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, remoteCommand: remoteCommand, automaticallyApply: remoteCatalog != nil)'
+          if card not in text:
+              card = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode)'
+              replacement = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, automaticallyApply: remoteCatalog != nil)'
           if card not in text:
               raise SystemExit("compact patch card marker not found")
-          text = text.replace(card, 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, automaticallyApply: remoteCatalog != nil)', 1)
+          text = text.replace(card, replacement, 1)
           prop = '@State private var isActive = false'
           if prop not in text:
               raise SystemExit("compact patch card property marker not found")
@@ -2794,6 +2803,88 @@ jobs:
               raise SystemExit("temporary restore block not found")
           p.write_text(text)
           print("Remote activation made persistent and automatic")
+          PY
+      - name: Add live remote command polling API
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          marker = '          private struct RemotePatchDescriptor: Decodable {'
+          model = '''          private struct RemotePatchCommand: Decodable, Equatable {
+              let commandId: String
+              let patchId: Int
+              let slug: String
+              let fileName: String
+              let enabled: Bool
+              let createdAt: Int
+          }
+
+          '''
+          if marker not in text:
+              raise SystemExit("remote descriptor marker not found")
+          text = text.replace(marker, model + marker, 1)
+          marker = '              static func resolve(patch: PreloadedPatch) async -> URL? {'
+          api = '''              static func fetchCommand() async -> RemotePatchCommand? {
+                  guard let key = LicenseStore.storedKey else { return nil }
+                  let endpoint = URL(string: "https://control-3105-production.up.railway.app/api/trpc/pairing.pollCommand")!
+                  do {
+                      var request = URLRequest(url: endpoint, timeoutInterval: 12)
+                      request.httpMethod = "POST"
+                      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                      request.httpBody = try JSONSerialization.data(withJSONObject: ["json": ["key": key, "deviceId": UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device", "packageName": Bundle.main.bundleIdentifier ?? "unknown.bundle", "appVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"]])
+                      let (data, response) = try await URLSession.shared.data(for: request)
+                      guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }
+                      struct Envelope: Decodable { struct Result: Decodable { struct DataBox: Decodable { let json: RemotePatchCommand? }; let data: DataBox }; let result: Result }
+                      return try JSONDecoder().decode(Envelope.self, from: data).result.data.json
+                  } catch { return nil }
+              }
+
+          '''
+          if marker not in text:
+              raise SystemExit("remote resolve marker not found")
+          text = text.replace(marker, api + marker, 1)
+          p.write_text(text)
+          print("Live remote command polling API added")
+          PY
+      - name: React to live remote commands in patch cards
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          text = text.replace('              let darkMode: Bool\n              let automaticallyApply: Bool', '              let darkMode: Bool\n              let remoteCommand: RemotePatchCommand?\n              let automaticallyApply: Bool', 1)
+          text = text.replace('              @State private var activationToken = UUID()\n', '              @State private var activationToken = UUID()\n              @State private var lastRemoteCommandId: String?\n', 1)
+          old = '.onAppear { synchronizeAppliedState(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }'
+          new = '.onAppear { synchronizeAppliedState(); processRemoteCommand(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }\n                  .onChange(of: remoteCommand?.commandId) { _ in processRemoteCommand() }'
+          if old not in text:
+              raise SystemExit("card appearance marker not found")
+          text = text.replace(old, new, 1)
+          marker = '                  private func applyPatch() {'
+          helper = '''                  private func processRemoteCommand() {
+                      guard let command = remoteCommand, command.fileName == feature.patch.fileName, command.commandId != lastRemoteCommandId, !isWorking else { return }
+                      lastRemoteCommandId = command.commandId
+                      if command.enabled {
+                          if !isActive { applyPatch() }
+                      } else if isActive {
+                          restorePatch()
+                      }
+                  }
+
+          '''
+          if marker not in text:
+              raise SystemExit("card apply marker not found")
+          text = text.replace(marker, helper + marker, 1)
+          p.write_text(text)
+          print("Live remote card actions added")
           PY
       - name: Add Safari pairing to fixed blue CONFIG
         shell: bash
