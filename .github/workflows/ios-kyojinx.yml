@@ -2870,7 +2870,7 @@ jobs:
           text = text.replace(old, new, 1)
           marker = '        private func applyPatch() {'
           helper = '''                  private func processRemoteCommand() {
-                      guard let command = remoteCommand, command.fileName == feature.patch.fileName, command.commandId != lastRemoteCommandId, !isWorking else { return }
+                      guard let command = remoteCommand, (command.fileName == feature.patch.fileName || command.slug == feature.patch.id), command.commandId != lastRemoteCommandId, !isWorking else { return }
                       lastRemoteCommandId = command.commandId
                       if command.enabled {
                           if !isActive { applyPatch() }
@@ -2906,7 +2906,7 @@ jobs:
           if '.onChange(of: remoteCommand?.commandId)' not in segment:
               segment = segment.replace('.onAppear { synchronizeAppliedState(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }', '.onAppear { synchronizeAppliedState(); processRemoteCommand(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }\n        .onChange(of: remoteCommand?.commandId) { _ in processRemoteCommand() }', 1)
           if 'private func processRemoteCommand()' not in segment:
-              helper = '    private func processRemoteCommand() {\n        guard let command = remoteCommand, command.fileName == feature.patch.fileName, command.commandId != lastRemoteCommandId, !isWorking else { return }\n        lastRemoteCommandId = command.commandId\n        if command.enabled {\n            if !isActive { applyPatch() }\n        } else if isActive {\n            restorePatch()\n        }\n    }\n\n'
+              helper = '    private func processRemoteCommand() {\n        guard let command = remoteCommand, (command.fileName == feature.patch.fileName || command.slug == feature.patch.id), command.commandId != lastRemoteCommandId, !isWorking else { return }\n        lastRemoteCommandId = command.commandId\n        if command.enabled {\n            if !isActive { applyPatch() }\n        } else if isActive {\n            restorePatch()\n        }\n    }\n\n'
               segment = segment.replace('    private func applyPatch() {', helper + '    private func applyPatch() {', 1)
           text = text[:start] + segment + text[end:]
           p.write_text(text)
