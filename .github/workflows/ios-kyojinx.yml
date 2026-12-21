@@ -2822,12 +2822,18 @@ jobs:
                   let package = Bundle.main.bundleIdentifier ?? "unknown.bundle"
                   let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
                   let input: [String: Any] = ["json": ["key": key, "deviceId": device, "packageName": package, "appVersion": version]]
-                  var request = URLRequest(url: endpoint); request.httpMethod = "POST"; request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                  var request = URLRequest(url: endpoint); request.httpMethod = "POST"; request.setValue("application/json", forHTTPHeaderField: "Content-Type"); request.setValue("application/json", forHTTPHeaderField: "Accept")
                   request.httpBody = try? JSONSerialization.data(withJSONObject: input)
                   URLSession.shared.dataTask(with: request) { data, response, error in
                       DispatchQueue.main.async {
                           defer { isLoading = false }
-                          guard let data, let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), error == nil else { message = "Não foi possível gerar o código. Verifique a conexão."; return }
+                          guard let http = response as? HTTPURLResponse, error == nil else { message = "Não foi possível conectar ao painel Safari."; return }
+                          guard let data else { message = "O painel Safari não retornou resposta."; return }
+                          guard (200..<300).contains(http.statusCode) else {
+                              if let envelope = try? JSONDecoder().decode(TRPCErrorEnvelope.self, from: data), let detail = envelope.error.json.message, !detail.isEmpty { message = detail }
+                              else { message = "Pareamento recusado pela API (HTTP \(http.statusCode)). Verifique a chave e o dispositivo." }
+                              return
+                          }
                           do {
                               let envelope = try JSONDecoder().decode(TRPCEnvelope<SafariPairingResponse>.self, from: data)
                               code = envelope.result.data.json.code; expiresAt = Date(timeIntervalSince1970: envelope.result.data.json.expiresAt / 1000); message = "Código pronto para informar no Safari."
@@ -2840,6 +2846,11 @@ jobs:
           private struct TRPCEnvelope<T: Decodable>: Decodable {
               struct Result: Decodable { struct DataValue: Decodable { let json: T }; let data: DataValue }
               let result: Result
+          }
+          
+          private struct TRPCErrorEnvelope: Decodable {
+              struct ErrorValue: Decodable { struct JSONValue: Decodable { let message: String? }; let json: JSONValue }
+              let error: ErrorValue
           }
           '''
           if "private struct SafariPairingCard" not in text:
