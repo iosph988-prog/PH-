@@ -2765,6 +2765,40 @@ jobs:
           p.write_text(text)
           print("Automatic remote patch sync added")
           PY
+      - name: Make remote activation persistent and automatic
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          card = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode)'
+          if card not in text:
+              raise SystemExit("compact patch card marker not found")
+          text = text.replace(card, 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, automaticallyApply: remoteCatalog != nil)', 1)
+          prop = '              let darkMode: Bool\n              @State private var isActive = false'
+          if prop not in text:
+              raise SystemExit("compact patch card property marker not found")
+          text = text.replace(prop, '              let darkMode: Bool\n              let automaticallyApply: Bool\n              @State private var isActive = false', 1)
+          appearance = '                  .onAppear { synchronizeAppliedState() }'
+          if appearance not in text:
+              raise SystemExit("compact patch appearance marker not found")
+          text = text.replace(appearance, '                  .onAppear { synchronizeAppliedState(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }', 1)
+          restore_block = '''                          try? await Task.sleep(nanoseconds: 5_000_000_000)
+                          await MainActor.run {
+                              guard activationToken == token, isActive else { return }
+                              restorePatch()
+                          }
+          '''
+          if restore_block not in text:
+              raise SystemExit("temporary restore block not found")
+          text = text.replace(restore_block, '', 1)
+          p.write_text(text)
+          print("Remote activation made persistent and automatic")
+          PY
       - name: Add Safari pairing to fixed blue CONFIG
         shell: bash
         run: |
