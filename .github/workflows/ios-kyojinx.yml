@@ -2741,6 +2741,30 @@ jobs:
           p.write_text(text)
           print("Original fixed blue theme restored")
           PY
+      - name: Add automatic remote patch sync while IPA is open
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          marker = '                      logoURLs["free-fire-max"] = "https://www.mediafire.com/convkey/8df6/7ecmqoxldlbnhm85g.jpg"'
+          if marker not in text:
+              raise SystemExit("catalog task marker not found")
+          addition = '''
+                      while !Task.isCancelled {
+                          try? await Task.sleep(nanoseconds: 15_000_000_000)
+                          guard !Task.isCancelled else { break }
+                          remoteCatalog = await RemotePatchAPI.fetchCatalog()
+                      }'''
+          if "while !Task.isCancelled" not in text:
+              text = text.replace(marker, marker + addition, 1)
+          p.write_text(text)
+          print("Automatic remote patch sync added")
+          PY
       - name: Add Safari pairing to fixed blue CONFIG
         shell: bash
         run: |
