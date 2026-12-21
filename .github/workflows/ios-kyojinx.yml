@@ -2868,7 +2868,7 @@ jobs:
           if old not in text:
               raise SystemExit("card appearance marker not found")
           text = text.replace(old, new, 1)
-          marker = '                  private func applyPatch() {'
+          marker = '        private func applyPatch() {'
           helper = '''                  private func processRemoteCommand() {
                       guard let command = remoteCommand, command.fileName == feature.patch.fileName, command.commandId != lastRemoteCommandId, !isWorking else { return }
                       lastRemoteCommandId = command.commandId
