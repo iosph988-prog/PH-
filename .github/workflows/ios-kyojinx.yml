@@ -2814,8 +2814,8 @@ jobs:
           import sys
           p = Path(sys.argv[1])
           text = p.read_text()
-          marker = '          private struct RemotePatchDescriptor: Decodable {'
-          model = '''          private struct RemotePatchCommand: Decodable, Equatable {
+          marker = 'private struct RemotePatchDescriptor: Decodable {'
+          model = '''private struct RemotePatchCommand: Decodable, Equatable {
               let commandId: String
               let patchId: Int
               let slug: String
