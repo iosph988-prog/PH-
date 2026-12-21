@@ -2772,7 +2772,6 @@ jobs:
           PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
           python3 - "$PATCH_SWIFT" <<'PY'
           from pathlib import Path
-          import re
           import sys
           p = Path(sys.argv[1])
           text = p.read_text()
@@ -2780,10 +2779,10 @@ jobs:
           if card not in text:
               raise SystemExit("compact patch card marker not found")
           text = text.replace(card, 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, automaticallyApply: remoteCatalog != nil)', 1)
-          prop_pattern = r'(\s+let darkMode: Bool\n)(\s+@State private var isActive = false)'
-          text, prop_count = re.subn(prop_pattern, r'\1              let automaticallyApply: Bool\n\2', text, count=1)
-          if prop_count != 1:
+          prop = '@State private var isActive = false'
+          if prop not in text:
               raise SystemExit("compact patch card property marker not found")
+          text = text.replace(prop, 'let automaticallyApply: Bool\n              @State private var isActive = false', 1)
           appearance = '                  .onAppear { synchronizeAppliedState() }'
           if appearance not in text:
               raise SystemExit("compact patch appearance marker not found")
