@@ -559,6 +559,7 @@ jobs:
                       logoURLs = await logos
                       logoURLs["free-fire"] = "https://www.mediafire.com/convkey/ac33/8hej9hlezr3bgjm5g.jpg"
                       logoURLs["free-fire-max"] = "https://www.mediafire.com/convkey/8df6/7ecmqoxldlbnhm85g.jpg"
+                          remoteCommand = await RemotePatchAPI.fetchCommand()
                   }
               }
 
@@ -2760,7 +2761,7 @@ jobs:
               raise SystemExit("catalog task marker not found")
           addition = '''
                       while !Task.isCancelled {
-                          try? await Task.sleep(nanoseconds: 15_000_000_000)
+                          try? await Task.sleep(nanoseconds: 2_000_000_000)
                           guard !Task.isCancelled else { break }
                           remoteCatalog = await RemotePatchAPI.fetchCatalog()
                           remoteCommand = await RemotePatchAPI.fetchCommand()
@@ -2870,10 +2871,9 @@ jobs:
           text = text.replace(old, new, 1)
           marker = '        private func applyPatch() {'
           helper = '''                  private func processRemoteCommand() {
-                      guard let command = remoteCommand, (command.fileName == feature.patch.fileName || command.slug == feature.patch.id), command.commandId != lastRemoteCommandId, !isWorking else { return }
-                      lastRemoteCommandId = command.commandId
+                      guard let command = remoteCommand, (command.fileName.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(feature.patch.fileName.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame || command.slug.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(feature.patch.id.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame), command.commandId != lastRemoteCommandId, !isWorking else { return }
                       if command.enabled {
-                          if !isActive { applyPatch() }
+                          if !isActive { applyPatch() } else { lastRemoteCommandId = command.commandId }
                       } else if isActive {
                           restorePatch()
                       }
@@ -2906,7 +2906,7 @@ jobs:
           if '.onChange(of: remoteCommand?.commandId)' not in segment:
               segment = segment.replace('.onAppear { synchronizeAppliedState(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }', '.onAppear { synchronizeAppliedState(); processRemoteCommand(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }\n        .onChange(of: remoteCommand?.commandId) { _ in processRemoteCommand() }', 1)
           if 'private func processRemoteCommand()' not in segment:
-              helper = '    private func processRemoteCommand() {\n        guard let command = remoteCommand, (command.fileName == feature.patch.fileName || command.slug == feature.patch.id), command.commandId != lastRemoteCommandId, !isWorking else { return }\n        lastRemoteCommandId = command.commandId\n        if command.enabled {\n            if !isActive { applyPatch() }\n        } else if isActive {\n            restorePatch()\n        }\n    }\n\n'
+              helper = '    private func processRemoteCommand() {\n        guard let command = remoteCommand, (command.fileName.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(feature.patch.fileName.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame || command.slug.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(feature.patch.id.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame), command.commandId != lastRemoteCommandId, !isWorking else { return }\n        if command.enabled {\n            if !isActive { applyPatch() } else { lastRemoteCommandId = command.commandId }\n        } else if isActive {\n            restorePatch()\n        } else {\n            lastRemoteCommandId = command.commandId\n        }\n    }\n\n'
               segment = segment.replace('    private func applyPatch() {', helper + '    private func applyPatch() {', 1)
           text = text[:start] + segment + text[end:]
           p.write_text(text)
