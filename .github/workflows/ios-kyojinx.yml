@@ -2782,10 +2782,10 @@ jobs:
           p = Path(sys.argv[1])
           text = p.read_text()
           card = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, remoteCommand: remoteCommand)'
-          replacement = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, remoteCommand: remoteCommand, automaticallyApply: remoteCatalog != nil)'
+          replacement = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, remoteCommand: remoteCommand, automaticallyApply: false)'
           if card not in text:
               card = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode)'
-              replacement = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, automaticallyApply: remoteCatalog != nil)'
+              replacement = 'CompactPatchCard(feature: feature, store: store, darkMode: darkMode, automaticallyApply: false)'
           if card not in text:
               raise SystemExit("compact patch card marker not found")
           text = text.replace(card, replacement, 1)
