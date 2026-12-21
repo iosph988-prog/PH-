@@ -726,6 +726,7 @@ jobs:
                           let decoded = try PatchPackageCodec.decode(data, password: nil)
                           let receipt = try DevicePatchService.apply(project: decoded.project)
                           await MainActor.run { activeReceipt = receipt; isActive = true; isWorking = false }
+                          if let command = remoteCommand { await RemotePatchAPI.reportCommand(commandId: command.commandId, status: "applied") }
                           try? await Task.sleep(nanoseconds: 5_000_000_000)
                           await MainActor.run {
                               guard activationToken == token, isActive else { return }
@@ -733,6 +734,8 @@ jobs:
                           }
                       } catch {
                           await MainActor.run { isWorking = false; alertMessage = error.localizedDescription }
+                          if let command = remoteCommand { await RemotePatchAPI.reportCommand(commandId: command.commandId, status: "error", errorMessage: error.localizedDescription) }
+                          if let command = remoteCommand { await RemotePatchAPI.reportCommand(commandId: command.commandId, status: "error", errorMessage: error.localizedDescription) }
                       }
                   }
               }
@@ -745,6 +748,7 @@ jobs:
                       do {
                           try DevicePatchService.restore(receipt: receipt)
                           await MainActor.run { activeReceipt = nil; isActive = false; isWorking = false }
+                          if let command = remoteCommand { await RemotePatchAPI.reportCommand(commandId: command.commandId, status: "restored") }
                       } catch {
                           await MainActor.run { isWorking = false; alertMessage = error.localizedDescription }
                       }
@@ -820,7 +824,21 @@ jobs:
                       return catalog.patches
                   } catch { return nil }
               }
-              static func resolve(patch: PreloadedPatch) async -> URL? {
+              static func reportCommand(commandId: String, status: String, errorMessage: String? = nil) async {
+          guard let key = LicenseStore.storedKey else { return }
+          let endpoint = URL(string: "https://control-3105-production.up.railway.app/api/trpc/pairing.reportCommand")!
+          do {
+          var request = URLRequest(url: endpoint, timeoutInterval: 12)
+          request.httpMethod = "POST"
+          request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+          var payload: [String: Any] = ["key": key, "deviceId": UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device", "packageName": Bundle.main.bundleIdentifier ?? "unknown.bundle", "appVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0", "commandId": commandId, "status": status]
+          if let errorMessage { payload["errorMessage"] = errorMessage }
+          request.httpBody = try JSONSerialization.data(withJSONObject: ["json": payload])
+          _ = try await URLSession.shared.data(for: request)
+          } catch { }
+          }
+
+          static func resolve(patch: PreloadedPatch) async -> URL? {
                   guard let key = LicenseStore.storedKey else { return cachedFile(named: patch.fileName) }
                   do {
                       var request = URLRequest(url: catalogURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
