@@ -164,7 +164,7 @@ jobs:
           replacement = r"""enum AppUpdateChecker {
               static let dismissedVersionKey = "update.dismissedVersion"
               struct Offer: Identifiable { let id = UUID(); let version: String; let url: URL }
-              static let apiURL = URL(string: String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9hbm5vdW5jZW1lbnQ=")!, encoding: .utf8)!)!
+              static let apiURL = URL(string: String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvYW5ub3VuY2VtZW50")!, encoding: .utf8)!)!
               static func dismiss(version: String) { UserDefaults.standard.set(version, forKey: dismissedVersionKey) }
               static func check() async -> Offer? {
                   do {
@@ -783,8 +783,8 @@ jobs:
           }
 
           private enum RemotePatchAPI {
-              private static let catalogURL = URL(string: String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2NhdGFsb2c=")!, encoding: .utf8)!)!
-              private static let announcementURL = URL(string: String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9hbm5vdW5jZW1lbnQ=")!, encoding: .utf8)!)!
+              private static let catalogURL = URL(string: String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvcGF0Y2hlcy9jYXRhbG9n")!, encoding: .utf8)!)!
+              private static let announcementURL = URL(string: String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvYW5ub3VuY2VtZW50")!, encoding: .utf8)!)!
               static func cachedFile(named name: String) -> URL? {
                   let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("RemotePatches", isDirectory: true)
                   let url = dir.appendingPathComponent(name)
@@ -1613,8 +1613,8 @@ jobs:
           import base64, sys
           app = Path(sys.argv[1])
           urls = {
-              'https://ph-api-production-afdd7f09.up.railway.app/api/announcement': 'aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9hbm5vdW5jZW1lbnQ=',
-              'https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog': 'aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2NhdGFsb2c=',
+              'https://ph-api-production-afdd7f09.up.railway.app/api/announcement': 'aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvYW5ub3VuY2VtZW50',
+              'https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog': 'aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvcGF0Y2hlcy9jYXRhbG9n',
               'https://ph-api-production-afdd7f09.up.railway.app/api/patches/external/catalog': 'aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2V4dGVybmFsL2NhdGFsb2c='
           }
           for path in app.rglob('*.swift'):
@@ -1710,9 +1710,9 @@ jobs:
           }
           oldToken = 'String(data: Data(base64Encoded: "cGhfY1BQSFhxMGdhZ2k5Znk4VE4zWHlPSnVEcHcwWGJOa194RkJmT2x4Nk1taw==")!, encoding: .utf8)!'
           legacy = {
-              'String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2NhdGFsb2c=")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("catalog")',
+              'String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvcGF0Y2hlcy9jYXRhbG9n")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("catalog")',
               'String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2V4dGVybmFsL2NhdGFsb2c=")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("external")',
-              'String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9hbm5vdW5jZW1lbnQ=")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("announcement")',
+              'String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvYW5ub3VuY2VtZW50")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("announcement")',
           }
           for path in app.rglob("*.swift"):
               text = path.read_text()
