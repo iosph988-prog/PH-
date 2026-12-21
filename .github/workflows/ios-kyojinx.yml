@@ -2886,6 +2886,32 @@ jobs:
           p.write_text(text)
           print("Live remote card actions added")
           PY
+      - name: Normalize live command card scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCH_SWIFT=source/3105-1.1.1/ThreeOneOSFive/views/PatchProjectsView.swift
+          python3 - "$PATCH_SWIFT" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          text = p.read_text()
+          start = text.index('private struct CompactPatchCard: View {')
+          end = text.index('\nprivate struct RemotePatchCommand:', start)
+          segment = text[start:end]
+          if 'let remoteCommand: RemotePatchCommand?' not in segment:
+              segment = segment.replace('let darkMode: Bool\n', 'let darkMode: Bool\n    let remoteCommand: RemotePatchCommand?\n', 1)
+          if '@State private var lastRemoteCommandId' not in segment:
+              segment = segment.replace('@State private var activationToken = UUID()\n', '@State private var activationToken = UUID()\n    @State private var lastRemoteCommandId: String?\n', 1)
+          if '.onChange(of: remoteCommand?.commandId)' not in segment:
+              segment = segment.replace('.onAppear { synchronizeAppliedState(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }', '.onAppear { synchronizeAppliedState(); processRemoteCommand(); if automaticallyApply && !isActive && !isWorking { applyPatch() } }\n        .onChange(of: remoteCommand?.commandId) { _ in processRemoteCommand() }', 1)
+          if 'private func processRemoteCommand()' not in segment:
+              helper = '    private func processRemoteCommand() {\n        guard let command = remoteCommand, command.fileName == feature.patch.fileName, command.commandId != lastRemoteCommandId, !isWorking else { return }\n        lastRemoteCommandId = command.commandId\n        if command.enabled {\n            if !isActive { applyPatch() }\n        } else if isActive {\n            restorePatch()\n        }\n    }\n\n'
+              segment = segment.replace('    private func applyPatch() {', helper + '    private func applyPatch() {', 1)
+          text = text[:start] + segment + text[end:]
+          p.write_text(text)
+          print("Live command card scope normalized")
+          PY
       - name: Add Safari pairing to fixed blue CONFIG
         shell: bash
         run: |
