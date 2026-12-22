@@ -88,6 +88,10 @@ jobs:
           
 
 
+      - name: Install LLVM LLD linker
+        shell: bash
+        run: brew install --quiet llvm
+
       - name: Build using the uploaded project's clean build script
         
         shell: bash
@@ -106,7 +110,16 @@ jobs:
           
           cd "$PROJECT_DIR"
           
-          export FF_CLANG="$(xcrun --find clang)"
+          LLVM_PREFIX="$(brew --prefix llvm)"
+          TOOLS_DIR="$RUNNER_TEMP/ff-tools"
+          mkdir -p "$TOOLS_DIR"
+          ln -sf "$LLVM_PREFIX/bin/clang" "$TOOLS_DIR/clang"
+          ln -sf "$LLVM_PREFIX/bin/ld64.lld" "$TOOLS_DIR/ld64.lld.exe"
+          ln -sf "$LLVM_PREFIX/bin/ld.lld" "$TOOLS_DIR/ld.lld.exe"
+          test -x "$TOOLS_DIR/ld64.lld.exe"
+          test -x "$TOOLS_DIR/ld.lld.exe"
+          export FF_TOOLS_ROOT="$TOOLS_DIR"
+          export FF_CLANG="$TOOLS_DIR/clang"
           export FF_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
           
           pwsh -NoLogo -NoProfile -NonInteractive -File ./build_clean.ps1
