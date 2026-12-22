@@ -106,6 +106,8 @@ jobs:
           
           cd "$PROJECT_DIR"
           
+          export FF_CLANG="$(xcrun --find clang)"
+          
           pwsh -NoLogo -NoProfile -NonInteractive -File ./build_clean.ps1
           
 
@@ -148,6 +150,7 @@ jobs:
           
           retention-days: 7
           
+
 
 
 
