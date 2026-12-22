@@ -107,6 +107,7 @@ jobs:
           cd "$PROJECT_DIR"
           
           export FF_CLANG="$(xcrun --find clang)"
+          export FF_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
           
           pwsh -NoLogo -NoProfile -NonInteractive -File ./build_clean.ps1
           
