@@ -1,73 +1,211 @@
 name: Build uploaded external iOS project IPA
 
+
+
 on:
+
   push:
+  
     branches:
+    
       - manus/ipa-build-externalproject
+      
     paths:
+    
       - 'EXTERNALPROJECTIOS27.227.3(2).zip'
+      
       - '.github/workflows/build-external-ipa.yml'
+      
   workflow_dispatch:
+  
+
 
 permissions:
+
   contents: read
+  
+
 
 concurrency:
+
   group: external-ipa-${{ github.ref }}
+  
   cancel-in-progress: false
+  
+
 
 jobs:
+
   build:
+  
     runs-on: macos-15
+    
     timeout-minutes: 45
+    
     steps:
+    
       - name: Checkout selected branch
+        
         uses: actions/checkout@v4
+        
+
 
       - name: Validate uploaded package
+        
         shell: bash
+        
         run: |
+          
           set -euo pipefail
+          
           test -s 'EXTERNALPROJECTIOS27.227.3(2).zip'
+          
           test -s '3105-1.1.1-original.tar.gz'
+          
           unzip -tq 'EXTERNALPROJECTIOS27.227.3(2).zip'
+          
+
 
       - name: Prepare package and base archive
+        
         shell: bash
+        
         run: |
+          
           set -euo pipefail
+          
           mkdir -p "$GITHUB_WORKSPACE/staging" "$GITHUB_WORKSPACE/dist"
+          
           unzip -q 'EXTERNALPROJECTIOS27.227.3(2).zip' -d "$GITHUB_WORKSPACE/staging"
+          
           cp '3105-1.1.1-original.tar.gz' "$GITHUB_WORKSPACE/staging/3105-1.1.1-original.tar.gz"
+          
           if ! command -v pwsh >/dev/null 2>&1; then
+          
             brew install --quiet powershell
+          
           fi
+          
+
 
       - name: Build using the uploaded project's clean build script
+        
         shell: bash
+        
+        env:
+        
+          TEMP: ${{ runner.temp }}
+          
         run: |
+          
           set -euo pipefail
+          
           PROJECT_DIR="$GITHUB_WORKSPACE/staging/FF_Cache_Manager_Project"
+          
           test -f "$PROJECT_DIR/build_clean.ps1"
+          
           cd "$PROJECT_DIR"
+          
           pwsh -NoLogo -NoProfile -NonInteractive -File ./build_clean.ps1
+          
+
 
       - name: Collect IPA
+        
         shell: bash
+        
         run: |
+          
           set -euo pipefail
+          
           IPA_PATH="$(find "$GITHUB_WORKSPACE/staging" -type f -name '*.ipa' -print -quit)"
+          
           if [ -z "$IPA_PATH" ]; then
+          
             IPA_PATH="$(find "$GITHUB_WORKSPACE" -type f -name '*.ipa' -not -path '*/dist/*' -print -quit)"
+          
           fi
+          
           test -n "$IPA_PATH"
+          
           cp "$IPA_PATH" "$GITHUB_WORKSPACE/dist/EXTERNALPROJECTIOS27.227.3.ipa"
+          
           test -s "$GITHUB_WORKSPACE/dist/EXTERNALPROJECTIOS27.227.3.ipa"
+          
+
 
       - name: Upload IPA artifact
+        
         uses: actions/upload-artifact@v4
+        
         with:
+        
           name: EXTERNALPROJECTIOS27-IPA
+          
           path: dist/EXTERNALPROJECTIOS27.227.3.ipa
+          
           if-no-files-found: error
+          
           retention-days: 7
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
