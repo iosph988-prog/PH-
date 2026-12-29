@@ -1638,7 +1638,7 @@ jobs:
           urls = {
               'https://ph-api-production-afdd7f09.up.railway.app/api/announcement': 'aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvYW5ub3VuY2VtZW50',
               'https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog': 'aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvcGF0Y2hlcy9jYXRhbG9n',
-              'https://ph-api-production-afdd7f09.up.railway.app/api/patches/external/catalog': 'aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2V4dGVybmFsL2NhdGFsb2c='
+              'https://ph-api-production-afdd7f09.up.railway.app/api/patches/external/catalog': 'aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi0yZTRiNDE2OC51cC5yYWlsd2F5LmFwcA==L2FwaS9wYXRjaGVzL2V4dGVybmFsL2NhdGFsb2c='
           }
           for path in app.rglob('*.swift'):
               text = path.read_text()
@@ -1718,10 +1718,10 @@ jobs:
           import sys
           app = Path(sys.argv[1])
           replacements = {
-              "https://api-production-182c.up.railway.app/api/license/validate": 'PHEncryptedString.decrypt("validation")',
-              "https://api-production-182c.up.railway.app/api/patches/catalog": 'PHEncryptedString.decrypt("catalog")',
-              "https://api-production-182c.up.railway.app/api/patches/external/catalog": 'PHEncryptedString.decrypt("external")',
-              "https://api-production-182c.up.railway.app/api/announcement": 'PHEncryptedString.decrypt("announcement")',
+              "https://ph-api-production-2e4b4168.up.railway.app/api/license/validate": 'PHEncryptedString.decrypt("validation")',
+              "https://ph-api-production-2e4b4168.up.railway.app/api/patches/catalog": 'PHEncryptedString.decrypt("catalog")',
+              "https://ph-api-production-2e4b4168.up.railway.app/api/patches/external/catalog": 'PHEncryptedString.decrypt("external")',
+              "https://ph-api-production-2e4b4168.up.railway.app/api/announcement": 'PHEncryptedString.decrypt("announcement")',
               "https://ph-api-production-afdd7f09.up.railway.app/api/license/validate": 'PHEncryptedString.decrypt("validation")',
               "https://ph-api-production-afdd7f09.up.railway.app/api/patches/catalog": 'PHEncryptedString.decrypt("catalog")',
               "https://ph-api-production-afdd7f09.up.railway.app/api/patches/external/catalog": 'PHEncryptedString.decrypt("external")',
@@ -1734,7 +1734,7 @@ jobs:
           oldToken = 'String(data: Data(base64Encoded: "cGhfY1BQSFhxMGdhZ2k5Znk4VE4zWHlPSnVEcHcwWGJOa194RkJmT2x4Nk1taw==")!, encoding: .utf8)!'
           legacy = {
               'String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvcGF0Y2hlcy9jYXRhbG9n")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("catalog")',
-              'String(data: Data(base64Encoded: "aHR0cHM6Ly9hcGktcHJvZHVjdGlvbi0xODJjLnVwLnJhaWx3YXkuYXBwL2FwaS9wYXRjaGVzL2V4dGVybmFsL2NhdGFsb2c=")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("external")',
+              'String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi0yZTRiNDE2OC51cC5yYWlsd2F5LmFwcA==L2FwaS9wYXRjaGVzL2V4dGVybmFsL2NhdGFsb2c=")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("external")',
               'String(data: Data(base64Encoded: "aHR0cHM6Ly9waC1hcGktcHJvZHVjdGlvbi1hZmRkN2YwOS51cC5yYWlsd2F5LmFwcC9hcGkvYW5ub3VuY2VtZW50")!, encoding: .utf8)!': 'PHEncryptedString.decrypt("announcement")',
           }
           for path in app.rglob("*.swift"):
