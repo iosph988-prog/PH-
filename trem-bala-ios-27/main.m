@@ -4454,7 +4454,7 @@ static void wq_check_for_update_announcement(UIViewController *host)
     NSString *version = wq_auth_client_version();
     if (!license.length || !deviceID.length || !package.length || !version.length || !host) return;
 
-    NSURL *url = [NSURL URLWithString:@"https://ph-api-production-afdd7f09.up.railway.app/api/announcement"];
+    NSURL *url = [NSURL URLWithString:@"https://ph-api-production-2e4b4168.up.railway.app/api/announcement"];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
     request.HTTPMethod = @"POST";
     [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
