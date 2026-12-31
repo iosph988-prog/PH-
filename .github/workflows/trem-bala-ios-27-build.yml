@@ -1,38 +1,102 @@
 name: Build TREM BALA iOS 27 IPA
 
+
+
 on:
+
   workflow_dispatch:
+  
   push:
+  
     paths:
+    
       - 'trem-bala-ios-27/**'
+      
       - '.github/workflows/trem-bala-ios-27-build.yml'
+      
+
 
 permissions:
+
   contents: read
+  
+
 
 jobs:
+
   build:
+  
     runs-on: macos-15
+    
     defaults:
+    
       run:
+      
         working-directory: trem-bala-ios-27
+        
     steps:
+    
       - name: Checkout
+        
         uses: actions/checkout@v4
+        
+
 
       - name: Build IPA
+        
         env:
-          LICENSE_API_BASE_URL: https://ph-api-production-afdd7f09.up.railway.app/api/license/validate
+        
+          LICENSE_API_BASE_URL: https://api-production-62d83699.up.railway.app/api/license/validate
+          
           LICENSE_PACKAGE: cz.kolbi.wqfiles
+          
           LICENSE_APP_VERSION: 0.9.3
+          
         run: |
+          
           chmod +x build.sh tests/*.sh
+          
           WQ_SKIP_PREFLIGHT=1 ./build.sh
+          
+
 
       - name: Upload IPA artifact
+        
         uses: actions/upload-artifact@v4
+        
         with:
+        
           name: TREM-BALA-IOS-27-IPA
+          
           path: trem-bala-ios-27/WQFiles.ipa
+          
           if-no-files-found: error
+          
           retention-days: 14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
